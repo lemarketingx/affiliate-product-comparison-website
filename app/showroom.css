@@ -427,3 +427,11 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
   .fp-brands-page .fp-brand-card { min-height: 125px; padding: 12px; }
   .fp-brands-page .fp-lead { font-size: 16px; }
 }
+
+.dp-price-watch-form summary { cursor: pointer; font-weight: 700; }
+.dp-price-watch-form form { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-block: 10px; }
+.dp-price-watch-form label { display: grid; gap: 4px; }
+.dp-price-watch-form input { width: 135px; border: 1px solid var(--sr-line); border-radius: 8px; min-height: 42px; padding: 6px; }
+.dp-price-watches { display: grid; gap: 16px; list-style: none; padding: 0; }
+.dp-price-watches li { border: 1px solid var(--sr-line); padding: 14px; border-radius: 10px; overflow-wrap: anywhere; }
+.dp-price-watches .fp-actions { margin-block-start: 10px; }

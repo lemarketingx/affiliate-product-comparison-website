@@ -26,7 +26,7 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   const params = new URL(request.url).searchParams;
   const source = safeSource(params.get("source"));
   const placement = params.get("placement");
-  const page = placement === "mission" || placement === "plan" || placement === "chargers" ? "/go/" + placement : "/go";
+  const page = placement === "mission" || placement === "plan" || placement === "chargers" || placement === "watch" ? "/go/" + placement : "/go";
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.
   const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl};

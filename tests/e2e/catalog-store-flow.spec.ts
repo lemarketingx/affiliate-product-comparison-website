@@ -199,3 +199,48 @@ test("admin can unpublish a product; it disappears from the storefront and /go",
   expect(res).toBe(200);
   expect((await request.get(BASE + `/go/${refreshedId}`, { maxRedirects: 0 })).status()).toBe(404);
 });
+
+test("price watch keeps a variant-specific target and RSS result", async ({ page, request }) => {
+  await page.goto(BASE + "/products/1005000000888");
+  await page.getByText("מעקב אחר המחיר", { exact: true }).click();
+  await page.getByRole("spinbutton", { name: "יעד מחיר בשקלים" }).fill("50");
+  await page.getByRole("button", { name: "שמירת יעד" }).click();
+  await expect(page.getByText("יעד המחיר נשמר בדפדפן.")).toBeVisible();
+  await page.getByRole("link", { name: "לרשימת מעקב המחירים" }).click();
+  await expect(page.getByText("יעד המחיר הושג")).toBeVisible();
+  const href = await page.getByRole("link", { name: "עדכון דרך RSS" }).getAttribute("href");
+  expect(href).toBeTruthy();
+  const feed = await request.get(BASE + href);
+  expect(feed.headers()["content-type"]).toContain("application/rss+xml");
+  expect(await feed.text()).toContain("<item>");
+  const changedVariant = new URL(BASE + href);
+  changedVariant.searchParams.set("variant", "000000000000000000000000");
+  expect(await (await request.get(changedVariant.href)).text()).not.toContain("<item>");
+  const belowCurrent = new URL(BASE + href);
+  belowCurrent.searchParams.set("target", "40");
+  expect(await (await request.get(belowCurrent.href)).text()).not.toContain("<item>");
+  await expect(page.getByRole("link", { name: /Baseus/ }).first()).toHaveAttribute("href", "/products/1005000000888?via=watch");
+  for (const width of [320, 1920]) {
+    await page.setViewportSize({ width, height: 920 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`watchlist-${width}.png`) });
+  }
+});
+
+test("private settlements viewer maps CSV without combining currencies", async ({ page, context }) => {
+  await asAdmin(context);
+  await page.goto(BASE + "/admin/orders");
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "בדיקת דוח התחשבנות מ־AliExpress Portals" }) });
+  await section.getByLabel("קובץ התחשבנות CSV").setInputFiles({
+    name: "fixture.csv", mimeType: "text/csv",
+    buffer: Buffer.from("Ref,Status,Final Commission,Currency\n1,Completed Settlement,4.50,USD\n2,Settled,2.10,EUR\n3,Buyer Confirmed Receipt,200,USD"),
+  });
+  await section.getByLabel("מזהה שורת הזמנה או תנועה ייחודי").selectOption("0");
+  await section.getByLabel("סטטוס התחשבנות").selectOption("1");
+  await section.getByLabel("סכום עמלה סופי ביחידות מטבע").selectOption("2");
+  await section.getByLabel("מטבע ההתחשבנות").selectOption("3");
+  await section.getByRole("button", { name: "סיכום הדוח" }).click();
+  await expect(section.getByText("4.5 USD", { exact: true })).toBeVisible();
+  await expect(section.getByText("2.1 EUR", { exact: true })).toBeVisible();
+  await expect(section.getByText("200 USD", { exact: true })).toHaveCount(0);
+});

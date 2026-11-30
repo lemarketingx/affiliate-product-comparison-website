@@ -35,7 +35,7 @@ export default async function CatalogPage() {
     }
   }
   const [fx, placements] = await Promise.all([getUsdRate(), purchasePlacementClicks().catch(() => null)]);
-  const placementLabels: Record<string, string> = { plan: "תוכניות קנייה", mission: "תדריכי קנייה", chargers: "השוואת מטעני 65W" };
+  const placementLabels: Record<string, string> = { plan: "תוכניות קנייה", mission: "תדריכי קנייה", chargers: "השוואת מטעני 65W", watch: "מעקב מחירים" };
   const t = data?.totals;
   return (
     <>

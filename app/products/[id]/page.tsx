@@ -1,3 +1,5 @@
+import { WatchForm } from "../../watchlist/watch-form";
+import { priceObservation } from "../../../lib/dealpilot/price-watch-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -45,12 +47,12 @@ export default async function Product({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ utm_source?: string | string[] }>;
+  searchParams: Promise<{ utm_source?: string | string[]; via?: string | string[] }>;
 }) {
   const { id } = await params;
   // A visitor who came from a channel post (utm_source) is credited to that channel
   // on the affiliate click; anything else stays "catalog". Only safeSource values pass.
-  const utm = (await searchParams).utm_source;
+  const { utm_source: utm, via } = await searchParams;
   const channel = safeSource(typeof utm === "string" ? utm : null);
   const clickSource = channel === "other" ? "catalog" : channel;
   if (!/^\d{4,24}$/.test(id)) notFound();
@@ -94,6 +96,7 @@ export default async function Product({
   const verified = evaluateEligibility(p).eligible;
   const brand = identifyListedBrand(p);
   const displayTitle = productDisplayTitle(p.title, brand?.name ?? null);
+  const observedForWatch = priceObservation(p);
   const images = p.images?.length ? p.images : p.image ? [p.image] : [];
   const fmt = (iso: string) =>
     new Intl.DateTimeFormat("he-IL", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jerusalem" }).format(new Date(iso));
@@ -112,7 +115,7 @@ export default async function Product({
   const total = estimateIsraelTotal(p.currency === "ILS" && p.price ? Number(p.price) : null, usdRate, IMPORT_TAX);
   const hasLink = validAffiliateUrl(p.affiliateUrl, p.productUrl);
   const cta = hasLink ? (
-    <a className="bl-cta" href={"/go/" + p.id + "?source=" + clickSource} rel="sponsored noopener noreferrer" target="_blank">
+    <a className="bl-cta" href={"/go/" + p.id + "?source=" + clickSource + (via === "watch" ? "&placement=watch" : "")} rel="sponsored noopener noreferrer" target="_blank">
       לבדיקת מחיר ומשלוח ב־AliExpress <ExternalLink size={18} aria-hidden="true" />
     </a>
   ) : p.productUrl ? (
@@ -197,6 +200,7 @@ export default async function Product({
                 </p>
               )}
               {cta}
+              {observedForWatch && <WatchForm key={observedForWatch.variant} observation={observedForWatch} title={displayTitle} />}
               <ul className="sr-assure" aria-label="מה חשוב לדעת">
                 <li><Clock size={15} aria-hidden="true" />{p.price && fresh ? fresh : "זמן בדיקת המחיר מוצג כשידוע"}</li>
                 <li><Receipt size={15} aria-hidden="true" />אומדן מסי יבוא לישראל</li>
@@ -287,7 +291,7 @@ export default async function Product({
               <strong dir="ltr">{p.price ? formatMoney(p.price, p.currency) : "אין מחיר עדכני"}</strong>
               <small>{p.price ? "מחיר מדווח · סופי בקופה" : "בדקו את המחיר ב־AliExpress"}</small>
             </span>
-            <a className="bl-cta" href={"/go/" + p.id + "?source=" + clickSource} rel="sponsored noopener noreferrer" target="_blank" tabIndex={-1}>
+            <a className="bl-cta" href={"/go/" + p.id + "?source=" + clickSource + (via === "watch" ? "&placement=watch" : "")} rel="sponsored noopener noreferrer" target="_blank" tabIndex={-1}>
               בדיקת מחיר ב־AliExpress
             </a>
           </div>

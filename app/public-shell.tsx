@@ -84,6 +84,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <Link href="/guides">מדריכי קנייה</Link>
               <Link href="/missions">כלי קנייה ומחשבונים</Link>
               <Link href="/compare/chargers-65w">השוואת מטעני 65W</Link>
+              <Link href="/watchlist">מעקב המחירים שלי</Link>
             </div>
             <div>
               <strong>טוב לדעת</strong>
