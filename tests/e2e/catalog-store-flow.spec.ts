@@ -23,7 +23,7 @@ let refreshedId = "";
 
 test("a stored product with a 5-day-old price is listed without a price", async ({ page }) => {
   await page.goto(BASE + "/products/1005000000777");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("מחיר לא עדכני");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מטען Baseus");
   await expect(page.getByText(/ולכן אינו מוצג כעדכני/)).toBeVisible();
   await expect(page.getByRole("region", { name: "מחיר וקנייה" }).locator("strong").first()).toHaveText("אין מחיר עדכני");
   await expect(page.getByText("77.70")).toHaveCount(0);
@@ -59,9 +59,9 @@ test("product JSON-LD offers a price only when it is current; canonical uses the
 
 test("a visitor from a channel post is credited to that channel on the affiliate click", async ({ page }) => {
   await page.goto(BASE + "/products/1005000000888?utm_source=telegram&utm_medium=social");
-  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /לבדיקת המוצר/ })).toHaveAttribute("href", "/go/1005000000888?source=telegram");
+  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /לבדיקת מחיר ומשלוח/ })).toHaveAttribute("href", "/go/1005000000888?source=telegram");
   await page.goto(BASE + "/products/1005000000888?utm_source=evil%22");
-  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /לבדיקת המוצר/ })).toHaveAttribute("href", "/go/1005000000888?source=catalog");
+  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /לבדיקת מחיר ומשלוח/ })).toHaveAttribute("href", "/go/1005000000888?source=catalog");
 });
 
 test("admin channels page drafts posts with check time and disclosure; nothing is sent", async ({ page, context }) => {

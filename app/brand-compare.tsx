@@ -11,7 +11,7 @@ import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 export function BrandCompare({ rows, currentId, brandName, brandSlug }: { rows: CatalogItem[]; currentId: string; brandName: string; brandSlug: string }) {
   if (rows.length < 2) return null;
   return (
-    <section className="bl-section sr-compare" aria-labelledby="sr-compare-title">
+    <section id="product-compare" className="bl-section sr-compare" aria-labelledby="sr-compare-title">
       <div className="sr-compare-head">
         <div>
           <h2 id="sr-compare-title">דגמים של <span dir="ltr">{brandName}</span> באותה קטגוריה</h2>

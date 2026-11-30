@@ -17,7 +17,7 @@ test("affiliate financial interest remains clear near purchase and on disclosure
     ["app/products/[id]/page.tsx", "app/catalog-browser.tsx", "app/disclosure/page.tsx", "app/public-shell.tsx"]
       .map((path) => readFile(file(path), "utf8")),
   );
-  assert.match(product, /קישור שותפים: רכישה לאחר מעבר/);
+  assert.match(product, /קישור שותפים\. רכישה דרכו עשויה לזכות אותנו בעמלה/);
   assert.match(catalog, /עשויים לזכות אותנו בעמלה/);
   assert.match(disclosure, /קישורים מסחריים \(קישורי שותפים\)/);
   assert.match(shell, /קישורי הקנייה עשויים לזכות אותנו בעמלה/);

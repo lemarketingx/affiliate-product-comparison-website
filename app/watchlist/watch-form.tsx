@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Bell, ChevronDown } from "lucide-react";
 import { parseWatches, priceCents, WATCH_LIMIT, WATCH_STORAGE_KEY, type PriceObservation } from "../../lib/dealpilot/price-watch";
 
 export function WatchForm({ observation, title }: { observation: PriceObservation; title: string }) {
@@ -32,7 +33,7 @@ export function WatchForm({ observation, title }: { observation: PriceObservatio
   }
 
   return <details className="dp-price-watch-form">
-    <summary>מעקב אחר המחיר</summary>
+    <summary><Bell size={17} aria-hidden="true" /> מעקב אחר המחיר <ChevronDown size={16} aria-hidden="true" /></summary>
     <form onSubmit={save}>
       <label>יעד מחיר בשקלים<input type="number" min="0.01" max="1000000" step="0.01" inputMode="decimal" required value={target} onChange={(event) => setTarget(event.target.value)} /></label>
       <button className="bl-cta" type="submit">שמירת יעד</button>
