@@ -22,3 +22,33 @@ test("Hebrew product counts use singular properly", () => {
   assert.equal(productsCount(2), "2 מוצרים");
   assert.equal(identifiedProductsCount(1), "מוצר מזוהה אחד");
 });
+
+test("cycling, outdoor, creator and 3D-printing listings get a short type (real catalog titles)", () => {
+  const t = productDisplayTitle;
+  assert.equal(t("ROCKBROS תאורת אופניים אחורית חכמה עם חיישן בלם, תאורת אופניים אחורית אלומיניום", "ROCKBROS"), "תאורה לאופניים ROCKBROS");
+  assert.equal(t("תושבת תאורה קדמית לאופניים ROCKBROS מתכת אלומיניום עם הרחבה למחשב אופניים", "ROCKBROS"), "תושבת לאופניים ROCKBROS");
+  assert.equal(t("כפפות אופניים ROCKBROS חצי אצבע קיץ נושמות אנטי החלקה", "ROCKBROS"), "כפפות לרכיבה ROCKBROS");
+  assert.equal(t("ROCKBROS 16 ב 1 אופני אופניים רב תיקון סט כלי ערכת Hex", "ROCKBROS"), "ערכת כלים לאופניים ROCKBROS");
+  assert.equal(t("Naturehike מזרן מתנפח Ultralight R2.1Air מזרן שינה עם קצף לקמפינג", "Naturehike"), "מזרן לקמפינג Naturehike");
+  assert.equal(t("ערכת כלי בישול למחנאות Naturehike, מחבת טיגון ניידת, קומקום מתקפל, לפיקניק", "Naturehike"), "כלי בישול לקמפינג Naturehike");
+  assert.equal(t("Ulanzi MT-85 מצלמה אוטומטית טריפוד Magsafe סלפי סטיק", "Ulanzi"), "חצובה Ulanzi MT-85");
+  assert.equal(t("Ulanzi VL49 תאורת וידאו LED מלאה בצבע RGB 2500K-9000K", "Ulanzi"), "תאורת צילום Ulanzi VL49");
+  assert.equal(t("ערכת חרירים להחלפה מהירה Creality K1/K1C/K1 Max", "Creality"), "חרירים למדפסת תלת־ממד Creality");
+  assert.equal(t("CMF Buds Pro 2 עם ביטול רעש פעיל היברידי של 50 dB 6 מיקרופונים HD", "Nothing"), "אוזניות Nothing CMF Buds Pro 2");
+  assert.equal(t("Hagibis 2230 M.2 NVMe תיבת SSD USB 3.2 Gen 2", "Hagibis"), "מארז לכונן SSD Hagibis");
+  assert.equal(t("Edifier ES20 רמקול Bluetooth נייד רמקול אלחוטי IP67", "Edifier"), "רמקול Edifier");
+});
+
+test("bike-only and Hebrew-substring words do not mislabel other products", () => {
+  const t = productDisplayTitle;
+  // "מנעול קפיצה" is a mistranslated jump starter, not a lock.
+  assert.ok(!t("מנעול קפיצה Baseus 600A 6000mAh מטען סוללת רכב למצבי חירום", "Baseus").startsWith("מנעול"));
+  // "היברידיות" contains "ידיות"; "למזרן" contains "מזרן"; "תיקון" starts with "תיק".
+  assert.equal(t("אוזניות אלחוטיות HAYLOU S40 ANC Bluetooth 6.0 היברידיות", "Haylou"), "אוזניות Haylou אלחוטי ANC");
+  assert.ok(t("UGREEN CAT 6 כבל Ethernet 1000Mbps למזרן מודם", "UGREEN").startsWith("כבל"));
+  // A car sunshade that mentions sunglasses is not sunglasses.
+  assert.ok(!t("המכונית baseus מגן רוח צל שמש כיסוי חזית חלון משקפי שמש קיץ", "Baseus").startsWith("משקפי"));
+  // A dock with an SSD bay stays a hub.
+  assert.ok(t("UGREEN רכזת USB ותחנת עגינה ל-Mac Mini M4, מארז M.2 NVMe SSD 10Gbps", "UGREEN").startsWith("רכזת USB"));
+  assert.ok(!t("מצית מיני נייד מסוג Essager 2 ב-1 מתאם", "ESSAGER").startsWith("מתאם"));
+});

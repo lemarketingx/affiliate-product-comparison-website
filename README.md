@@ -6,7 +6,7 @@ Hebrew RTL AliExpress affiliate product discovery and a separate private adminis
 
 ## Persistent catalog (milestone 1)
 
-Products, price history, import runs and clicks live in a dedicated Supabase Postgres database (`supabase/migrations/`). A daily Vercel Cron (`/api/cron/catalog`) imports new products through resumable search cursors and re-checks prices by product ID. The storefront reads the database when `DEALPILOT_SUPABASE_URL` and `DEALPILOT_SUPABASE_SERVICE_ROLE_KEY` are set; without them it keeps the live cached build described below. Prices older than 48 h are not shown as current. Operations dashboard: `/admin/catalog`. The public rule set in `lib/aliexpress/catalog-build.ts` (`publicRejections`: known brand, >5,000 reported sales, ILS, Hebrew title, valid image/product/affiliate link) is the source of truth where older notes below differ.
+Products, price history, import runs and clicks live in a dedicated Supabase Postgres database (`supabase/migrations/`). A daily Vercel Cron (`/api/cron/catalog`) imports new products through resumable search cursors and re-checks prices by product ID. The storefront reads the database when `DEALPILOT_SUPABASE_URL` and `DEALPILOT_SUPABASE_SERVICE_ROLE_KEY` are set; without them it keeps the live cached build described below. Prices older than `DEALPILOT_PRICE_MAX_AGE_HOURS` (default 30 h) are not shown as current; above 12 h the storefront says the price may have changed. Operations dashboard: `/admin/catalog`. The public rule set in `lib/aliexpress/catalog-build.ts` (`publicRejections`: known brand, >500 reported sales, ILS, Hebrew title, valid image/product/affiliate link) is the source of truth where older notes below differ.
 
 The storefront uses owner-authorized discovery mode: products with more than 500 reported purchases and complete Hebrew core data are visible with a pending-verification label. A verified badge still requires 4.7 stars, an Israeli review and verified Israel shipping with fresh official evidence. Missing evidence never becomes a verified badge. Review permissions and rating/delivery evidence remain unavailable. See [live quality checks and required access](docs/ALIEXPRESS-QUALITY.md).
 
@@ -16,7 +16,7 @@ The storefront uses owner-authorized discovery mode: products with more than 500
 
 ## Public catalog
 
-Up to ~650 published products from staged, cached, quota-bounded AliExpress searches (>5000 reported sales, ILS, Hebrew, valid affiliate link), 24 per page with search, filters and a public build report at `/catalog-status`. See [catalog](docs/DEALPILOT-CATALOG.md).
+Published products (about 1,200 on 2026-11-30) from staged, quota-bounded AliExpress searches (>500 reported sales, ILS, Hebrew, valid affiliate link), 24 per page with search and filters. The public build report was removed (#44). See [catalog](docs/DEALPILOT-CATALOG.md).
 
 ## Official banners
 

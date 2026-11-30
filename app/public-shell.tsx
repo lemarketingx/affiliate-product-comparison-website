@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ConsentPreferencesButton } from "./consent-preferences-button";
 import { ArrowUpLeft, Search, Menu, House, Headphones, Car, Dumbbell } from "lucide-react";
 import { categories } from "../lib/dealpilot/categories";
 import { BRAND } from "../lib/brand";
@@ -89,6 +90,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <Link href="/disclosure">גילוי נאות</Link>
               <Link href="/privacy">פרטיות</Link>
               <Link href="/terms">תנאי שימוש</Link>
+              <ConsentPreferencesButton />
             </div>
             <div className="bl-footer-note">
               <strong>השורה התחתונה על השקיפות</strong>
