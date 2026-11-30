@@ -13,6 +13,10 @@ export const APPROVALS: Record<string, { approvedAt: string; by: string }> = Obj
   ].map((key) => [key, OWNER_APPROVAL]),
 );
 
+for (const slug of ["charger-65w-devices", "charger-65w-box", "charger-65w-israel"]) {
+  APPROVALS["guide:" + slug] = { approvedAt: "2026-11-30", by: "owner-request" };
+}
+
 export type Visibility = { status: "approved" | "draft"; visible: boolean };
 
 /** Drafts are visible only in development or when explicitly enabled for QA. */

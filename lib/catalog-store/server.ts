@@ -254,6 +254,17 @@ export async function setUnpublished(productId: string, unpublished: boolean) {
   revalidateTag(STORE_TAG, { expire: 0 });
 }
 
+export async function purchasePlacementClicks() {
+  if (!storeConfigured()) return null;
+  const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+  return Promise.all(["plan", "mission", "chargers"].map(async (placement) => {
+    const { count, error } = await db().from("dp_click_events")
+      .select("id", { count: "exact", head: true })
+      .eq("page", "/go/" + placement).eq("is_test", false).gte("created_at", since);
+    return { placement, count: error ? null : count };
+  }));
+}
+
 export async function recordStoredClick(productId: string, source: string, page: string | null) {
   if (!storeConfigured()) return false;
   try {

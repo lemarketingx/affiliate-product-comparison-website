@@ -6,7 +6,7 @@ import { parseViewParams } from "../../lib/aliexpress/catalog-view";
 import { PublicShell } from "../public-shell";
 import CatalogBrowser from "../catalog-browser";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "חיפוש | DealPilot" };
+export const metadata = { title: "חיפוש | DealPilot", robots: { index: false, follow: true } };
 export default async function Search({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [catalog, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
   const params = parseViewParams(await searchParams, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));

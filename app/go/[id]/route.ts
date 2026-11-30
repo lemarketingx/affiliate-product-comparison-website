@@ -23,11 +23,14 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   } catch {
     return new Response("Invalid destination",{status:502,headers:{"Cache-Control":"no-store"}});
   }
-  const source=safeSource(new URL(request.url).searchParams.get("source"));
+  const params = new URL(request.url).searchParams;
+  const source = safeSource(params.get("source"));
+  const placement = params.get("placement");
+  const page = placement === "mission" || placement === "plan" || placement === "chargers" ? "/go/" + placement : "/go";
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.
   const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl};
-  try { after(()=>recordClick(clicked,source,"/go")); } catch { void recordClick(clicked,source,"/go"); }
+  try { after(()=>recordClick(clicked,source,page)); } catch { void recordClick(clicked,source,page); }
   const response=NextResponse.redirect(url,307);
   response.headers.set("Cache-Control","no-store, max-age=0");
   response.headers.set("Referrer-Policy","no-referrer");

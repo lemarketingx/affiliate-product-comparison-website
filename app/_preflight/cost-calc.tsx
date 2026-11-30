@@ -4,7 +4,7 @@ import { landedCost } from "../../lib/preflight/landed-cost";
 import { IMPORT_TAX } from "../../lib/preflight/import-tax";
 import type { IsraelPrice } from "../../lib/preflight/israel-prices";
 
-const fmt = (n: number) => new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 0 }).format(n);
+const fmt = (n: number) => new Intl.NumberFormat("he-IL", { style: "currency", currency: "ILS", maximumFractionDigits: 2 }).format(n);
 const parse = (v: string) => (v.trim() === "" ? null : Number(v.replace(",", ".")));
 
 /**
@@ -27,6 +27,10 @@ export function CostCalc({
   const [price, setPrice] = useState(apiPriceILS ? String(apiPriceILS) : "");
   const [shipping, setShipping] = useState("");
   const [acc, setAcc] = useState<Record<string, string>>({});
+  const [separate, setSeparate] = useState<Record<string, boolean>>({});
+  const [insurance, setInsurance] = useState("0");
+  const [handling, setHandling] = useState("0");
+  const [vatPaid, setVatPaid] = useState(false);
   const [rate, setRate] = useState(usdRate ? String(usdRate.rate) : "");
   const [israelChoice, setIsraelChoice] = useState(israelPrices.length ? "0" : "visitor");
   const [israelTyped, setIsraelTyped] = useState("");
@@ -38,7 +42,10 @@ export function CostCalc({
       itemPriceILS: parse(price),
       itemFromApi: fromApi,
       shippingILS: parse(shipping),
-      accessories: accessories.map((label) => ({ label, priceILS: parse(acc[label] ?? "") })),
+      accessories: accessories.map((label) => ({ label, priceILS: parse(acc[label] ?? ""), sameShipment: !separate[label] })),
+      vatPaid,
+      insuranceILS: parse(insurance),
+      handlingILS: parse(handling),
       usdIlsRate: parse(rate),
       israelPrice: owner
         ? { priceILS: owner.priceILS, origin: "owner", label: owner.store }
@@ -56,8 +63,16 @@ export function CostCalc({
         <label><span>מחיר באליאקספרס (₪)</span><input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
         <label><span>משלוח לישראל (₪, מעמוד התשלום)</span><input inputMode="decimal" value={shipping} placeholder="0 אם חינם" onChange={(e) => setShipping(e.target.value)} /></label>
         {accessories.map((a) => (
-          <label key={a}><span>{a} (₪)</span><input inputMode="decimal" value={acc[a] ?? ""} placeholder="0 אם יש לכם" onChange={(e) => setAcc((s) => ({ ...s, [a]: e.target.value }))} /></label>
+          <div key={a}>
+            <label><span>{a} (₪)</span><input inputMode="decimal" value={acc[a] ?? ""} placeholder="0 אם יש לכם" onChange={(e) => setAcc((s) => ({ ...s, [a]: e.target.value }))} /></label>
+            <label className="fp-inline-check"><input type="checkbox" checked={!separate[a]} onChange={(e) => setSeparate((s) => ({ ...s, [a]: !e.target.checked }))} /> מגיע באותה חבילה</label>
+          </div>
         ))}
+      </div>
+      <label className="fp-inline-check"><input type="checkbox" checked={vatPaid} onChange={(e) => setVatPaid(e.target.checked)} /> המחיר שהזנתי כבר כולל מע״מ שנגבה בקופה</label>
+      <details><summary>מחיר בישראל, הוצאות נוספות ושער דולר</summary><div className="fp-calc-grid">
+        <label><span>ביטוח משלוח (₪)</span><input inputMode="decimal" value={insurance} onChange={(e) => setInsurance(e.target.value)} /></label>
+        <label><span>עמלות טיפול ידועות (₪)</span><input inputMode="decimal" value={handling} onChange={(e) => setHandling(e.target.value)} /></label>
         {IMPORT_TAX.verified && (
           <label><span>שער דולר (₪){usdRate ? ` · יציג ${new Date(usdRate.date).toLocaleDateString("he-IL")}` : ""}</span><input inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value)} /></label>
         )}
@@ -74,6 +89,7 @@ export function CostCalc({
           <label><span>המחיר שראיתם בישראל (₪)</span><input inputMode="decimal" value={israelTyped} onChange={(e) => setIsraelTyped(e.target.value)} /></label>
         )}
       </div>
+      </details>
       <table className="fp-cost-table" aria-label="פירוט עלות כוללת">
         <tbody>
           {r.lines.map((l) => (
@@ -111,7 +127,7 @@ export function CostCalc({
         <p>
           יבוא אישי עד {IMPORT_TAX.exemptionUsd}$ (ערך המוצרים בלי משלוח) פטור ממסים. מעל זה משלמים מע&quot;מ{" "}
           {Math.round((IMPORT_TAX.vatRate ?? 0) * 100)}% על המוצרים והמשלוח, ומעל {IMPORT_TAX.customsFreeUpToUsd}$ ייתכן גם מכס. הזמנות
-          מאותו מוכר שמגיעות בתוך {IMPORT_TAX.combineWindowHours} שעות נספרות יחד.
+          מאותו מוכר שנשלחו בהפרש של עד {IMPORT_TAX.combineWindowHours} שעות נספרות יחד.
         </p>
         <ul>
           {IMPORT_TAX.sources.map((s) => (

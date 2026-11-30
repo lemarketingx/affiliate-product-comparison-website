@@ -45,15 +45,15 @@ export function calculateBasketCost(x: BasketCostInput, cfg: TaxConfig): BasketC
   if (!cfg.verified || !cfg.sources.length || cfg.exemptionUsd === null || cfg.vatRate === null || cfg.customsFreeUpToUsd === null ||
       !x.usdIlsRate || !Number.isFinite(x.usdIlsRate) || x.usdIlsRate <= 0)
     return incomplete("חסר שער דולר תקין או כללי מיסוי מאומתים. לא מוצגת עלות סופית.", goodsILS, subtotal);
-  const usd = round(goodsILS / x.usdIlsRate);
+  const usd = (goodsILS + (cfg.thresholdIncludesShipping ? x.shippingILS : 0)) / x.usdIlsRate;
   if (usd > cfg.customsFreeUpToUsd)
-    return { status: "special_tax", goodsILS, thresholdUSD: usd, estimatedVAT: null, estimatedTotalILS: null,
+    return { status: "special_tax", goodsILS, thresholdUSD: round(usd), estimatedVAT: null, estimatedTotalILS: null,
       knownSubtotalILS: subtotal, message: "מעל מדרגת הפטור ממכס. מכס ומס קנייה תלויים בסיווג המוצר, ולכן לא ניתן לתת סך סופי בלי בדיקת רשות המסים." };
   if (usd <= cfg.exemptionUsd)
-    return { status: "exempt", goodsILS, thresholdUSD: usd, estimatedVAT: 0, estimatedTotalILS: subtotal,
-      knownSubtotalILS: subtotal, message: "בהנחת מוצר רגיל שאינו מוחרג ובתנאי שהחיובים הופרדו, המשלוח מתחת לתקרת הפטור. אם מוצרים נוספים מאותו ספק נשלחים סמוך, יש לחשב אותם יחד." };
-  const estimatedVAT = round((goodsILS + x.shippingILS + x.insuranceILS) * cfg.vatRate);
-  return { status: "vat_estimate", goodsILS, thresholdUSD: usd, estimatedVAT,
+    return { status: "exempt", goodsILS, thresholdUSD: round(usd), estimatedVAT: 0, estimatedTotalILS: subtotal,
+      knownSubtotalILS: subtotal, message: "בהנחת מוצר רגיל שאינו מוחרג ובתנאי שהחיובים הופרדו, המשלוח מתחת לתקרת הפטור. משלוחים מאותו ספק לאותו יבואן שנשלחו בהפרש של עד 72 שעות עשויים להיחשב יחד." };
+  const estimatedVAT = round((goodsILS + (cfg.vatBaseIncludesShipping ? x.shippingILS : 0) + x.insuranceILS) * cfg.vatRate);
+  return { status: "vat_estimate", goodsILS, thresholdUSD: round(usd), estimatedVAT,
     estimatedTotalILS: round(subtotal + estimatedVAT), knownSubtotalILS: subtotal,
     message: "אומדן מע״מ בלבד. מס קנייה, אגרות ועמלות נוספות עלולים לחול לפי המוצר והמוביל. מע״מ ששולם כבר בקופה לא ישולם שוב." };
 }

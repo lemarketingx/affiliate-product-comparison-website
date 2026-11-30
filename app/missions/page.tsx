@@ -4,7 +4,7 @@ import { PublicShell } from "../public-shell";
 import { visibleTypes } from "../../lib/preflight";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "יעדים: מה אתם צריכים? | DealPilot", alternates: { canonical: "/missions" } };
+export const metadata = { title: "מחשבונים ותוכניות קנייה לישראל | DealPilot", description: "מחשבון עלות יבוא, מחשבוני אחסון וסוללות, ותוכניות קנייה לפי הצורך שלכם.", alternates: { canonical: "/missions" } };
 
 export default function Missions() {
   const types = visibleTypes();
@@ -13,13 +13,21 @@ export default function Missions() {
     <PublicShell>
       <main id="main" className="fp-wrap fp-section">
         <div className="fp-page-title">
-          <span className="fp-kicker">לוח יעדים</span>
-          <h1>לא קטגוריה. צורך.</h1>
+          <span className="fp-kicker">כלי קנייה</span>
+          <h1>מחשבונים ותוכניות קנייה</h1>
           <p className="fp-lead">
-            בחרו יעד וקבלו תדריך מלא: מה לקנות, מה לרוב לא בקופסה, איך לחפש באליאקספרס, מה לבדוק כדי שיתאים לישראל, ומתי עדיף לקנות כאן.
+            בחרו מה אתם צריכים וקבלו תוכנית קנייה: מה לקנות, מה לרוב לא בקופסה, איך לחפש באליאקספרס, מה לבדוק כדי שיתאים לישראל, ומתי עדיף לקנות כאן.
           </p>
-          <Link className="fp-btn" href="/autopilot">לטייס האוטומטי <ArrowUpLeft size={18} /></Link>
+          <Link className="fp-btn" href="/autopilot">התאימו תוכנית קנייה <ArrowUpLeft size={18} /></Link>
         </div>
+        <section className="fp-calc">
+          <h2>כלים לפני הקנייה</h2>
+          <ul>
+            <li><Link href="/compare/chargers-65w">השוואת מטעני 65W ומחשבון עלות לישראל</Link></li>
+            <li><Link href="/missions/powerbank#powerbank-calculator">כמה טעינות תיתן הסוללה?</Link></li>
+            <li><Link href="/missions/dashcam#storage-calculator">איזה כרטיס זיכרון צריך למצלמת הדרך?</Link></li>
+          </ul>
+        </section>
         {!types.length && (
           <div className="fp-empty"><h3>היעדים בבדיקה אחרונה</h3><p>התדריכים יפורסמו אחרי אישור התוכן.</p></div>
         )}

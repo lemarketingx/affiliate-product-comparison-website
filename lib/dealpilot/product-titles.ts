@@ -32,6 +32,8 @@ function safeShortTitle(raw: string): string {
 }
 
 function detectProductType(title: string): string | null {
+  if (/\bGaN\b/i.test(title) && /(?:מטען|\bcharger\b)/i.test(title) &&
+      !/(?:סוללת גיבוי|סוללה ניידת|פאוור בנק|בנק כוח|power[\s-]*bank|mAh|מטען לרכב|car charger|^(?:כבל|מתאם|תושבת))/i.test(title)) return "מטען";
   const type = TYPES.find((entry) => entry.match.test(title))?.label ?? null;
   if (type === "סוללה ניידת" && /^(?:כבל(?:י)?(?:\s|$)|cable\b)/i.test(title)) return "כבל";
 

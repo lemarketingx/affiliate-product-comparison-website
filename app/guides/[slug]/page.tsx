@@ -1,3 +1,5 @@
+import { breadcrumbJsonLd, jsonLdString } from "../../../lib/seo/structured-data";
+import { siteOrigin } from "../../../lib/site-url";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PublicShell } from "../../public-shell";
@@ -14,17 +16,22 @@ function find(slug: string) {
 }
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const g = find((await params).slug);
-  return { title: g ? g.title + " | DealPilot" : "מדריך לא נמצא | DealPilot" };
+  if (!g) notFound();
+  return { title: g.title + " | DealPilot", description: g.summary, alternates: { canonical: "/guides/" + g.slug }, robots: { index: g.status === "approved", follow: true } };
 }
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const g = find((await params).slug);
   if (!g) notFound();
+  const origin = siteOrigin();
+  const path = "/guides/" + g.slug;
+  const structured = [{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.summary, dateModified: g.updatedAt, mainEntityOfPage: origin + path, author: { "@type": "Organization", name: "DealPilot", url: origin + "/about" } }, breadcrumbJsonLd(origin, [{ name: "בית", path: "/" }, { name: "מדריכים", path: "/guides" }, { name: g.title, path }])];
   const sources = new Map(
     g.sections.flatMap((s) => s.claims).flatMap((c) => (c.source ? [[c.source.url, c.source] as const] : [])),
   );
   return (
     <PublicShell>
       <main id="main" className="fp-wrap">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(structured) }} />
         <article className="fp-prose fp-guide">
           <nav className="fp-crumbs" aria-label="מיקום"><Link href="/guides">קונים חכם מחו״ל</Link><span>/ <span dir="ltr">{g.code}</span></span></nav>
           <span className="fp-kicker">מדריך <span dir="ltr">{g.code}</span> · עודכן {g.updatedAt}</span>
@@ -37,6 +44,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <ClaimList claims={s.claims} />
             </section>
           ))}
+          {g.slug.startsWith("charger-65w-") && <p><Link className="fp-btn" href="/compare/chargers-65w">להשוואת מטעני 65W ומחשבון עלות</Link></p>}
           <h2>מקורות</h2>
           {sources.size ? (
             <ul>

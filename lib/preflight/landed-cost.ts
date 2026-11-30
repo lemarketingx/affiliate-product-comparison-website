@@ -1,3 +1,4 @@
+import { calculateBasketCost } from "./basket-cost.ts";
 import type { TaxConfig } from "./import-tax.ts";
 
 export type CostLineState = "known" | "user" | "not_computed";
@@ -7,8 +8,11 @@ export type LandedCostInput = {
   itemPriceILS: number | null;
   itemFromApi?: boolean;
   shippingILS: number | null;
-  accessories: { label: string; priceILS: number | null }[];
+  accessories: { label: string; priceILS: number | null; sameShipment?: boolean }[];
   /** USD→ILS rate typed by the visitor (needed to compare with a USD threshold). */
+  vatPaid?: boolean;
+  insuranceILS?: number | null;
+  handlingILS?: number | null;
   usdIlsRate: number | null;
   /** Israeli price: owner-entered (with source) or typed by the visitor. */
   israelPrice: { priceILS: number; origin: "owner" | "visitor"; label: string } | null;
@@ -52,33 +56,35 @@ export function landedCost(input: LandedCostInput, tax: TaxConfig): LandedCostRe
     }
   });
 
-  // Import tax: only with verified official parameters.
-  const item = lines[0].amount;
-  const ship = lines[1].amount;
-  if (!tax.verified || tax.exemptionUsd === null || tax.vatRate === null || !tax.sources.length) {
-    lines.push({ id: "tax", label: "מע\"מ / מכס ביבוא אישי", amount: null, state: "not_computed", note: tax.unverifiedReason || "כללי המיסוי לא אומתו." });
-    missing.push("מס יבוא (לא אומת)");
-  } else if (item === null || (tax.vatBaseIncludesShipping && ship === null)) {
-    lines.push({ id: "tax", label: "מע\"מ / מכס ביבוא אישי", amount: null, state: "not_computed", note: "נדרשים מחיר ומשלוח כדי לחשב." });
-    missing.push("מס יבוא");
-  } else if (!money(input.usdIlsRate) || input.usdIlsRate <= 0) {
-    lines.push({ id: "tax", label: "מע\"מ / מכס ביבוא אישי", amount: null, state: "not_computed", note: "התקרה נקבעת בדולרים. נדרש שער דולר." });
-    missing.push("שער דולר");
-  } else {
-    // Exemption test: goods value (without shipping, per the rules); VAT base: goods + shipping.
-    const testValue = tax.thresholdIncludesShipping ? item + (ship ?? 0) : item;
-    const usd = testValue / input.usdIlsRate;
-    const base = tax.vatBaseIncludesShipping ? item + (ship ?? 0) : item;
-    if (tax.customsFreeUpToUsd !== null && usd > tax.customsFreeUpToUsd) {
-      lines.push({ id: "tax", label: "מע\"מ / מכס ביבוא אישי", amount: null, state: "not_computed", note: `ערך של כ־${Math.round(usd)}$ עובר את ${tax.customsFreeUpToUsd}$. המכס ומס הקנייה תלויים בסוג המוצר, ולכן לא חישבנו.` });
-      missing.push("מכס (תלוי מוצר)");
-    } else if (usd <= tax.exemptionUsd) {
-      lines.push({ id: "tax", label: "מע\"מ ביבוא אישי", amount: 0, state: "known", note: `ערך של כ־${Math.round(usd)}$ (ללא משלוח), עד התקרה של ${tax.exemptionUsd}$: פטור. הזמנות מאותו מוכר שמגיעות בתוך ${tax.combineWindowHours ?? 72} שעות נספרות יחד.` });
+  const insurance = input.insuranceILS === undefined ? 0 : input.insuranceILS;
+  const handling = input.handlingILS === undefined ? 0 : input.handlingILS;
+  for (const [id, label, value] of [["insurance", "ביטוח משלוח", insurance], ["handling", "עמלות טיפול", handling]] as const) {
+    if (money(value)) {
+      if (value > 0) lines.push({ id, label, amount: round(value), state: "user" });
     } else {
-      lines.push({ id: "tax", label: "מע\"מ ביבוא אישי", amount: round(base * tax.vatRate), state: "known", note: `ערך של כ־${Math.round(usd)}$, מעל התקרה של ${tax.exemptionUsd}$. מע"מ ${Math.round(tax.vatRate * 100)}% על המוצר והמשלוח. במוצרים מסוימים ייתכן גם מס קנייה. אם המע"מ נגבה כבר בקופה, לא משלמים שוב.` });
+      lines.push({ id, label, amount: null, state: "not_computed", note: "הזינו סכום או 0." });
+      missing.push(label);
     }
   }
-
+  const basket = calculateBasketCost({
+    unitPriceILS: lines[0].amount ?? 0,
+    quantity: 1,
+    discountILS: 0,
+    otherGoodsILS: input.accessories.reduce((sum, a) => sum + (a.sameShipment !== false && money(a.priceILS) ? round(a.priceILS) : 0), 0),
+    shippingILS: lines[1].amount,
+    insuranceILS: insurance,
+    handlingILS: handling,
+    usdIlsRate: input.usdIlsRate,
+  }, tax);
+  const amount = missing.length || basket.estimatedVAT === null ? null : input.vatPaid ? 0 : basket.estimatedVAT;
+  lines.push({
+    id: "tax",
+    label: input.vatPaid ? "מע״מ נוסף בעת היבוא" : "מע״מ משוער ביבוא אישי",
+    amount,
+    state: amount === null ? "not_computed" : "known",
+    note: input.vatPaid && amount !== null ? "המע״מ כבר כלול במחיר שהוזן." : basket.message,
+  });
+  if (amount === null) missing.push(!input.usdIlsRate ? "שער דולר" : "מס יבוא");
   const subtotal = round(lines.reduce((s, l) => s + (l.amount ?? 0), 0));
   const complete = lines.every((l) => l.state !== "not_computed");
   let gap: number | null = null;

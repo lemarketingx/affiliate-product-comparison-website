@@ -2,10 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpLeft } from "lucide-react";
 import { PublicShell } from "../../public-shell";
-import { ProductCard } from "../../product-card";
+import { PlanProducts } from "../../_preflight/plan-products";
+import { planOffer } from "../../_preflight/plan-offer-data";
 import { findVisibleType, visibleTypes } from "../../../lib/preflight";
 import { buildPlan } from "../../../lib/preflight/plan";
-import { detectType } from "../../../lib/preflight/detect";
+import { missionChoices } from "../../../lib/preflight/catalog-matches";
 import { pricesFor } from "../../../lib/preflight/israel-prices";
 import { getCatalog } from "../../../lib/aliexpress/catalog";
 import { getUsdRate } from "../../../lib/dealpilot/fx";
@@ -23,7 +24,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const t = findVisibleType(slug);
-  return { title: t ? t.name + ": תדריך קנייה | DealPilot" : "יעד לא נמצא | DealPilot", alternates: { canonical: "/missions/" + slug } };
+  return { title: t ? t.name + ": תדריך קנייה | DealPilot" : "יעד לא נמצא | DealPilot", description: t?.need, alternates: { canonical: "/missions/" + slug } };
 }
 
 export default async function Mission({ params }: { params: Promise<{ slug: string }> }) {
@@ -33,7 +34,7 @@ export default async function Mission({ params }: { params: Promise<{ slug: stri
   const plan = buildPlan(type);
   const all = visibleTypes();
   const [catalog, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
-  const products = catalog.items.filter((p) => detectType(p.title, all)?.type.id === type.id).slice(0, 8);
+  const products = missionChoices(type.id, catalog.items, all).slice(0, 5).map(planOffer);
   const questionTerms = [...new Set(type.questions.flatMap((q) => q.terms ?? []))];
   return (
     <PublicShell>
@@ -47,7 +48,7 @@ export default async function Mission({ params }: { params: Promise<{ slug: stri
             <h1>{type.name}</h1>
             <p className="fp-lead">{type.need}</p>
             <div className="fp-actions">
-              <Link className="fp-btn" href={"/autopilot?t=" + type.id}>התאימו לי בטייס האוטומטי <ArrowUpLeft size={18} /></Link>
+              <Link className="fp-btn" href={"/autopilot?t=" + type.id}>התאימו לי תוכנית קנייה <ArrowUpLeft size={18} /></Link>
             </div>
           </div>
           <div className="fp-mission-board" aria-hidden="true">
@@ -63,6 +64,7 @@ export default async function Mission({ params }: { params: Promise<{ slug: stri
             <Terms ids={questionTerms} />
           </section>
         )}
+        <PlanProducts offers={products} placement="mission" />
         <div className="fp-mission-grid">
           <div>
             <Manifest items={plan.items} code={type.code} />
@@ -80,27 +82,6 @@ export default async function Mission({ params }: { params: Promise<{ slug: stri
           </div>
         </div>
         <Briefing plan={plan} />
-        <section className="fp-section">
-          <div className="fp-section-head">
-            <div>
-              <span className="fp-kicker">מהקטלוג</span>
-              <h2>מוצרים שזוהו כמתאימים ליעד</h2>
-            </div>
-          </div>
-          {products.length ? (
-            <>
-              <div className="fp-grid">{products.map((p) => <ProductCard key={p.id} item={p} usdRate={usdRate} />)}</div>
-              <p className="fp-fine">
-                השיוך ליעד מתבצע אוטומטית לפי מילים בכותרת הספק, ויכול לטעות. המוצרים כוללים קישורי שותפים: אם תקנו דרכם, ייתכן שנקבל עמלה. <Link href="/disclosure">גילוי נאות</Link>
-              </p>
-            </>
-          ) : (
-            <div className="fp-empty">
-              <h3>אין כרגע בקטלוג מוצרים שזוהו ליעד הזה</h3>
-              <p>אפשר לחפש ישירות באליאקספרס עם מילות החיפוש למעלה. אנחנו לא ממציאים מוצרים.</p>
-            </div>
-          )}
-        </section>
       </main>
     </PublicShell>
   );

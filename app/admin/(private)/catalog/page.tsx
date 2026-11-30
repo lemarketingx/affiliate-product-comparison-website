@@ -1,6 +1,6 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { configured } from "../../../../lib/aliexpress/affiliate";
-import { dashboard, linkSummary, storeConfigured, type Dashboard } from "../../../../lib/catalog-store/server";
+import { dashboard, linkSummary, purchasePlacementClicks, storeConfigured, type Dashboard } from "../../../../lib/catalog-store/server";
 import { PIPELINE_POLICY } from "../../../../lib/catalog-store/pipeline";
 import { GAP_LABELS, compareObservations, priceDiagnostics, type GapCode } from "../../../../lib/catalog-store/price-view";
 import { REJECT_LABELS, type RejectReason } from "../../../../lib/aliexpress/catalog-build";
@@ -34,7 +34,8 @@ export default async function CatalogPage() {
       error = e instanceof Error ? e.message : "DB_ERROR";
     }
   }
-  const fx = await getUsdRate();
+  const [fx, placements] = await Promise.all([getUsdRate(), purchasePlacementClicks().catch(() => null)]);
+  const placementLabels: Record<string, string> = { plan: "תוכניות קנייה", mission: "תדריכי קנייה", chargers: "השוואת מטעני 65W" };
   const t = data?.totals;
   return (
     <>
@@ -80,6 +81,9 @@ export default async function CatalogPage() {
               <li>מפורסמים שמחירם נבדק לפי מזהה מוצר: <strong>{t.published_detail_checked}</strong></li>
               <li>קליקים ל־AliExpress ב־30 יום: <strong>{data.clicks_30d.total}</strong> (קליקים בלבד; המרות ועמלות מאומתות טרם חוברו)</li>
             </ul>
+            {placements && <ul aria-label="קליקים לקנייה לפי מסלול ב־30 יום">{placements.map(({ placement, count }) => (
+              <li key={placement}>{placementLabels[placement]} <strong>{count ?? "אין נתון"}</strong></li>
+            ))}</ul>}
           </section>
 
           {links && (

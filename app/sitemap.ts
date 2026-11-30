@@ -1,3 +1,5 @@
+import { GUIDES } from "../lib/preflight/guides";
+import { visibility } from "../lib/preflight/approvals";
 import type { MetadataRoute } from "next";
 import { getCatalog } from "../lib/aliexpress/catalog";
 import { identifyListedBrand } from "../lib/dealpilot/brands";
@@ -8,7 +10,14 @@ export const dynamic = "force-dynamic";
 import { siteOrigin } from "../lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = new Set(["/", "/brands", "/deals", "/categories", "/guides", "/about", "/disclosure"]);
+  const paths = new Set(["/", "/brands", "/deals", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
+  const guides = GUIDES.filter((guide) => visibility("guide:" + guide.slug).status === "approved");
+  const guideDates = new Map(guides.map((guide) => ["/guides/" + guide.slug, guide.updatedAt]));
+  for (const path of guideDates.keys()) paths.add(path);
+  // Start with the destinations reviewed alongside the calculators and catalog matching.
+  for (const id of ["charger", "powerbank", "dashcam", "security-recorder"]) {
+    if (visibility("type:" + id).status === "approved") paths.add("/missions/" + id);
+  }
   // Only pages with live catalog products get their own URLs. Never expose
   // admin, API, search queries, affiliate redirects or unlisted products.
   try {
@@ -26,8 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = siteOrigin();
   return [...paths].map(path => ({
     url: origin + path,
-    // Do not claim each URL was modified on every sitemap request.
-    // Add lastModified only when a verified per-item timestamp is available.
+    ...(guideDates.has(path) ? { lastModified: guideDates.get(path) } : {}),
     changeFrequency: path === "/" || path === "/deals" ? "daily" as const : "weekly" as const,
   }));
 }

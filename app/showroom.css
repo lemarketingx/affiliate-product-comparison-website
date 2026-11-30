@@ -410,3 +410,20 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 @media (max-width: 720px) { .sr-home .dpb-logo-grid { gap: 8px; } .sr-home .dpb-logo-grid > .dpb-logo-tile { flex-basis: calc((100% - 16px) / 3); } }
 .sr-home .dpb-logo-tile .dp-brand-monogram, .sr-wall-tile .dp-brand-monogram { font-size: 17px; line-height: 1; display: block; }
 @media (max-width: 720px) { .sr-home .dpb-logo-tile .dp-brand-monogram { font-size: 14px; } }
+
+.fp-brands-page .fp-brand-card-logo { display: grid; place-items: center; min-height: 32px; }
+.fp-directory-logo { display: block; max-width: 100%; max-height: 29px; width: auto; height: auto; object-fit: contain; }
+.fp-directory-logo.is-mark { max-width: 32px; }
+.fp-brands-page .fp-brand-card-name { text-align: start; color: var(--sr-ink); font-size: 17px; overflow-wrap: anywhere; }
+.fp-plan-products ul { list-style: none; padding: 0; margin: 0; }
+.fp-plan-products li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 10px; border-bottom: 1px solid var(--sr-line); }
+.fp-plan-products li > a:first-child { flex: 1 1 180px; }
+.fp-inline-check { display: flex; gap: 7px; align-items: baseline; font-size: 13px; }
+.fp-calc-grid .fp-inline-check { display: flex; }
+.fp-inline-check input[type="checkbox"] { width: auto; min-height: 0; }
+.fp-home-compare { margin-block: 24px; }
+@media (max-width: 560px) {
+  .fp-brands-page .fp-brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fp-brands-page .fp-brand-card { min-height: 125px; padding: 12px; }
+  .fp-brands-page .fp-lead { font-size: 16px; }
+}

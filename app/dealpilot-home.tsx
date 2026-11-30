@@ -209,8 +209,8 @@ export default function DealPilotHome({ catalog, banners, usdRate }: HomeData) {
             <QuickBrandLinks data={data}/>
           </Suspense>
           <div className="bl-hero-cta">
-            <Link className="bl-cta" href="/deals">גלו מוצרים <ArrowUpLeft size={17} aria-hidden="true"/></Link>
-            <Link className="bl-cta is-ghost" href="/about">איך אנחנו עובדים?</Link>
+            <Link className="bl-cta" href="/missions">כלי קנייה ומחשבונים <ArrowUpLeft size={17} aria-hidden="true"/></Link>
+            <Link className="bl-cta is-ghost" href="/deals">גלו מוצרים</Link>
           </div>
         </div>
         <Suspense fallback={null}>
@@ -221,6 +221,7 @@ export default function DealPilotHome({ catalog, banners, usdRate }: HomeData) {
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען קטלוג מוצרים…</p>}>
       <HomeCatalog data={data} banners={banners} usdRate={usdRate}/>
     </Suspense>
+    <section className="bl-wrap fp-calc fp-home-compare"><h2>מחפשים מטען למחשב ולטלפון?</h2><p>השוו מטעני USB-C בהספק 65W לפי מותג, מחיר ותנאים שצריך לבדוק לפני ההזמנה.</p><Link className="fp-btn" href="/compare/chargers-65w">השוואת מטעני 65W</Link></section>
     <section className="sr-how-band" aria-labelledby="bl-how-title">
       <div className="bl-wrap bl-how">
         <h2 id="bl-how-title">שלושה צעדים לקנייה עם יותר מידע</h2>
