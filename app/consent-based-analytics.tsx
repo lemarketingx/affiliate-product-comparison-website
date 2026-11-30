@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 // One Google tag for the DealPilot GA4 Web Stream.
 // Analytics loads only after explicit opt-in. Advertising storage stays denied.
 const MEASUREMENT_ID = "G-0X26MGR3RJ";
+export const CONSENT_OPEN_EVENT = "dealpilot:consent-open";
 
 type AnalyticsWindow = Window & {
   dataLayer?: unknown[][];
@@ -95,11 +96,32 @@ export function ConsentBasedAnalytics() {
     });
   }, [choice, configured, scriptLoaded, pathname]);
 
+  // The footer "העדפות מדידה" button reopens the banner (no floating button
+  // that would cover the mobile buy bar).
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const reopen = () => setOpen(true);
+    window.addEventListener(CONSENT_OPEN_EVENT, reopen);
+    return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
+  }, []);
+
   if (!ready) return null;
+  const showBanner = choice === null || open;
 
   return (
     <>
-    {choice === null ? <section aria-label="העדפות מדידה" style={{position:"fixed",bottom:16,left:16,right:16,zIndex:1000,background:"#fff",color:"#121417",padding:16,border:"1px solid #aaa",borderRadius:12,maxWidth:480}}><p>האם לאפשר מדידת שימוש באתר באמצעות Google Analytics? הבחירה אינה משפיעה על הגלישה.</p><div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button type="button" onClick={()=>choose("yes")}>אישור מדידה</button><button type="button" onClick={()=>choose("no")}>ללא מדידה</button><a href="/privacy">פרטיות</a></div></section> : <button type="button" style={{position:"fixed",bottom:8,left:8,zIndex:900,background:"#fff",color:"#121417",padding:6,border:"1px solid #aaa",borderRadius:6}} onClick={()=>{ if(choice==="yes") choose("no"); else setChoice(null); }}>{choice==="yes"?"ביטול מדידה":"העדפות מדידה"}</button>}
+    {showBanner && <section className="dp-consent" aria-label="העדפות מדידה">
+      <p>
+        {choice === "yes" ? "מדידת השימוש באתר (Google Analytics) מאושרת כרגע. אפשר לבטל בכל עת." :
+         choice === "no" ? "מדידת השימוש באתר כבויה כרגע." :
+         "האם לאפשר מדידת שימוש באתר באמצעות Google Analytics? הבחירה אינה משפיעה על הגלישה."}
+      </p>
+      <div className="dp-consent-actions">
+        <button type="button" className="dp-consent-yes" onClick={() => { choose("yes"); setOpen(false); }}>אישור מדידה</button>
+        <button type="button" className="dp-consent-no" onClick={() => { choose("no"); setOpen(false); }}>ללא מדידה</button>
+        <a href="/privacy">פרטיות</a>
+      </div>
+    </section>}
     {choice === "yes" && configured && <Script
       id="dealpilot-ga4-library"
       src={`https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`}

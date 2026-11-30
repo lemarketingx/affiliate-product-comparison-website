@@ -560,3 +560,16 @@ Owner: some products show no price. Findings (live DB `kjkkuhqebtyfohhvwnfs`, re
 - Done now: two manual runs of the refresh workflow (workflow_dispatch, normal budgeted job): 872 of 873 published prices observed within the last hour.
 - Workflow change (takes effect after merge, schedules run from `main`): every 2 h, two price passes per run (covers the whole catalog).
 - The price policy is unchanged: a price older than the limit is still withheld, never shown as current.
+
+## 2026-11-30 · Quick wins from the owner's review list
+- **Consent banner:** restyled on the showroom tokens (no inline styles). The floating "העדפות מדידה" button is gone; it now lives in the footer (and on /privacy) and reopens the banner, which shows the current choice. On product pages (mobile) the banner sits above the buy bar.
+  - Checked at 320/375/390/768/1024/1440/1920: no horizontal overflow, 0 fixed buttons after a choice, the buy-bar CTA is not covered (including with the banner open at 320×568), the footer button reopens the banner.
+- **Cost calculator:** price, quantity and shipping are shown; discount, other items, insurance, handling and the USD rate are under "אפשרויות מתקדמות" (3 → 8 fields when opened). Price stays visible because the variant price often differs from the listed one.
+- **Display titles:** measured on the 1,226 live published rows (read-only query): titles that fell back to the raw seller text went from **313 (25.5%) to 66 (5.4%)**. Added cycling, outdoor, creator-gear, 3D-printing, adapter, speaker and watch types, plus Ulanzi and CMF/Nothing model names. No previously normalised title fell back. Every changed title was reviewed by hand. Bike-only words need a bike word in the title ("מנעול קפיצה" is a mistranslated jump starter).
+  - Dreame/Roborock have **0** published products today, so they were not the bottleneck.
+- **Dead code:** removed `app/api/dealpilot/stats/route.ts` (hard-coded TRACKING_DISABLED) and `app/click-stats.tsx` (no importer). The proxy still returns 401 for `/api/dealpilot/*`.
+- **README:** 30 h price age (was 48 h), >500 sales (was >5,000), the catalog-status report is gone.
+- **Tests:** typecheck and build OK · unit 161/161 · e2e 33 passed, 7 failed, 12 did not run. **The same 7 fail on the unchanged base commit** (currency text "₪ 715.00" vs the expected "₪715", a header check), so they were not caused by this change. NOT FIXED here.
+- Screenshots: `docs/screenshots/quick-wins/`.
+
+**NOT VERIFIED:** live Vercel Preview; real product images (blocked in the sandbox).
