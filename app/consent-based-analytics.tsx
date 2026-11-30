@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 
@@ -19,10 +19,34 @@ export function ConsentBasedAnalytics() {
   const [configured, setConfigured] = useState(false);
   const [choice, setChoice] = useState<"yes" | "no" | null>(null);
   const [ready, setReady] = useState(false);
+  const controlsRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try { const v = localStorage.getItem("dealpilot_analytics_choice_v2"); if (v === "yes" || v === "no") setChoice(v); } catch {}
     setReady(true);
   }, []);
+
+  useLayoutEffect(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+
+    const root = document.documentElement;
+    const updateOffset = () => {
+      const offset = Math.ceil(window.innerHeight - controls.getBoundingClientRect().top);
+      root.style.setProperty("--dp-analytics-offset", `${offset}px`);
+    };
+
+    const observer = new ResizeObserver(updateOffset);
+    observer.observe(controls);
+    window.addEventListener("resize", updateOffset);
+    updateOffset();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateOffset);
+      root.style.removeProperty("--dp-analytics-offset");
+    };
+  }, [ready, choice]);
+
   function choose(v: "yes" | "no") {
     const w = window as AnalyticsWindow;
     w["ga-disable-G-0X26MGR3RJ"] = v === "no";
@@ -99,7 +123,22 @@ export function ConsentBasedAnalytics() {
 
   return (
     <>
-    {choice === null ? <section aria-label="העדפות מדידה" style={{position:"fixed",bottom:16,left:16,right:16,zIndex:1000,background:"#fff",color:"#121417",padding:16,border:"1px solid #aaa",borderRadius:12,maxWidth:480}}><p>האם לאפשר מדידת שימוש באתר באמצעות Google Analytics? הבחירה אינה משפיעה על הגלישה.</p><div style={{display:"flex",gap:12,flexWrap:"wrap"}}><button type="button" onClick={()=>choose("yes")}>אישור מדידה</button><button type="button" onClick={()=>choose("no")}>ללא מדידה</button><a href="/privacy">פרטיות</a></div></section> : <button type="button" style={{position:"fixed",bottom:8,left:8,zIndex:900,background:"#fff",color:"#121417",padding:6,border:"1px solid #aaa",borderRadius:6}} onClick={()=>{ if(choice==="yes") choose("no"); else setChoice(null); }}>{choice==="yes"?"ביטול מדידה":"העדפות מדידה"}</button>}
+    <div ref={controlsRef} className={choice === null ? "dp-analytics-controls" : "dp-analytics-controls is-compact"}>
+      {choice === null ? (
+        <section aria-label="העדפות מדידה">
+          <p>האם לאפשר מדידת שימוש באתר באמצעות Google Analytics? הבחירה אינה משפיעה על הגלישה.</p>
+          <div className="dp-analytics-actions">
+            <button type="button" onClick={() => choose("yes")}>אישור מדידה</button>
+            <button type="button" onClick={() => choose("no")}>ללא מדידה</button>
+            <a href="/privacy">פרטיות</a>
+          </div>
+        </section>
+      ) : (
+        <button type="button" onClick={() => { if (choice === "yes") choose("no"); else setChoice(null); }}>
+          {choice === "yes" ? "ביטול מדידה" : "העדפות מדידה"}
+        </button>
+      )}
+    </div>
     {choice === "yes" && configured && <Script
       id="dealpilot-ga4-library"
       src={`https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`}

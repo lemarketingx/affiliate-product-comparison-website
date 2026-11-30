@@ -75,3 +75,25 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   await expect(page.locator(".bl-buybar")).toBeVisible();
   await expect(page.locator(".bl-buybar strong")).toHaveText(/12\.50/);
 });
+
+test("mobile purchase button is clickable while analytics preferences are open", async ({ page }) => {
+  // The persistent catalog fixture starts with a published product and affiliate link.
+  const productId = "1005000000888";
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(`http://127.0.0.1:3105/products/${productId}`);
+
+  const preferences = page.getByRole("region", { name: "העדפות מדידה" });
+  const buyLink = page.locator(".bl-buybar a");
+  await expect(preferences).toBeVisible();
+  await expect(buyLink).toHaveAttribute("href", `/go/${productId}?source=catalog`);
+  await buyLink.click({ trial: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await buyLink.click({ trial: true });
+  await preferences.getByRole("button", { name: "ללא מדידה" }).click();
+  await buyLink.click({ trial: true });
+
+  await page.getByRole("button", { name: "העדפות מדידה", exact: true }).click();
+  await expect(preferences).toBeVisible();
+  await buyLink.click({ trial: true });
+});

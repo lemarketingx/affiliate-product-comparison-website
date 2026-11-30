@@ -71,6 +71,8 @@
 .sr-hero-search button:hover { background: #000; }
 .sr-hero-search button:focus-visible { outline: 3px solid var(--sr-hl); outline-offset: 2px; }
 .sr-quick { margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: var(--sr-ink-soft); }
+.sr-quick-loading { min-height: 32px; }
+@media (max-width: 460px) { .sr-quick-loading { min-height: 72px; } }
 .sr-quick a { color: #fff; text-decoration: none; border: 1px solid #ffffff33; border-radius: 999px; padding: 5px 12px; font-weight: 600; }
 .sr-quick a:hover, .sr-quick a:focus-visible { border-color: var(--sr-hl); color: var(--sr-hl); outline: none; }
 .sr-hero .bl-hero-cta { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 10px; }

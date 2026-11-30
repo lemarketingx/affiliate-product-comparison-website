@@ -6,8 +6,7 @@ import { getUsdRate } from "../lib/dealpilot/fx";
 
 export const dynamic = "force-dynamic";
 export const metadata = { alternates: { canonical: "/" } };
-export default async function HomePage() {
-  const [snapshot, usdRate, promotions] = await Promise.all([getCatalog(), getUsdRate(), getPublicBanners()]);
+export default function HomePage() {
   const origin = siteOrigin();
   const schema = {
     "@context": "https://schema.org",
@@ -20,6 +19,6 @@ export default async function HomePage() {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-    <DealPilotHome snapshot={snapshot} usdRate={usdRate} banners={promotions} />
+    <DealPilotHome catalog={getCatalog()} usdRate={getUsdRate()} banners={getPublicBanners()} />
   </>;
 }

@@ -140,10 +140,37 @@ a.bl-card-brand:hover { color: var(--bl-paper); }
 .bl-policy.is-go { background: var(--bl-ok-bg); color: var(--bl-ok); }
 .bl-tax-note { display: grid; gap: 6px; font-size: 13px; color: var(--bl-ink-2); }
 .bl-checklist ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: 14px; color: var(--bl-ink-2); }
+
+.dp-analytics-controls {
+  position: fixed;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  right: 16px;
+  z-index: 1000;
+  max-width: 480px;
+  max-height: 45vh;
+  max-height: 45dvh;
+  overflow: auto;
+  padding: 16px;
+  background: #fff;
+  color: #121417;
+  border: 1px solid #aaa;
+  border-radius: 12px;
+}
+.dp-analytics-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.dp-analytics-controls.is-compact {
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 8px;
+  right: auto;
+  padding: 0;
+  border-radius: 6px;
+}
+.dp-analytics-controls.is-compact button { padding: 6px; }
+
 .bl-buybar { display: none; }
 @media (max-width: 899px) {
   .bl-buybar {
-    display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 30; gap: 12px;
+    display: flex; position: fixed; inset-inline: 0; bottom: var(--dp-analytics-offset, 0px); z-index: 30; gap: 12px;
     align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     background: var(--bl-paper); border-top: 1px solid var(--bl-line); box-shadow: 0 -8px 24px -18px #12141766;
   }
