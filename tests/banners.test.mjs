@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   unwrapResult, parseFeaturedPromos, parsePromoProducts, parseGeneratedLinks, checkGeneratedLink,
   classifyRedirect, timing, parseProviderTime, canonicalSource, maskLink, safeProviderMessage, isTrackingIdRejection,
-  matchCampaignProducts, countProductPromotions, freshCampaignSnapshot,
+  campaignWindow, campaignPurchaseLink, countProductPromotions, freshCampaignSnapshot,
 } from "../lib/aliexpress/promo-parse.ts";
 import { validPortalBanner, maskTrackingId, ATTRIBUTION, PORTAL_BANNERS } from "../lib/aliexpress/banner-config.ts";
 
@@ -20,17 +20,15 @@ test("unwrap: provider errors and permission denials become codes, never success
   assert.equal(unwrapResult(wrap(M, { a: 1 }), M).ok, true);
 });
 
-test("campaign shelves match exact published IDs and separate dated events from undated selections", () => {
+test("campaign windows separate dated events from undated selections and expire at the boundary", () => {
   const now = Date.parse("2026-11-30T10:00:00Z");
-  const active = { name: "Sale", description: null, productCount: 8, startsAt: "2026-11-29T00:00:00Z", endsAt: "2026-12-01T00:00:00Z", productIds: ["1234", "1234", "5678", "9999", "4444"] };
-  const selection = { ...active, name: "Undated", startsAt: null, endsAt: null };
-  const expired = { ...active, name: "Expired", endsAt: new Date(now).toISOString() };
-  const upcoming = { ...active, name: "Upcoming", startsAt: "2026-11-30T11:00:00Z" };
-  const live = { id: "1234", price: "29.90", currency: "ILS", priceObservedAt: new Date(now - 1000).toISOString() };
-  const result = matchCampaignProducts([active, selection, expired, upcoming], [live, { ...live, id: "5678", price: null }, { ...live, id: "9999", currency: "USD" }], now);
-  assert.deepEqual(result.map((entry) => [entry.name, entry.window, entry.products.map(({ id }) => id)]), [["Sale", "active", ["1234"]], ["Undated", "selection", ["1234"]]]);
+  const active = { startsAt: "2026-11-29T00:00:00Z", endsAt: "2026-12-01T00:00:00Z" };
+  assert.equal(campaignWindow(active, now), "active");
+  assert.equal(campaignWindow({ startsAt: null, endsAt: null }, now), "selection");
+  assert.equal(campaignWindow({ ...active, endsAt: new Date(now).toISOString() }, now), null);
+  assert.equal(campaignWindow({ ...active, startsAt: "2026-11-30T11:00:00Z" }, now), null);
   assert.equal(freshCampaignSnapshot(new Date(now - 3 * 3600000).toISOString(), now), false);
-  assert.equal(freshCampaignSnapshot(live.priceObservedAt, now), true);
+  assert.equal(freshCampaignSnapshot(new Date(now - 1000).toISOString(), now), true);
 });
 
 test("coupon diagnostics count only requested product IDs and never return raw coupon codes", () => {
@@ -146,4 +144,16 @@ test("official campaign product responses support direct affiliate links and arr
   assert.equal(products.length, 2);
   assert.equal(products[0].promotionLink, "https://s.click.aliexpress.com/e/promo123");
   assert.equal(products[1].promotionLink, null);
+});
+
+test("off-catalog campaign purchases require the same product ID, an image, an affiliate link, and a complete price pair", () => {
+  const row = { product_id: "1005001234567", product_title: "Desk organizer", product_detail_url: SRC,
+    product_main_image_url: "https://ae01.alicdn.com/kf/a.jpg", promotion_link: "https://s.click.aliexpress.com/e/promo123",
+    target_sale_price: "48.90", sale_price: "13.10", sale_price_currency: "USD" };
+  const [product] = parsePromoProducts({ products: [row, row] });
+  assert.deepEqual(product.quote, { amount: "13.10", currency: "USD", field: "sale_price" });
+  assert.equal(campaignPurchaseLink(product), row.promotion_link);
+  for (const over of [{ id: "1005001234568" }, { image: null }, { quote: null }, { promotionLink: "https://s.click.aliexpress.com/other/123" }])
+    assert.equal(campaignPurchaseLink({ ...product, ...over }), null);
+  assert.equal(parsePromoProducts({ products: [{ ...row, product_id: Number.MAX_SAFE_INTEGER + 1 }] }).length, 0);
 });

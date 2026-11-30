@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowUpLeft, ArrowLeft, BadgeCheck, ShieldCheck, Calculator, Search, Headphones, Camera, Home, PlugZap, Laptop, Sparkles } from "lucide-react";
 import type { CatalogSnapshot } from "../lib/aliexpress/catalog";
 import { BRANDS, identifyListedBrand } from "../lib/dealpilot/brands";
-import type { CampaignProducts } from "../lib/aliexpress/promo-parse";
+import type { PublicPromotions } from "../lib/aliexpress/banners";
 import type { UsdRate } from "../lib/preflight/tax-estimate";
 import type { CatalogItem } from "../lib/aliexpress/catalog";
 import { PublicShell } from "./public-shell";
@@ -19,7 +19,7 @@ import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
-import { HomePromotions } from "./promotion-products";
+import { HomePromotions, PromotionBanner } from "./promotion-products";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
@@ -35,7 +35,7 @@ const groups = [
 
 type HomeData = {
   catalog: Promise<CatalogSnapshot>;
-  campaigns: Promise<CampaignProducts[]>;
+  promotions: Promise<PublicPromotions>;
   usdRate: Promise<UsdRate | null>;
 };
 
@@ -172,7 +172,7 @@ async function HeroBrandWall({ data }: { data: HomeCatalogData }) {
   </nav>;
 }
 
-export default function DealPilotHome({ catalog, campaigns, usdRate }: HomeData) {
+export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData) {
   const data = catalog.then(({ items }) => summarizeCatalog(items));
   return <PublicShell><main id="main" className="dpb-main bl-home sr-home">
     <section className="sr-hero" aria-labelledby="bl-hero-title">
@@ -192,7 +192,6 @@ export default function DealPilotHome({ catalog, campaigns, usdRate }: HomeData)
           <div className="bl-hero-cta">
             <Link className="bl-cta" href="/missions">כלי קנייה ומחשבונים <ArrowUpLeft size={17} aria-hidden="true"/></Link>
             <Link className="bl-cta is-ghost" href="/deals">גלו מוצרים</Link>
-            <Link className="bl-cta is-ghost" href="/promotions">מבצעי AliExpress</Link>
           </div>
         </div>
         <Suspense fallback={null}>
@@ -200,7 +199,9 @@ export default function DealPilotHome({ catalog, campaigns, usdRate }: HomeData)
         </Suspense>
       </div>
     </section>
-    <Suspense fallback={null}><HomePromotions catalog={catalog} campaigns={campaigns} /></Suspense>
+    <section className="bl-wrap dp-promotion-home" aria-labelledby="home-promotions-title">
+      <Suspense fallback={<PromotionBanner />}><HomePromotions catalog={catalog} promotions={promotions} /></Suspense>
+    </section>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען קטלוג מוצרים…</p>}>
       <HomeCatalog data={data} usdRate={usdRate}/>
     </Suspense>

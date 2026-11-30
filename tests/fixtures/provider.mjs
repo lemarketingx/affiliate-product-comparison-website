@@ -61,6 +61,7 @@ globalThis.fetch = async function (input, init) {
         product_main_image_url: `https://ae01.alicdn.com/kf/dealpilot-fixture-banner-${id}.jpg`,
         // Realistic: a localised detail URL with tracking-style query parameters.
         product_detail_url: name.includes("Broken") ? "https://evil.test/x" : `https://he.aliexpress.com/item/${id}.html?gatewayAdapt=glo2isr&aff_fixture=1`,
+        target_sale_price: "8.90", target_sale_price_currency: "USD", promotion_link: `https://s.click.aliexpress.com/e/TEST_BANNER_${id}`,
       }];
       if (name.includes("Weekly Deals")) for (const catalogId of ["1005000000888", "1005000000777"]) products.push({
         product_id: catalogId, product_title: "TEST FIXTURE — Baseus", product_main_image_url: `https://ae01.alicdn.com/kf/fixture-${catalogId}.jpg`,

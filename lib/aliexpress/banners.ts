@@ -4,10 +4,12 @@ import { after } from "next/server";
 import { AffiliateError, callAffiliateMethod, configured } from "./affiliate";
 import {
   canonicalSource,
+  campaignPurchaseLink,
   campaignWindow,
   checkGeneratedLink,
   classifyRedirect,
   freshCampaignSnapshot,
+  listedCampaignProduct,
   maskLink,
   safeProviderMessage,
   type GeneratedLinks,
@@ -196,11 +198,11 @@ async function build(): Promise<BannerSnapshot> {
             reason: null, sourceUrl: null, link: null, productCount: p.productCount,
           };
           banners.push(banner);
-          const campaign = { ...p, productIds: [] };
+          const campaign: CampaignProducts = { ...p, products: [] };
           campaignProducts.push(campaign);
           active.push({ banner, campaign });
         }
-        // Scan the first campaign page, then match provider IDs to vetted catalog items.
+        // Scan the first campaign page for items returned for delivery country IL.
         await Promise.all(active.map(async ({ banner, campaign }) => {
           try {
             const prods = unwrapResult(
@@ -211,9 +213,8 @@ async function build(): Promise<BannerSnapshot> {
               "aliexpress.affiliate.featuredpromo.products.get",
             );
             if (!prods.ok) { fail(prods.code, prods.message); banner.reason = "לא התקבלו מוצרי הקמפיין: " + prods.code; return; }
-            const products = parsePromoProducts(prods.result).filter((p) =>
-              p.productUrl && canonicalSource(p.productUrl) === `https://www.aliexpress.com/item/${p.id}.html`);
-            campaign.productIds = [...new Set(products.map((p) => p.id))];
+            const products = parsePromoProducts(prods.result).filter(listedCampaignProduct);
+            campaign.products = products;
             if (campaignWindow(campaign, now) !== "active") { banner.reason = "הספק לא דיווח על תקופת מבצע מלאה"; return; }
             const top = products[0];
             if (!top?.productUrl) { banner.reason = "לקמפיין לא הוחזר מוצר עם קישור תקין"; return; }
@@ -292,8 +293,9 @@ async function build(): Promise<BannerSnapshot> {
   if (process.env.VERCEL_ENV === "preview") console.info("dealpilot-promotions-sync", JSON.stringify({
     campaigns: promosFound,
     datedActive: campaignProducts.filter((promo) => campaignWindow(promo, now) === "active").length,
-    listsWithProducts: campaignProducts.filter((promo) => promo.productIds.length > 0).length,
-    distinctProducts: new Set(campaignProducts.flatMap((promo) => promo.productIds)).size,
+    listsWithProducts: campaignProducts.filter((promo) => promo.products.length > 0).length,
+    distinctProducts: new Set(campaignProducts.flatMap((promo) => promo.products.map((product) => product.id))).size,
+    purchasableProducts: new Set(campaignProducts.flatMap((promo) => promo.products.filter(campaignPurchaseLink).map((product) => product.id))).size,
     fields: promoFieldsSeen,
     errors,
   }));
@@ -315,15 +317,19 @@ async function build(): Promise<BannerSnapshot> {
 
 // Route bundles can minify the function body differently. Binding it keeps the
 // serialized callback identifier stable so the cron warms the storefront cache.
-const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v6-campaign-products", NS], { revalidate: 3600 });
+const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v7-provider-products", NS], { revalidate: 3600 });
 let inflight: Promise<BannerSnapshot> | null = null;
 export async function getBannerSnapshot(): Promise<BannerSnapshot> {
   inflight ??= cached().finally(() => { inflight = null; });
   return inflight;
 }
 
+type OfficialBanner = Pick<Banner, "id" | "title" | "image" | "endsAt">;
+export type PublicPromotions = { campaigns: CampaignProducts[]; checkedAt: string | null; officialBanners: OfficialBanner[] };
+const empty: PublicPromotions = { campaigns: [], checkedAt: null, officialBanners: [] };
+
 /** Resolve fresh provider lists without blocking storefront rendering on a cold cache. */
-export async function getPublicCampaignProducts(waitMs = 650): Promise<CampaignProducts[]> {
+export async function getPublicPromotions(waitMs = 650): Promise<PublicPromotions> {
   try {
     // Never hold the homepage for a cold banner build; finish it after the response.
     const pending = getBannerSnapshot();
@@ -332,11 +338,15 @@ export async function getPublicCampaignProducts(waitMs = 650): Promise<CampaignP
       try {
         after(() => pending.then(() => undefined, () => undefined));
       } catch {}
-      return [];
+      return empty;
     }
-    return freshCampaignSnapshot(snap.checkedAt, Date.now()) ? snap.campaignProducts : [];
+    const now = Date.now();
+    if (!freshCampaignSnapshot(snap.checkedAt, now)) return empty;
+    const officialBanners = snap.banners.filter((banner) => banner.source === "portals" && banner.status === "published"
+      && banner.link && campaignWindow(banner, now) === "active").map(({ id, title, image, endsAt }) => ({ id, title, image, endsAt }));
+    return { campaigns: snap.campaignProducts, checkedAt: snap.checkedAt, officialBanners };
   } catch {
-    return [];
+    return empty;
   }
 }
 

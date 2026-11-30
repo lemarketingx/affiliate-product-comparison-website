@@ -56,7 +56,7 @@ export default async function BannersPage() {
           <li>Affiliate API: {snap.apiConfigured ? "מוגדר" : "לא מוגדר"}</li>
           <li>ALIEXPRESS_TRACKING_ID: {snap.trackingConfigured ? "מוגדר (" + snap.trackingIdMasked + ")" : "לא מוגדר. אף באנר לא יתפרסם"}</li>
           <li>קמפיינים שהוחזרו מ־featuredpromo.get: {snap.promosFound}{snap.promoFieldsSeen.length ? " · שדות שהתקבלו: " + snap.promoFieldsSeen.join(", ") : ""}</li>
-          <li>רשימות קמפיין עם מוצרים במדגם לישראל: {snap.campaignProducts.filter((campaign) => campaign.productIds.length).length}</li>
+          <li>רשימות קמפיין עם מוצרים במדגם לישראל: {snap.campaignProducts.filter((campaign) => campaign.products.length).length}</li>
           <li>באנרים מ־Portals בקובץ התצורה: {PORTAL_BANNERS.length}</li>
           <li>נבדק: {d(snap.checkedAt)} (מתרענן כל שעה)</li>
           {Object.entries(snap.errors).map(([code, n]) => (

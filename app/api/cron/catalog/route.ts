@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     try {
       const snapshot = await getBannerSnapshot();
       return json({ checkedAt: snapshot.checkedAt, campaigns: snapshot.promosFound,
-        campaignListsWithProducts: snapshot.campaignProducts.filter((campaign) => campaign.productIds.length > 0).length,
+        campaignListsWithProducts: snapshot.campaignProducts.filter((campaign) => campaign.products.length > 0).length,
         errors: snapshot.errors }, freshCampaignSnapshot(snapshot.checkedAt, Date.now()) && (snapshot.promosFound > 0 || !Object.keys(snapshot.errors).length) ? 200 : 503);
     } catch {
       return json({ code: "PROMOTION_SYNC_FAILED" }, 503);
