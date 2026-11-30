@@ -33,7 +33,9 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     <nav className="fp-crumbs"><Link href="/">בית</Link> / <Link href="/brands">מותגים</Link> / <span dir="ltr">{brand.name}</span></nav>
     <header className="sr-brand-band">
     <span className="fp-kicker">מותג מזוהה · נתוני ספק מוצלבים</span>
-    <h1 className="fp-catalog-title dp-brand-heading"><BrandLogo slug={brand.slug} name={brand.name}/></h1>
+    <span aria-hidden="true"><BrandLogo slug={brand.slug} name={brand.name}/></span>
+    <h1 className="fp-catalog-title dp-brand-heading"><bdi>{brand.name}</bdi> ב־AliExpress</h1>
+    {["ugreen", "baseus", "essager"].includes(slug) && <Link href="/compare/chargers-65w">השוואת מטעני USB-C בהספק 65W</Link>}
     {items.length > 0 && <ul className="sr-brand-stats" aria-label={"נתוני " + brand.name + " בקטלוג"}>
       <li><b>{productsCount(items.length)}</b> בקטלוג</li>
       <li>מחיר בשקלים עם זמן בדיקה</li>

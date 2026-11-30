@@ -1,5 +1,6 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { orderReportsEnabled } from "../../../../lib/aliexpress/orders";
+import { SettlementImport } from "./settlement-import";
 import OrderReportForm from "./report-form";
 export default async function OrdersPage() {
   await requireAdmin();
@@ -18,6 +19,7 @@ export default async function OrdersPage() {
         אומדני עמלה אינם עמלה מאושרת לתשלום. סטטוס השלמת הזמנה אינו אישור לתשלום
         עמלה. אין כאן סיכום הכנסות חשבון.
       </div>
+      <SettlementImport />
       {orderReportsEnabled() ? (
         <OrderReportForm />
       ) : (

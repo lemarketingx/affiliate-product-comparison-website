@@ -85,12 +85,10 @@ test("legacy mortgage paths and arbitrary redirect destinations are blocked", as
   });
   expect(redirect.status()).toBe(404);
   expect(redirect.headers().location).toBeUndefined();
-  expect(
-    (await request.get("/robots.txt")).headers()["x-robots-tag"],
-  ).toContain("noindex");
-  expect(await (await request.get("/robots.txt")).text()).toContain(
-    "Disallow: /",
-  );
+  const robots = await (await request.get("/robots.txt")).text();
+  for (const path of ["/admin/", "/api/", "/go/", "/r/"]) {
+    expect(robots).toContain("Disallow: " + path);
+  }
 });
 test("verified local test session opens admin and unknown reporting stays unknown", async ({
   page,
@@ -117,6 +115,7 @@ test("verified local test session opens admin and unknown reporting stays unknow
     },
   ]);
   await page.goto("/admin/dashboard");
+  await expect(page.locator(".dp-consent")).toHaveCount(0);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "תמונה ברורה",
   );

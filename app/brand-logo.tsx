@@ -64,10 +64,11 @@ const palettes: Record<string, { accent: string; tint: string }> = {
   nothing: { accent: "#111827", tint: "#eef0f3" },
 };
 
-export default function BrandLogo({ slug, name, compact = false }: {
+export default function BrandLogo({ slug, name, compact = false, directory = false }: {
   slug: string;
   name: string;
   compact?: boolean;
+  directory?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   const logo = broken ? null : logos[slug];
@@ -76,6 +77,11 @@ export default function BrandLogo({ slug, name, compact = false }: {
     "--dp-brand-accent": palette.accent,
     "--dp-brand-tint": palette.tint,
   } as CSSProperties;
+
+  if (directory) {
+    if (!logo) return null;
+    return <img src={logo.file} alt="" className={"fp-directory-logo is-" + logo.kind} decoding="async" onError={() => setBroken(true)} />;
+  }
 
   if (logo?.kind === "wordmark")
     return (

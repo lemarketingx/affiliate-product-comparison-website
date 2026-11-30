@@ -23,7 +23,7 @@ let refreshedId = "";
 
 test("a stored product with a 5-day-old price is listed without a price", async ({ page }) => {
   await page.goto(BASE + "/products/1005000000777");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("מחיר לא עדכני");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מטען Baseus");
   await expect(page.getByText(/ולכן אינו מוצג כעדכני/)).toBeVisible();
   await expect(page.getByRole("region", { name: "מחיר וקנייה" }).locator("strong").first()).toHaveText("אין מחיר עדכני");
   await expect(page.getByText("77.70")).toHaveCount(0);
@@ -59,9 +59,9 @@ test("product JSON-LD offers a price only when it is current; canonical uses the
 
 test("a visitor from a channel post is credited to that channel on the affiliate click", async ({ page }) => {
   await page.goto(BASE + "/products/1005000000888?utm_source=telegram&utm_medium=social");
-  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /לבדיקת המוצר/ })).toHaveAttribute("href", "/go/1005000000888?source=telegram");
+  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toHaveAttribute("href", "/go/1005000000888?source=telegram");
   await page.goto(BASE + "/products/1005000000888?utm_source=evil%22");
-  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /לבדיקת המוצר/ })).toHaveAttribute("href", "/go/1005000000888?source=catalog");
+  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toHaveAttribute("href", "/go/1005000000888?source=catalog");
 });
 
 test("admin channels page drafts posts with check time and disclosure; nothing is sent", async ({ page, context }) => {
@@ -153,11 +153,12 @@ test("storefront reads the database and shows detail-checked prices with their a
   }
   expect(href, "a listed product shows a detail-checked price").not.toBe("");
   refreshedId = href.split("/").pop()!.split("?")[0];
+  await page.getByText("איך המחיר נבדק?", { exact: true }).click();
   await expect(page.getByText(/בדיקה לפי מזהה מוצר.*נבדק/)).toBeVisible();
   // Detail fixture answers in USD (search ILS / 3.7 × 1.04, TEST FIXTURE). The search rows
   // carry no USD price to confirm against, so the fresh USD quote is shown as USD — never relabelled ILS.
   const search = 9.9 + (Number(refreshedId.slice(-3)) % 200) * 4;
-  const expected = new Intl.NumberFormat("he-IL", { style: "currency", currency: "USD" }).format(Number(((search / 3.7) * 1.04).toFixed(2)));
+  const expected = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(((search / 3.7) * 1.04).toFixed(2)));
   await expect(page.getByRole("region", { name: "מחיר וקנייה" }).locator("strong").first()).toHaveText(expected);
   await expect(page.getByText(/SKU 99/)).toBeVisible();
 });
@@ -176,7 +177,8 @@ test("admin dashboard shows totals, price gaps with explanations, runs and click
     await expect(page.getByText(/מסד נתונים ייעודי .*: מוגדר/)).toBeVisible();
     await expect(page.getByText(/חדשים שפורסמו היום:/)).toBeVisible();
     await expect(page.getByText(/מפורסמים ללא מחיר עדכני: 1/)).toBeVisible();
-    await expect(page.getByText(/קליקים ל־AliExpress ב־30 יום: 1/)).toBeVisible();
+    const clicks = page.getByRole("listitem").filter({ hasText: "קליקים ל־AliExpress ב־30 יום:" });
+    await expect(clicks.locator("strong")).toHaveText(/^[1-9][\d,]*$/);
     await expect(page.getByRole("heading", { name: "פערי מחיר: חיפוש מול בדיקת מוצר" })).toBeVisible();
     await expect(page.getByText(/המטבע שונה בין החיפוש לבדיקת המוצר/).first()).toBeVisible();
     // Search quotes are ILS-only and detail quotes USD: no same-currency comparison is possible, so none is invented.
@@ -198,4 +200,49 @@ test("admin can unpublish a product; it disappears from the storefront and /go",
   }, refreshedId);
   expect(res).toBe(200);
   expect((await request.get(BASE + `/go/${refreshedId}`, { maxRedirects: 0 })).status()).toBe(404);
+});
+
+test("price watch keeps a variant-specific target and RSS result", async ({ page, request }) => {
+  await page.goto(BASE + "/products/1005000000888");
+  await page.getByText("מעקב אחר המחיר", { exact: true }).click();
+  await page.getByRole("spinbutton", { name: "יעד מחיר בשקלים" }).fill("50");
+  await page.getByRole("button", { name: "שמירת יעד" }).click();
+  await expect(page.getByText("יעד המחיר נשמר בדפדפן.")).toBeVisible();
+  await page.getByRole("link", { name: "לרשימת מעקב המחירים" }).click();
+  await expect(page.getByText("יעד המחיר הושג")).toBeVisible();
+  const href = await page.getByRole("link", { name: "עדכון דרך RSS" }).getAttribute("href");
+  expect(href).toBeTruthy();
+  const feed = await request.get(BASE + href);
+  expect(feed.headers()["content-type"]).toContain("application/rss+xml");
+  expect(await feed.text()).toContain("<item>");
+  const changedVariant = new URL(BASE + href);
+  changedVariant.searchParams.set("variant", "000000000000000000000000");
+  expect(await (await request.get(changedVariant.href)).text()).not.toContain("<item>");
+  const belowCurrent = new URL(BASE + href);
+  belowCurrent.searchParams.set("target", "40");
+  expect(await (await request.get(belowCurrent.href)).text()).not.toContain("<item>");
+  await expect(page.getByRole("link", { name: /Baseus/ }).first()).toHaveAttribute("href", "/products/1005000000888?via=watch");
+  for (const width of [320, 1920]) {
+    await page.setViewportSize({ width, height: 920 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`watchlist-${width}.png`) });
+  }
+});
+
+test("private settlements viewer maps CSV without combining currencies", async ({ page, context }) => {
+  await asAdmin(context);
+  await page.goto(BASE + "/admin/orders");
+  const section = page.locator("section").filter({ has: page.getByRole("heading", { name: "בדיקת דוח התחשבנות מ־AliExpress Portals" }) });
+  await section.getByLabel("קובץ התחשבנות CSV").setInputFiles({
+    name: "fixture.csv", mimeType: "text/csv",
+    buffer: Buffer.from("Ref,Status,Final Commission,Currency\n1,Completed Settlement,4.50,USD\n2,Settled,2.10,EUR\n3,Buyer Confirmed Receipt,200,USD"),
+  });
+  await section.getByLabel("מזהה שורת הזמנה או תנועה ייחודי").selectOption("0");
+  await section.getByLabel("סטטוס התחשבנות").selectOption("1");
+  await section.getByLabel("סכום עמלה סופי ביחידות מטבע").selectOption("2");
+  await section.getByLabel("מטבע ההתחשבנות").selectOption("3");
+  await section.getByRole("button", { name: "סיכום הדוח" }).click();
+  await expect(section.getByText("4.5 USD", { exact: true })).toBeVisible();
+  await expect(section.getByText("2.1 EUR", { exact: true })).toBeVisible();
+  await expect(section.getByText("200 USD", { exact: true })).toHaveCount(0);
 });

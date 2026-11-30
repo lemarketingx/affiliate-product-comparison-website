@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 // brand-first catalog and the "השורה התחתונה" shopping flow.
 test.use({ baseURL: "http://127.0.0.1:3102" });
 const ID = "1005001234567";
-const TITLE = /Baseus מטען מהיר 65W/;
+const TITLE = /מטען Baseus 65W/;
 
 test("branded catalog → product receipt → tracked affiliate redirect", async ({ page, request }) => {
   test.setTimeout(150000);
@@ -23,8 +23,10 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   // Price is shown once, in shekels, readable; unverified quality is said plainly.
   await expect(card.locator(".dp-product-price strong")).toHaveText(/₪/);
   await expect(card.locator(".dp-product-price")).not.toContainText("$");
-  await expect(card).toContainText("איכות ומקוריות טרם אומתו");
-  await expect(card).toContainText("כולל קישור שותפים");
+  const policy = page.locator(".dp-selection-policy");
+  await expect(policy.locator("summary")).toContainText("מקוריות המוצר טרם אומתה");
+  await policy.locator("summary").click();
+  await expect(policy).toContainText("קישור שותפים תקין");
   // Excluded: unbranded/no-price and USD-only candidates never reach the catalog.
   await expect(page.locator("body")).not.toContainText("מועמד ללא מחיר וקידום");
   await expect(page.locator("body")).not.toContainText("מחיר דולר שאסור להציג כשקלים");
@@ -46,9 +48,9 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   await expect(page.getByRole("heading", { level: 1 })).toContainText(TITLE);
   const receipt = page.getByRole("region", { name: "מחיר וקנייה" });
   await expect(receipt.locator("strong").first()).toHaveText(/12\.50/);
-  await expect(receipt).toContainText("השורה התחתונה");
+  await expect(page.getByRole("region", { name: "עלות וכלי מחיר" })).toContainText("עלות משוערת לישראל");
   await expect(page.locator(".dp-selection-policy")).toContainText("איכות ומקוריות לא אומתו");
-  const cta = receipt.getByRole("link", { name: /לבדיקת המוצר ב־AliExpress/ });
+  const cta = receipt.getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ });
   await expect(cta).toHaveAttribute("href", `/go/${ID}?source=catalog`);
   await expect(cta).toHaveAttribute("rel", /sponsored/);
 
@@ -68,10 +70,48 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   await page.goto("/brands/baseus");
   await expect(page.locator(".dp-product")).toContainText(TITLE);
 
-  // Mobile: no horizontal scroll; sticky buy bar shows the price.
+  // Mobile: the main action is available initially; the buy bar takes over after scrolling.
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`/products/${ID}`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await expect(receipt.getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toBeInViewport();
+  await expect(page.locator(".bl-buybar")).toBeHidden();
+  await page.getByRole("heading", { name: "מה לבדוק לפני קנייה", exact: true }).scrollIntoViewIfNeeded();
   await expect(page.locator(".bl-buybar")).toBeVisible();
   await expect(page.locator(".bl-buybar strong")).toHaveText(/12\.50/);
+});
+
+test("mobile purchase button is clickable while analytics preferences are open", async ({ page }) => {
+  // Use the isolated branded fixture. The stored-catalog tests mutate their own catalog.
+  test.setTimeout(150000);
+  const productId = ID;
+  await page.setViewportSize({ width: 320, height: 720 });
+  await expect.poll(async () => {
+    await page.goto("/products/" + productId);
+    return page.locator("#product-purchase-link").count();
+  }, { timeout: 110000, intervals: [1000, 2000, 5000] }).toBe(1);
+
+  const preferences = page.getByRole("region", { name: "העדפות מדידה" });
+  const buyLink = page.locator(".bl-buybar a");
+  await expect(preferences).toBeVisible();
+  const initialAction = page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ });
+  await expect(initialAction).toBeInViewport();
+  await initialAction.click({ trial: true });
+  await expect(buyLink).toBeHidden();
+  await page.getByRole("heading", { name: "מה לבדוק לפני קנייה", exact: true }).scrollIntoViewIfNeeded();
+  await expect(buyLink).toBeVisible();
+  await expect(buyLink).toHaveAttribute("href", `/go/${productId}?source=catalog`);
+  await buyLink.click({ trial: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await buyLink.click({ trial: true });
+  await page.screenshot({ path: test.info().outputPath("product-mobile-buy-bar.png") });
+  await preferences.getByRole("button", { name: "ללא מדידה" }).click();
+  await buyLink.click({ trial: true });
+
+  await page.getByRole("button", { name: "העדפות מדידה", exact: true }).click();
+  await expect(preferences).toBeVisible();
+  await buyLink.click({ trial: true });
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(buyLink).toBeHidden();
 });

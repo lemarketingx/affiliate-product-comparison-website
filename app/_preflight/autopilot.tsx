@@ -15,6 +15,9 @@ import { PowerbankCalc } from "./powerbank-calc";
 import { CostCalc } from "./cost-calc";
 import { DraftBanner } from "./claim";
 
+import { PlanProducts } from "./plan-products";
+import type { PlanOffer } from "./plan-offer-data";
+
 type View = "pick" | "ask" | "plan";
 
 export function shareText(plan: ReturnType<typeof buildPlan>, url: string) {
@@ -36,11 +39,13 @@ export function shareText(plan: ReturnType<typeof buildPlan>, url: string) {
 export default function Autopilot({
   types,
   israelPrices,
+  offersByType,
   initial,
   usdRate = null,
 }: {
   types: VisibleType[];
   israelPrices: IsraelPrice[];
+  offersByType: Record<string, PlanOffer[]>;
   usdRate?: import("../../lib/preflight/tax-estimate").UsdRate | null;
   initial: { q?: string; t?: string; a?: string };
 }) {
@@ -58,6 +63,16 @@ export default function Autopilot({
   const type = types.find((t) => t.id === typeId) ?? null;
   const questions = type ? questionsFor(type, answers) : [];
   const plan = useMemo(() => (type ? buildPlan(type, answers) : null), [type, answers]);
+  const offers = type ? offersByType[type.id] ?? [] : [];
+  const matchingOffers = offers.filter((offer) => {
+    if (type?.id === "charger" && answers.phone === "samsung") return /\bPPS\b/i.test(offer.sourceTitle);
+    if (type?.id === "charger" && answers.phone === "iphone") return /\bPD(?:[ .0-9]|\b)/i.test(offer.sourceTitle);
+    if (type?.id === "dashcam" && answers.rear === "yes" && !/(?:אחורית|מאחור|\brear\b|\bdual channel\b)/i.test(offer.sourceTitle)) return false;
+    if (type?.id === "dashcam" && answers.parking === "yes") return /(?:מצב חניה|ניטור חניה|parking)/i.test(offer.sourceTitle);
+    if (type?.id === "security-recorder" && answers.wiring === "coax") return /\bDVR\b/i.test(offer.sourceTitle);
+    if (type?.id === "security-recorder" && answers.wiring === "lan") return /\bNVR\b/i.test(offer.sourceTitle);
+    return true;
+  }).slice(0, 5);
   const matches = useMemo(() => (submitted.trim() ? matchNeed(submitted, types).slice(0, 4) : []), [submitted, types]);
   const groups = useMemo(() => [...new Set(types.map((t) => t.group))], [types]);
   const shareUrl =
@@ -104,9 +119,9 @@ export default function Autopilot({
   return (
     <div className="fp-ap">
       <div className="fp-ap-bar" aria-hidden="true">
-        <span>AUTOPILOT</span>
-        <span>{type ? "TLV→" + type.code : "TLV→---"}</span>
-        <span>{view === "pick" ? "יעד" : view === "ask" ? `שאלה ${step + 1}/${questions.length}` : "מוכן להמראה"}</span>
+        <span>התאמת מוצרים</span>
+        <span>{type ? "TLV→" + type.code : "תוכנית קנייה"}</span>
+        <span>{view === "pick" ? "יעד" : view === "ask" ? `שאלה ${step + 1}/${questions.length}` : "התוכנית מוכנה"}</span>
       </div>
 
       {view === "pick" && (
@@ -188,7 +203,7 @@ export default function Autopilot({
         <div className="fp-ap-plan">
           <header className="fp-ap-pass">
             <div>
-              <span className="fp-kicker fp-kicker-light">כרטיס טיסה אישי</span>
+              <span className="fp-kicker fp-kicker-light">תוכנית הקנייה שלכם</span>
               <h2 ref={heading} tabIndex={-1}>{type.name}</h2>
               <p>{type.need}</p>
             </div>
@@ -205,6 +220,7 @@ export default function Autopilot({
             </ul>
           )}
           <Manifest items={plan.items} code={type.code} title="מה צריך לקנות, ומה כבר יש" />
+          <PlanProducts offers={matchingOffers} placement="plan" />
           <SearchTerms terms={plan.search} />
           {plan.calculators.includes("storage") && <StorageCalc media={type.id === "security-recorder" ? "hdd" : "sd"} />}
           {plan.calculators.includes("powerbank") || type.id === "powerbank" ? <PowerbankCalc /> : null}

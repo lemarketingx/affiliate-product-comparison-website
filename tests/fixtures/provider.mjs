@@ -51,16 +51,24 @@ globalThis.fetch = async function (input, init) {
         { promo_name: "TEST FIXTURE Best Seller", product_num: 900 },
       ] } });
     if (method === "aliexpress.affiliate.featuredpromo.products.get") {
+      if (params.get("country") !== "IL" || params.get("page_size") !== "50") throw new Error("Campaign profile missing");
       const name = params.get("promotion_name") ?? "";
       let h = 11;
       for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) % 99991;
       const id = String(1005200000000 + h);
-      return wrap(method, { products: { product: [{
+      const products = [{
         product_id: id, product_title: "TEST FIXTURE — " + name,
         product_main_image_url: `https://ae01.alicdn.com/kf/dealpilot-fixture-banner-${id}.jpg`,
         // Realistic: a localised detail URL with tracking-style query parameters.
         product_detail_url: name.includes("Broken") ? "https://evil.test/x" : `https://he.aliexpress.com/item/${id}.html?gatewayAdapt=glo2isr&aff_fixture=1`,
-      }] } });
+        target_sale_price: "8.90", target_sale_price_currency: "USD",
+        promotion_link: name.includes("Weekly Deals") ? `https://s.click.aliexpress.com/e/TEST_BANNER_${id}` : null,
+      }];
+      if (name.includes("Weekly Deals")) for (const catalogId of ["1005000000888", "1005000000777"]) products.push({
+        product_id: catalogId, product_title: "TEST FIXTURE — Baseus", product_main_image_url: `https://ae01.alicdn.com/kf/fixture-${catalogId}.jpg`,
+        product_detail_url: `https://www.aliexpress.com/item/${catalogId}.html`,
+      });
+      return wrap(method, { products: { product: products } });
     }
     // Product-ID price check (TEST FIXTURE). Simulates a provider that rejects
     // target_currency=ILS with 402, to exercise the profile fallback to USD.
@@ -97,7 +105,7 @@ globalThis.fetch = async function (input, init) {
       return wrap(method, {
         tracking_id: params.get("tracking_id"),
         total_result_count: sources.length,
-        promotion_links: { promotion_link: sources.map((src) => ({
+        promotion_links: { promotion_link: sources.filter((src) => !src.endsWith("1005200029324.html")).map((src) => ({
           source_value: src,
           promotion_link: "https://s.click.aliexpress.com/e/TEST_BANNER_" + src.replace(/\D/g, ""),
         })) },

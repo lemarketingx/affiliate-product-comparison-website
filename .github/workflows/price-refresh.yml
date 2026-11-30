@@ -49,3 +49,10 @@ jobs:
             -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/catalog?job=links")
           echo "HTTP $code"; head -c 600 out.json; echo
           [ "$code" = "200" ] || [ "$code" = "409" ]
+      - name: Refresh featured AliExpress campaigns
+        if: ${{ !cancelled() && env.CRON_SECRET != '' }}
+        run: |
+          code=$(curl -sS -o out.json -w '%{http_code}' --max-time 70 \
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/catalog?job=promotions")
+          echo "HTTP $code"; head -c 600 out.json; echo
+          [ "$code" = "200" ]

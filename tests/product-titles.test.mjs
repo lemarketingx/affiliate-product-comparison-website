@@ -17,6 +17,14 @@ test("unknown identities are not manufactured", () => {
   assert.ok(!productDisplayTitle("מטען Baseus 25W/65W", "Baseus").includes("25W"));
 });
 
+test("power bank listings keep their product type and capacity when they include a cable", () => {
+  assert.equal(productDisplayTitle("סוללת גיבוי Baseus 45W, קיבולת 10000mAh, כוללת כבל USB-C", "Baseus"), "סוללה ניידת Baseus USB-C 45W 10,000mAh");
+  assert.equal(productDisplayTitle("UGREEN 165W פאוור בנק 25000mAh עם כבלי Type-C מובנים 140W", "UGREEN"), "סוללה ניידת UGREEN USB-C 25,000mAh");
+  assert.equal(productDisplayTitle("מטען נייד Vention בנפח 10,000mAh, הספק 22.5W, כולל כבל USB-C מובנה", "Vention"), "סוללה ניידת Vention USB-C 22.5W 10,000mAh");
+  assert.equal(productDisplayTitle("כבל UGREEN USB-C לסוללת גיבוי", "UGREEN"), "כבל UGREEN USB-C");
+  assert.equal(productDisplayTitle("פאוור בנק Baseus 10000mAh / 20000mAh", "Baseus"), "סוללה ניידת Baseus");
+});
+
 test("Hebrew product counts use singular properly", () => {
   assert.equal(productsCount(1), "מוצר אחד");
   assert.equal(productsCount(2), "2 מוצרים");

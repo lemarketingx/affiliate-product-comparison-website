@@ -4,6 +4,9 @@ import { ATTRIBUTION, PORTAL_BANNERS } from "../../../../lib/aliexpress/banner-c
 import VerifyButton from "./verify-button";
 import ProbeButton from "./probe-button";
 import { maskLink } from "../../../../lib/aliexpress/promo-parse";
+import { getCatalog } from "../../../../lib/aliexpress/catalog";
+import { getCouponProbe } from "../../../../lib/aliexpress/coupon-probe";
+import { Suspense } from "react";
 
 export const dynamic = "force-dynamic";
 const STATUS: Record<BannerStatus, string> = {
@@ -16,6 +19,18 @@ const STATUS: Record<BannerStatus, string> = {
 const SOURCE = { portals: "AliExpress Portals (ייבוא ידני)", featuredpromo: "Affiliate API · featuredpromo", category: "קטגוריה" } as const;
 const d = (iso: string | null) =>
   iso ? new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jerusalem" }).format(new Date(iso)) : "לא דווח";
+
+async function CouponProbe() {
+  const { items } = await getCatalog();
+  const probe = await getCouponProbe(items);
+  if (!probe) return <p>עדיין אין חיבור או מוצרים זמינים לבדיקה.</p>;
+  return <>
+    <p>בדיקה של {probe.productsChecked} מוצרים · {d(probe.checkedAt)}</p>
+    <ul>{probe.results.map((row) => <li key={row.profile}><code dir="ltr">{row.profile}</code> {row.status === "ok" && "offers" in row
+      ? `· ${row.productsReturned} מוצרים חזרו · ${row.offers} הצעות · ${row.codes} קודים כלליים` : <code dir="ltr">{row.status}</code>}</li>)}</ul>
+    <p className="dp-muted">הבדיקה מחפשת קופונים לפי יעד המשלוח. בלעדיות לחשבון אפשר לאמת דרך AliExpress Portals.</p>
+  </>;
+}
 
 export default async function BannersPage() {
   await requireAdmin();
@@ -41,6 +56,7 @@ export default async function BannersPage() {
           <li>Affiliate API: {snap.apiConfigured ? "מוגדר" : "לא מוגדר"}</li>
           <li>ALIEXPRESS_TRACKING_ID: {snap.trackingConfigured ? "מוגדר (" + snap.trackingIdMasked + ")" : "לא מוגדר. אף באנר לא יתפרסם"}</li>
           <li>קמפיינים שהוחזרו מ־featuredpromo.get: {snap.promosFound}{snap.promoFieldsSeen.length ? " · שדות שהתקבלו: " + snap.promoFieldsSeen.join(", ") : ""}</li>
+          <li>רשימות קמפיין עם מוצרים במדגם לישראל: {snap.campaignProducts.filter((campaign) => campaign.products.length).length}</li>
           <li>באנרים מ־Portals בקובץ התצורה: {PORTAL_BANNERS.length}</li>
           <li>נבדק: {d(snap.checkedAt)} (מתרענן כל שעה)</li>
           {Object.entries(snap.errors).map(([code, n]) => (
@@ -50,6 +66,10 @@ export default async function BannersPage() {
             <li key={d.code + d.message}>הודעת ספק (מסוננת) ל־<code dir="ltr">{d.code}</code>: <span dir="auto">{d.message ?? "לא הוחזרה הודעה"}</span></li>
           ))}
         </ul>
+      </section>
+      <section className="dp-panel">
+        <h2>בדיקת קופונים דרך החיבור לחשבון</h2>
+        <Suspense fallback={<p role="status">בודק קופונים עם AliExpress…</p>}><CouponProbe /></Suspense>
       </section>
       <section className="dp-panel">
         <h2>אבחון יצירת קישורים</h2>

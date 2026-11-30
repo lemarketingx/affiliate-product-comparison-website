@@ -1,3 +1,4 @@
+import { chargerChoices, missionChoices } from "../lib/preflight/catalog-matches.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { estimateStorage } from "../lib/preflight/storage-calc.ts";
@@ -329,4 +330,27 @@ test("Israel total: exempt adds nothing, VAT adds 18% on the item as a lower bou
   assert.equal(estimateIsraelTotal(null, rate, IMPORT_TAX).totalIls, null);
   // Unverified tax rules → no number.
   assert.equal(estimateIsraelTotal(605.9, rate, { ...IMPORT_TAX, verified: false }).totalIls, null);
+});
+
+test("landed cost groups accessories by shipment and respects VAT already paid", () => {
+  const example = { itemPriceILS: 230, shippingILS: 20, usdIlsRate: 3.293 };
+  const accessory = { label: "microSD", priceILS: 40 };
+  assert.equal(landedCost(input({ ...example, accessories: [accessory] }), verifiedTax).subtotal, 342.2);
+  assert.equal(landedCost(input({ ...example, accessories: [{ ...accessory, sameShipment: false }] }), verifiedTax).subtotal, 290);
+  assert.equal(landedCost(input({ ...example, accessories: [accessory], vatPaid: true }), verifiedTax).subtotal, 290);
+});
+
+test("security recorder choices reject vehicle cameras and capture cards", () => {
+  const listings = ["70mai מצלמת מקף DVR", "כרטיס תפיסת וידאו Hagibis HDMI", "8CH PoE NVR Kit 4K", "מקליט אבטחה 8CH DVR"].map((title, id) => ({ id: String(id), title, affiliateUrl: "https://s.click.aliexpress.com/fixture" }));
+  assert.deepEqual(missionChoices("security-recorder", listings, PRODUCT_TYPES).map((p) => p.id), ["2", "3"]);
+});
+
+test("curated comparisons discard changed listings or an offer without an affiliate destination", () => {
+  const affiliateUrl = "https://s.click.aliexpress.com/fixture";
+  const listings = [
+    { id: "1005012274502051", title: "UGREEN Nexode Air 65W GaN Charger", affiliateUrl },
+    { id: "1005012150674127", title: "מטען ESSAGER 65W / 100W GaN", affiliateUrl },
+    { id: "1005005925834800", title: "מטען Baseus 65W GaN", affiliateUrl: null },
+  ];
+  assert.deepEqual(chargerChoices(listings).map((p) => p.id), ["1005012274502051"]);
 });

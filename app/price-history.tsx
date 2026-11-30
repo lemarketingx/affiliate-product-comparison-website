@@ -23,7 +23,7 @@ export function PriceHistoryChart({ history }: { history: PriceHistory }) {
   const last = points[points.length - 1];
 
   return (
-    <section className="bl-section bl-history" aria-labelledby="bl-history-h">
+    <section id="price-history" className="bl-section bl-history" aria-labelledby="bl-history-h">
       <h2 id="bl-history-h">היסטוריית המחיר שבדקנו</h2>
       <p className="bl-history-summary">
         {flat

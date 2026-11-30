@@ -1,6 +1,5 @@
 // Pure parsing and safety rules for official AliExpress promotions and
-// generated affiliate links. Field names are taken from third-party SDK
-// descriptions; anything not returned stays null and is shown as "לא דווח".
+// generated affiliate links. Missing provider fields stay null.
 
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): Rec | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Rec) : null);
@@ -83,17 +82,34 @@ export type FeaturedPromo = {
   startsAt: string | null;
   endsAt: string | null;
 };
+
+export type CampaignProducts = FeaturedPromo & { products: PromoProduct[] };
+export const PROMO_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+
+export function campaignWindow(promo: Pick<FeaturedPromo, "startsAt" | "endsAt">, now: number) {
+  if (timing(promo.startsAt, promo.endsAt, now) !== "active") return null;
+  return promo.startsAt && promo.endsAt ? "active" : "selection";
+}
+
+export function freshCampaignSnapshot(checkedAt: string, now: number): boolean {
+  const age = now - Date.parse(checkedAt);
+  return age >= 0 && age < PROMO_MAX_AGE_MS;
+}
+
 export function parseFeaturedPromos(result: Rec): { promos: FeaturedPromo[]; fieldsSeen: string[] } {
   const rows = list(rec(result.promos)?.promo ?? result.promos ?? result.promo_list);
   const fields = new Set<string>();
+  const names = new Set<string>();
   const promos: FeaturedPromo[] = [];
   for (const row of rows) {
     const r = rec(row);
     if (!r) continue;
     Object.keys(r).forEach((k) => fields.add(k));
     const name = first(r, ["promo_name", "promotion_name", "name"]);
-    if (!name || name.length > 200) continue;
-    const n = Number(first(r, ["product_num", "product_count"]));
+    if (!name || name.length > 200 || names.has(name)) continue;
+    names.add(name);
+    const count = first(r, ["product_num", "product_count"]);
+    const n = count === null ? NaN : Number(count);
     promos.push({
       name,
       description: first(r, ["promo_desc", "promotion_desc", "description"])?.slice(0, 400) ?? null,
@@ -105,7 +121,35 @@ export function parseFeaturedPromos(result: Rec): { promos: FeaturedPromo[]; fie
   return { promos, fieldsSeen: [...fields].sort() };
 }
 
-export type PromoProduct = { id: string; title: string; image: string | null; productUrl: string | null; promotionLink: string | null };
+export function countProductPromotions(result: Rec, productIds: string[]) {
+  const payload = result.promotion_results;
+  const rows = list(rec(payload)?.promotion_result ?? payload);
+  const seen = new Set<string>();
+  let offers = 0;
+  let codes = 0;
+  for (const row of rows) {
+    const product = rec(row);
+    const id = product && str(product.product_id);
+    if (!product || !id || !productIds.includes(id) || seen.has(id)) continue;
+    seen.add(id);
+    for (const row of list(rec(product.promotions)?.promotion ?? product.promotions)) {
+      const promotion = rec(row);
+      if (!promotion) continue;
+      offers++;
+      if (str(promotion.generic_redemption_code)) codes++;
+    }
+  }
+  return { productsReturned: seen.size, offers, codes };
+}
+
+export type PromoProduct = {
+  id: string;
+  title: string;
+  image: string | null;
+  productUrl: string | null;
+  promotionLink: string | null;
+  quote: { amount: string; currency: "ILS" | "USD"; field: "target_sale_price" | "sale_price" } | null;
+};
 const ALI_HOSTS = ["aliexpress.com", "aliexpress.us"];
 const IMG_HOSTS = ["alicdn.com", "aliexpress-media.com", "aliexpress.com"];
 export function safeHttps(raw: unknown, hosts: string[]): string | null {
@@ -121,13 +165,41 @@ export function safeHttps(raw: unknown, hosts: string[]): string | null {
   }
 }
 export function parsePromoProducts(result: Rec): PromoProduct[] {
+  const seen = new Set<string>();
   return list(rec(result.products)?.product ?? result.products).flatMap((row) => {
     const r = rec(row);
     const id = r && str(r.product_id);
     const title = r && str(r.product_title);
-    if (!r || !id || !/^\d{4,24}$/.test(id) || !title) return [];
-    return [{ id, title, image: safeHttps(r.product_main_image_url, IMG_HOSTS), productUrl: safeHttps(r.product_detail_url, ALI_HOSTS), promotionLink: safeHttps(r.promotion_link, ["s.click.aliexpress.com"]) }];
+    if (!r || !id || !/^\d{4,24}$/.test(id) || (typeof r.product_id === "number" && !Number.isSafeInteger(r.product_id)) || !title || seen.has(id)) return [];
+    seen.add(id);
+    let quote: PromoProduct["quote"] = null;
+    for (const field of ["target_sale_price", "sale_price"] as const) {
+      const amount = str(r[field]);
+      const currency = str(r[field + "_currency"])?.toUpperCase();
+      if (amount && /^\d{1,9}(?:\.\d{1,4})?$/.test(amount) && Number(amount) > 0 && (currency === "ILS" || currency === "USD")) {
+        quote = { amount, currency, field };
+        break;
+      }
+    }
+    return [{ id, title: title.slice(0, 240), image: safeHttps(r.product_main_image_url, IMG_HOSTS), productUrl: safeHttps(r.product_detail_url, ALI_HOSTS), promotionLink: safeHttps(r.promotion_link, ["s.click.aliexpress.com"]), quote }];
   });
+}
+
+export function listedCampaignProduct(product: PromoProduct) {
+  return Boolean(product.productUrl && canonicalSource(product.productUrl) === `https://www.aliexpress.com/item/${product.id}.html`);
+}
+
+export function campaignPurchaseLink(product: PromoProduct): string | null {
+  if (!campaignSourceLink(product)) return null;
+  const link = safeHttps(product.promotionLink, ["s.click.aliexpress.com"]);
+  if (!link) return null;
+  const url = new URL(link);
+  return url.hostname === "s.click.aliexpress.com" && /^\/e\/[\w-]+\/?$/.test(url.pathname) ? link : null;
+}
+
+export function campaignSourceLink(product: PromoProduct): string | null {
+  if (!product.quote || !product.image || !listedCampaignProduct(product)) return null;
+  return `https://www.aliexpress.com/item/${product.id}.html`;
 }
 
 export type GeneratedLinks = { trackingId: string | null; links: { source: string; link: string | null }[] };

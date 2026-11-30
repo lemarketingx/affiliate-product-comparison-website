@@ -2,11 +2,15 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { AffiliateError, callAffiliateMethod, configured } from "./affiliate";
-import { categories } from "../dealpilot/categories";
 import {
   canonicalSource,
+  campaignPurchaseLink,
+  campaignSourceLink,
+  campaignWindow,
   checkGeneratedLink,
   classifyRedirect,
+  freshCampaignSnapshot,
+  listedCampaignProduct,
   maskLink,
   safeProviderMessage,
   type GeneratedLinks,
@@ -17,10 +21,11 @@ import {
   timing,
   unwrapResult,
   type BannerTiming,
+  type CampaignProducts,
   type RedirectHop,
   type RedirectResult,
 } from "./promo-parse";
-import { ATTRIBUTION, PORTAL_BANNERS, maskTrackingId, validPortalBanner } from "./banner-config";
+import { PORTAL_BANNERS, maskTrackingId, validPortalBanner } from "./banner-config";
 
 export type BannerSource = "portals" | "featuredpromo" | "category";
 export type BannerStatus = "published" | "blocked" | "expired" | "upcoming" | "fallback";
@@ -46,6 +51,7 @@ export type Banner = {
 export type CampaignRecord = { name: string; description: string | null; startsAt: string | null; endsAt: string | null; productCount: number | null; timing: BannerTiming };
 export type BannerSnapshot = {
   campaigns: CampaignRecord[];
+  campaignProducts: CampaignProducts[];
   checkedAt: string;
   apiConfigured: boolean;
   trackingConfigured: boolean;
@@ -148,6 +154,7 @@ async function build(): Promise<BannerSnapshot> {
   const banners: Banner[] = [];
   let promosFound = 0;
   let campaigns: CampaignRecord[] = [];
+  const campaignProducts: CampaignProducts[] = [];
   let promoFieldsSeen: string[] = [];
 
   // 1. Owner-imported official Portals creatives.
@@ -178,11 +185,11 @@ async function build(): Promise<BannerSnapshot> {
         const candidatePromos = campaigns.filter((p) => p.timing === "active")
           .sort((a, b) => {
             const priority = (p: CampaignRecord) =>
-              (/11\.11|singles.?day|black friday|cyber monday|choice day|anniversary|summer sale/i.test(p.name) ? 2 : 0) +
-              (p.startsAt || p.endsAt ? 1 : 0);
+              (p.startsAt && p.endsAt ? 4 : 0) +
+              (/best.?sell|top.?sell|hot.?product|choice/i.test(p.name) ? 2 : 0);
             return priority(b) - priority(a);
           }).slice(0, MAX_PROMOS);
-        const active: { banner: Banner; name: string }[] = [];
+        const active: { banner: Banner; campaign: CampaignProducts }[] = [];
         for (const [i, p] of candidatePromos.entries()) {
           const t = timing(p.startsAt, p.endsAt, now);
           const banner: Banner = {
@@ -192,20 +199,25 @@ async function build(): Promise<BannerSnapshot> {
             reason: null, sourceUrl: null, link: null, productCount: p.productCount,
           };
           banners.push(banner);
-          if (t === "active") active.push({ banner, name: p.name });
+          const campaign: CampaignProducts = { ...p, products: [] };
+          campaignProducts.push(campaign);
+          active.push({ banner, campaign });
         }
-        // Top product per active campaign, fetched in parallel.
-        await Promise.all(active.map(async ({ banner, name }) => {
+        // Scan the first campaign page for items returned for delivery country IL.
+        await Promise.all(active.map(async ({ banner, campaign }) => {
           try {
             const prods = unwrapResult(
               await callAffiliateMethod("aliexpress.affiliate.featuredpromo.products.get", {
-                promotion_name: name, page_no: "1", page_size: "1",
-                target_currency: "ILS", target_language: "HE", country: "IL",
+                promotion_name: campaign.name, page_no: "1", page_size: "50",
+                target_currency: "USD", target_language: "HE", country: "IL",
               }, GUARD),
               "aliexpress.affiliate.featuredpromo.products.get",
             );
             if (!prods.ok) { fail(prods.code, prods.message); banner.reason = "לא התקבלו מוצרי הקמפיין: " + prods.code; return; }
-            const top = parsePromoProducts(prods.result)[0];
+            const products = parsePromoProducts(prods.result).filter(listedCampaignProduct);
+            campaign.products = products;
+            if (campaignWindow(campaign, now) !== "active") { banner.reason = "הספק לא דיווח על תקופת מבצע מלאה"; return; }
+            const top = products[0];
             if (!top?.productUrl) { banner.reason = "לקמפיין לא הוחזר מוצר עם קישור תקין"; return; }
             banner.image = top.image;
             banner.sourceUrl = top.productUrl;
@@ -279,6 +291,41 @@ async function build(): Promise<BannerSnapshot> {
   }
   for (const b of banners) if (b.status === "blocked" && !b.reason) b.reason = "לא נוצר קישור שותפים";
 
+  // Some regional lists contain product URLs and prices without a promotion link.
+  // Generate a bounded batch, leaning on direct product links when the API cannot attribute them.
+  const products = campaignProducts.flatMap((campaign) => campaign.products);
+  const missingLinks = [...new Set(campaignProducts.flatMap((campaign) => campaign.products
+    .filter((product) => campaignSourceLink(product) && !campaignPurchaseLink(product))
+    .slice(0, 4).map((product) => `https://www.aliexpress.com/item/${product.id}.html`)))].slice(0, 20);
+  if (missingLinks.length) {
+    let usedId = tid ?? "default";
+    let result = await generateLink(missingLinks.join(","), usedId, { promotion_link_type: "0" });
+    if (!result.ok && usedId !== "default" && isTrackingIdRejection(result.code, result.message)) {
+      usedId = "default";
+      result = await generateLink(missingLinks.join(","), usedId, { promotion_link_type: "0" });
+    }
+    if (result.ok) {
+      const { gen } = result;
+      for (const product of products) {
+        if (campaignPurchaseLink(product)) continue;
+        const source = `https://www.aliexpress.com/item/${product.id}.html`;
+        if (!missingLinks.includes(source) || !checkGeneratedLink(gen, source, usedId).ok) continue;
+        product.promotionLink = gen.links.find((link) => link.source === source)?.link ?? null;
+      }
+    } else fail(result.code, result.message);
+  }
+
+  if (process.env.VERCEL_ENV === "preview") console.info("dealpilot-promotions-sync", JSON.stringify({
+    campaigns: promosFound,
+    datedActive: campaignProducts.filter((promo) => campaignWindow(promo, now) === "active").length,
+    listsWithProducts: campaignProducts.filter((promo) => promo.products.length > 0).length,
+    distinctProducts: new Set(campaignProducts.flatMap((promo) => promo.products.map((product) => product.id))).size,
+    purchasableProducts: new Set(products.filter(campaignSourceLink).map((product) => product.id)).size,
+    productsWithAffiliateLinks: new Set(products.filter(campaignPurchaseLink).map((product) => product.id)).size,
+    fields: promoFieldsSeen,
+    errors,
+  }));
+
   return {
     checkedAt: new Date(now).toISOString(),
     apiConfigured: configured(),
@@ -286,6 +333,7 @@ async function build(): Promise<BannerSnapshot> {
     trackingIdMasked: maskTrackingId(tid),
     promosFound,
     campaigns,
+    campaignProducts,
     promoFieldsSeen,
     errors,
     errorDetails,
@@ -293,27 +341,21 @@ async function build(): Promise<BannerSnapshot> {
   };
 }
 
-const cached = unstable_cache(build, ["dealpilot-banners-v4-featured-product-links", NS], { revalidate: 3600 });
+// Route bundles can minify the function body differently. Binding it keeps the
+// serialized callback identifier stable so the cron warms the storefront cache.
+const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v8-provider-links", NS], { revalidate: 3600 });
+let inflight: Promise<BannerSnapshot> | null = null;
 export async function getBannerSnapshot(): Promise<BannerSnapshot> {
-  return cached();
+  inflight ??= cached().finally(() => { inflight = null; });
+  return inflight;
 }
 
-function categoryFallbacks(): Banner[] {
-  return categories.slice(0, 3).map((c) => ({
-    id: "c-" + c.slug, source: "category" as const, title: c.label, description: c.description, image: null,
-    imageFit: "cover" as const, startsAt: null, endsAt: null, timing: "active" as const, status: "fallback" as const,
-    reason: null, sourceUrl: null, link: "/categories/" + c.slug, productCount: null,
-  }));
-}
+type OfficialBanner = Pick<Banner, "id" | "title" | "image" | "endsAt">;
+export type PublicPromotions = { campaigns: CampaignProducts[]; checkedAt: string | null; officialBanners: OfficialBanner[] };
+const empty: PublicPromotions = { campaigns: [], checkedAt: null, officialBanners: [] };
 
-/**
- * Banners for the homepage: only published (valid generated link) and still
- * active right now. Expired campaigns disappear; if none remain, regular
- * category banners take their place (internal links, no affiliate claim).
- */
-export async function getPublicBanners(now = Date.now(), waitMs = 650): Promise<{ banners: Banner[]; campaigns: CampaignRecord[]; attributionConfirmed: boolean }> {
-  let live: Banner[] = [];
-  let campaigns: CampaignRecord[] = [];
+/** Resolve fresh provider lists without blocking storefront rendering on a cold cache. */
+export async function getPublicPromotions(waitMs = 650): Promise<PublicPromotions> {
   try {
     // Never hold the homepage for a cold banner build; finish it after the response.
     const pending = getBannerSnapshot();
@@ -322,14 +364,16 @@ export async function getPublicBanners(now = Date.now(), waitMs = 650): Promise<
       try {
         after(() => pending.then(() => undefined, () => undefined));
       } catch {}
-      return { banners: categoryFallbacks(), campaigns: [], attributionConfirmed: ATTRIBUTION.confirmed };
+      return empty;
     }
-    campaigns = snap.campaigns;
-    live = snap.banners.filter((b) => b.status === "published" && b.link && timing(b.startsAt, b.endsAt, now) === "active");
+    const now = Date.now();
+    if (!freshCampaignSnapshot(snap.checkedAt, now)) return empty;
+    const officialBanners = snap.banners.filter((banner) => banner.source === "portals" && banner.status === "published"
+      && banner.link && campaignWindow(banner, now) === "active").map(({ id, title, image, endsAt }) => ({ id, title, image, endsAt }));
+    return { campaigns: snap.campaignProducts, checkedAt: snap.checkedAt, officialBanners };
   } catch {
-    live = [];
+    return empty;
   }
-  return { banners: live.length ? live.slice(0, 6) : categoryFallbacks(), campaigns, attributionConfirmed: ATTRIBUTION.confirmed };
 }
 
 export async function findPublishedBanner(id: string, now = Date.now()): Promise<Banner | null> {

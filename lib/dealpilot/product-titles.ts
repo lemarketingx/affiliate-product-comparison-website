@@ -17,7 +17,7 @@ const TYPES: { label: string; match: RegExp; use?: Use; needBike?: true; unless?
   { label: "מגן מסך", match: /(?:מגן מסך|screen protector|tempered glass)/i },
   { label: "מצלמת דרך", match: /(?:מצלמת דרך|מצלמת רכב|dash[\s-]*cam)/i },
   { label: "מארז לכונן SSD", match: /(?:(?:מארז|תיבת)[^]{0,30}?SSD|SSD\s*enclosure)/i, unless: /(?:רכזת|\bhub\b|docking|תחנת עגינה)/i },
-  { label: "סוללה ניידת", match: /(?:סוללה ניידת|מטען נייד|power[\s-]*bank|בנק כוח)/i },
+  { label: "סוללה ניידת", match: /(?:סוללה ניידת|סוללת גיבוי|מטען נייד|power[\s-]*bank|פאוור[\s-]+בנק|בנק כוח)/i },
   // Cycling and outdoor listings (ROCKBROS, Naturehike): specific items before generic words.
   { label: "מתקן בקבוק", match: /(?:כלוב(?:י)?\s*בקבוק|מתלה בקבוק|מחזיק בקבוק|bottle cage)/i, use: "bike", needBike: true },
   { label: "בקבוק מים", match: /(?:(?:^|\s)בקבוק|water bottle)/i, use: "bike", needBike: true },
@@ -101,20 +101,36 @@ function safeShortTitle(raw: string): string {
   return (part.slice(0, part.lastIndexOf(" ")) || part).trim();
 }
 
+function detectType(title: string): { label: string; use?: Use } | null {
+  if (/\bGaN\b/i.test(title) && /(?:מטען|\bcharger\b)/i.test(title) &&
+      !/(?:סוללת גיבוי|סוללה ניידת|פאוור בנק|בנק כוח|power[\s-]*bank|mAh|מטען לרכב|car charger|^(?:כבל|מתאם|תושבת))/i.test(title)) return { label: "מטען" };
+  const bikeTitle = BIKE.test(title);
+  const entry = TYPES.find((t) => t.match.test(title) && (!t.needBike || bikeTitle) && !t.unless?.test(title));
+  if (!entry) return null;
+  if (entry.label === "סוללה ניידת" && /^(?:כבל(?:י)?(?:\s|$)|cable\b)/i.test(title)) return { label: "כבל" };
+
+  // A translated listing that says USB-C to USB and charger is ambiguous.
+  if (entry.label === "מטען" && /(?:usb[\s-]*c|סוג\s*c).{0,30}(?:\bto\b|עד|ל[-־]).{0,12}\bUSB\b/i.test(title)) return { label: "אביזר טעינה" };
+  return { label: entry.label, use: entry.use };
+}
+
+function detectProductType(title: string): string | null {
+  return detectType(title)?.label ?? null;
+}
+
+export function listingProductType(rawTitle: string): string | null {
+  return detectProductType(cleanListingTitle(rawTitle));
+}
+
 export function productDisplayTitle(rawTitle: string, brandName: string | null = null): string {
   const original = cleanListingTitle(rawTitle || "").trim();
   if (!original) return "מוצר בקטלוג";
   const brand = brandName?.trim() ?? "";
-  const bikeTitle = BIKE.test(original);
-  const type = TYPES.find((entry) => entry.match.test(original) && (!entry.needBike || bikeTitle) && !entry.unless?.test(original));
+  const detected = detectType(original);
   // Without a recognized brand and type, do not invent an identification.
-  if (!brand || !type) return safeShortTitle(original);
-
-  // An ambiguous seller translation that says "USB-C to USB" and "charger"
-  // does not prove whether this is a cable, adapter or charger.
-  const ambiguousUsb = type.label === "מטען" && /(?:usb[\s-]*c|סוג\s*c).{0,30}(?:\bto\b|עד|ל[-־]).{0,12}\bUSB\b/i.test(original);
-  const category = ambiguousUsb ? "אביזר טעינה" : type.label;
-  const nameParts: string[] = [withUse(category, type.use, original), brand];
+  if (!brand || !detected) return safeShortTitle(original);
+  const category = detected.label;
+  const nameParts: string[] = [withUse(category, detected.use, original), brand];
 
   // Keep only distinctive, clearly stated model names.
   const brandModel = BRAND_MODEL[brand]?.exec(original)?.[0];
@@ -129,11 +145,16 @@ export function productDisplayTitle(rawTitle: string, brandName: string | null =
     const twoUsbC = /USBC.{0,18}(?:\bto\b|ל[-־ ]?|עד)\s*USBC/i.test(pairText);
     if (category === "כבל" && twoUsbC) nameParts.push("USB-C ל־USB-C");
     else if (usbC && category !== "רכזת USB") nameParts.push("USB-C");
-    const wattages = [...original.matchAll(/(?:^|[^\d])(\d{1,3})\s*W\b/gi)].map((m) => Number(m[1]));
+    const wattages = [...original.matchAll(/(?:^|[^\d.,])(\d+(?:[.,]\d+)?)\s*W\b/gi)].map((m) => Number(m[1].replace(",", ".")));
     const uniqueWattages = [...new Set(wattages)].filter((w) => w > 0 && w <= 300);
     if (uniqueWattages.length === 1 && ["כבל", "מטען", "מטען לרכב", "אביזר טעינה", "סוללה ניידת"].includes(category)) nameParts.push(uniqueWattages[0] + "W");
-    const capacity = original.match(/\b(\d{4,6})\s*mAh\b/i);
-    if (category === "סוללה ניידת" && capacity) nameParts.push(Number(capacity[1]).toLocaleString("en-US") + "mAh");
+    if (category === "סוללה ניידת") {
+      const capacities = [...original.matchAll(/\b(\d+(?:,\d{3})*)\s*mAh\b/gi)].map((m) => Number(m[1].replaceAll(",", "")));
+      const uniqueCapacities = [...new Set(capacities)];
+      if (uniqueCapacities.length === 1 && uniqueCapacities[0] >= 1000 && uniqueCapacities[0] <= 999999) {
+        nameParts.push(uniqueCapacities[0].toLocaleString("en-US") + "mAh");
+      }
+    }
     if (["עכבר", "אוזניות"].includes(category) && /(?:אלחוטי|אלחוטיות|wireless)/i.test(original)) nameParts.push("אלחוטי");
     if (category === "עכבר") {
       const dpi = original.match(/\b(\d{3,5})\s*DPI\b/i);

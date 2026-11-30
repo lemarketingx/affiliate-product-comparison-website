@@ -71,7 +71,7 @@ test("autopilot: free-text need → questions with keyboard → shareable person
 
 test("destination page: manifest, transparent disk calculator, terms, sources and honest empty catalog", async ({ page }) => {
   await page.goto("/missions");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("לא קטגוריה. צורך.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מחשבונים ותוכניות קנייה");
   await page.getByRole("link", { name: /מערכת מצלמות אבטחה עם מקליט/ }).click();
   await expect(page).toHaveURL(/\/missions\/security-recorder$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("מערכת מצלמות אבטחה עם מקליט");
@@ -95,7 +95,7 @@ test("destination page: manifest, transparent disk calculator, terms, sources an
   await page.locator(".fp-mission-terms summary", { hasText: "ערוצים" }).click();
   await expect(page.locator(".fp-mission-terms .fp-term-body").first()).toContainText("כמה מצלמות אפשר לחבר");
   await expect(page.getByRole("heading", { name: "מתי עדיף לקנות בישראל" })).toBeVisible();
-  await expect(page.getByText("אין כרגע בקטלוג מוצרים שזוהו ליעד הזה")).toBeVisible();
+  await expect(page.getByText("אין כרגע דגמים מזוהים בפרסום לקטגוריה הזו")).toBeVisible();
   for (const [w, h, name] of [[1440, 1000, "desktop"], [375, 812, "mobile"]] as const) {
     await page.setViewportSize({ width: w, height: h });
     await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0); });
@@ -134,7 +134,7 @@ test.describe("typed catalog products (isolated fixture server)", () => {
     await expect(page.getByRole("heading", { name: "מה כנראה לא בקופסה" })).toHaveCount(0);
     // Verified tax rules + (fixture) representative rate: 149.9 ₪ ≈ 47$ → exempt.
     await expect(page.locator(".fp-tax-box")).toContainText("פטור ממסים (עד 75$)");
-    await expect(page.getByText(/קישור שותפים: רכישה לאחר מעבר דרך הקישור עשויה לזכות אותנו בעמלה/)).toBeVisible();
+    await expect(page.getByText(/קישור שותפים\. רכישה דרכו עשויה לזכות אותנו בעמלה/)).toBeVisible();
     // Legacy (no-database) path: /go may answer 503 + Retry-After while its catalog warms.
     let go = await request.get("/go/1005005550001", { maxRedirects: 0, timeout: 20000 });
     for (let i = 0; i < 10 && go.status() === 503; i++) {
@@ -144,13 +144,36 @@ test.describe("typed catalog products (isolated fixture server)", () => {
     expect(go.status()).toBe(307);
     for (const [w, h, name] of [[1440, 1000, "desktop"], [375, 812, "mobile"]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      expect(await noHorizontalScroll(page)).toBe(true);
+      await expect.poll(() => noHorizontalScroll(page)).toBe(true);
       await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0); });
       await page.screenshot({ path: `${SHOTS}/product-${name}.png`, fullPage: true });
     }
     await page.goto("/missions/dashcam");
-    await expect(page.locator(".dp-product")).toHaveCount(1);
-    await expect(page.locator(".dp-product")).toContainText("מצלמת דרך");
-    await expect(page.getByRole("link", { name: "גילוי נאות" })).toBeVisible();
+    const offers = page.getByRole("region", { name: "דגמים לבדיקה" });
+    await expect(offers.getByRole("listitem")).toHaveCount(1);
+    await expect(offers.getByRole("link", { name: /מצלמת דרך/ })).toBeVisible();
+    await expect(offers.getByRole("link", { name: "לבדיקת מחיר ומשלוח" })).toHaveAttribute("href", "/go/1005005550001?source=catalog&placement=mission");
+    await expect(offers.getByRole("link", { name: "גילוי נאות" })).toBeVisible();
   });
+});
+
+test("purchase plan calculates tax on goods shipped together, and skips VAT already paid", async ({ page }) => {
+  await page.goto("/missions/dashcam");
+  const cost = page.getByRole("region", { name: "כמה זה עולה באמת?" });
+  await cost.getByText("מחיר בישראל, הוצאות נוספות ושער דולר", { exact: true }).click();
+  const total = cost.getByRole("row", { name: /עלות כוללת משוערת/ });
+  await expect(async () => {
+    for (const [name, value] of [[/מחיר באליאקספרס/, "230"], [/משלוח לישראל/, "20"], [/כרטיס microSD/, "40"], [/שער דולר/, "3.293"]] as const) {
+      const input = cost.getByRole("textbox", { name });
+      await input.clear();
+      await input.fill(value);
+    }
+    await expect(total).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10000 });
+  await expect(total).toContainText("342.2");
+  await cost.getByRole("checkbox", { name: /כולל מע״מ/ }).check();
+  await expect(total).toContainText("290");
+  await cost.getByRole("checkbox", { name: /כולל מע״מ/ }).uncheck();
+  await cost.getByRole("checkbox", { name: "מגיע באותה חבילה" }).uncheck();
+  await expect(total).toContainText("290");
 });

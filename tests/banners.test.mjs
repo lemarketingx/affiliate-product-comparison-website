@@ -1,14 +1,51 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
 import {
   unwrapResult, parseFeaturedPromos, parsePromoProducts, parseGeneratedLinks, checkGeneratedLink,
   classifyRedirect, timing, parseProviderTime, canonicalSource, maskLink, safeProviderMessage, isTrackingIdRejection,
+  campaignWindow, campaignPurchaseLink, countProductPromotions, freshCampaignSnapshot,
 } from "../lib/aliexpress/promo-parse.ts";
 import { validPortalBanner, maskTrackingId, ATTRIBUTION, PORTAL_BANNERS } from "../lib/aliexpress/banner-config.ts";
+import { campaignPeriod, currentCampaignAnnouncement } from "../lib/aliexpress/campaign-announcement.ts";
 
 const M = "aliexpress.affiliate.link.generate";
 const wrap = (method, result, code = 200, msg = "") => ({ [method.replace(/\./g, "_") + "_response"]: { resp_result: { resp_code: code, resp_msg: msg, result } } });
 const SRC = "https://www.aliexpress.com/item/1005001234567.html";
+
+test("the Portals announcement uses the supplier's Pacific calendar days", () => {
+  assert.equal(currentCampaignAnnouncement(new Date("2026-11-30T07:59:59Z")), null);
+  assert.equal(currentCampaignAnnouncement(new Date("2026-11-30T08:00:00Z"))?.title, "סייבר מאנדיי");
+  assert.equal(campaignPeriod(currentCampaignAnnouncement(new Date("2026-12-04T07:59:59Z"))), "30.11–3.12");
+  assert.equal(currentCampaignAnnouncement(new Date("2026-12-04T08:00:00Z")), null);
+});
+
+test("campaign automation rotates to the newest active record and restricts writes", async () => {
+  const db = new PGlite();
+  try {
+    await db.exec("create role anon; create role authenticated; create role service_role;");
+    await db.exec(await readFile(new URL("../supabase/migrations/20261130120000_campaign_announcements.sql", import.meta.url), "utf8"));
+    const base = { title: "קמפיין בדיקה", time_zone: "UTC", source_url: "https://portals.aliexpress.com/sale" };
+    const insert = (data) => db.query("select public.dp_publish_campaign($1::jsonb) as changed", [JSON.stringify({ ...base, ...data })]);
+    const read = async () => (await db.query("select public.dp_active_campaign('{}'::jsonb) as campaign")).rows[0].campaign;
+    const day = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+    const active = { id: "campaign-new", title: "קמפיין חדש", first_day: day(0), last_day: day(1) };
+    assert.equal(await read(), null);
+    await db.exec("set role service_role;");
+    await insert({ id: "campaign-first", first_day: day(-3), last_day: day(1) });
+    assert.equal((await read()).title, base.title);
+    await insert({ id: "campaign-future", first_day: day(2), last_day: day(4) });
+    await insert({ id: "campaign-ended", first_day: day(-6), last_day: day(-1) });
+    await insert(active);
+    assert.equal((await read()).title, active.title);
+    assert.equal((await insert(active)).rows[0].changed, null);
+    await assert.rejects(insert({ ...active, source_url: "https://aliexpress.com.example.net/sale" }), /check constraint/);
+    await db.exec("set role anon;");
+    await assert.rejects(read(), /permission denied/);
+    await assert.rejects(insert(active), /permission denied/);
+  } finally { await db.close(); }
+});
 
 test("unwrap: provider errors and permission denials become codes, never success", () => {
   assert.equal(unwrapResult({ error_response: { code: "InsufficientPermission", msg: "secret detail" } }, M).code, "PROVIDER_ERROR_InsufficientPermission");
@@ -17,6 +54,26 @@ test("unwrap: provider errors and permission denials become codes, never success
   assert.equal(unwrapResult({}, M).ok, false);
   assert.equal(unwrapResult(null, M).ok, false);
   assert.equal(unwrapResult(wrap(M, { a: 1 }), M).ok, true);
+});
+
+test("campaign windows separate dated events from undated selections and expire at the boundary", () => {
+  const now = Date.parse("2026-11-30T10:00:00Z");
+  const active = { startsAt: "2026-11-29T00:00:00Z", endsAt: "2026-12-01T00:00:00Z" };
+  assert.equal(campaignWindow(active, now), "active");
+  assert.equal(campaignWindow({ startsAt: null, endsAt: null }, now), "selection");
+  assert.equal(campaignWindow({ ...active, endsAt: new Date(now).toISOString() }, now), null);
+  assert.equal(campaignWindow({ ...active, startsAt: "2026-11-30T11:00:00Z" }, now), null);
+  assert.equal(freshCampaignSnapshot(new Date(now - 3 * 3600000).toISOString(), now), false);
+  assert.equal(freshCampaignSnapshot(new Date(now - 1000).toISOString(), now), true);
+});
+
+test("coupon diagnostics count only requested product IDs and never return raw coupon codes", () => {
+  const data = { promotion_results: { promotion_result: [
+    { product_id: "1234", promotions: { promotion: [{ generic_redemption_code: "CODE123" }, { offer_type: "automatic" }] } },
+    { product_id: 1234, promotions: [{ generic_redemption_code: "DUPLICATE" }] },
+    { product_id: "5678", promotions: [{ generic_redemption_code: "UNREQUESTED" }] },
+  ] } };
+  assert.deepEqual(countProductPromotions(data, ["1234"]), { productsReturned: 1, offers: 2, codes: 1 });
 });
 test("featured promos: tolerant parsing; unknown dates/counts stay null; provider time UTC+8", () => {
   const r = parseFeaturedPromos({ promos: { promo: [
@@ -123,4 +180,16 @@ test("official campaign product responses support direct affiliate links and arr
   assert.equal(products.length, 2);
   assert.equal(products[0].promotionLink, "https://s.click.aliexpress.com/e/promo123");
   assert.equal(products[1].promotionLink, null);
+});
+
+test("off-catalog campaign purchases require the same product ID, an image, an affiliate link, and a complete price pair", () => {
+  const row = { product_id: "1005001234567", product_title: "Desk organizer", product_detail_url: SRC,
+    product_main_image_url: "https://ae01.alicdn.com/kf/a.jpg", promotion_link: "https://s.click.aliexpress.com/e/promo123",
+    target_sale_price: "48.90", sale_price: "13.10", sale_price_currency: "USD" };
+  const [product] = parsePromoProducts({ products: [row, row] });
+  assert.deepEqual(product.quote, { amount: "13.10", currency: "USD", field: "sale_price" });
+  assert.equal(campaignPurchaseLink(product), row.promotion_link);
+  for (const over of [{ id: "1005001234568" }, { image: null }, { quote: null }, { promotionLink: "https://s.click.aliexpress.com/other/123" }])
+    assert.equal(campaignPurchaseLink({ ...product, ...over }), null);
+  assert.equal(parsePromoProducts({ products: [{ ...row, product_id: Number.MAX_SAFE_INTEGER + 1 }] }).length, 0);
 });

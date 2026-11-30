@@ -13,7 +13,57 @@ export type Guide = {
 
 const [calc, knesset] = IMPORT_TAX.sources;
 
+const usbPd = { url: "https://www.usb.org/usb-charger-pd", title: "USB-IF: USB Power Delivery", checkedAt: "2026-11-30" };
+const ugreen = { url: "https://eu.ugreen.com/fr/products/chargeur-nexode-air-usb-c-65w-gan", title: "UGREEN: מפרט Nexode Air 65W", checkedAt: "2026-11-30" };
+const localCharger = { url: "https://www.bug.co.il/brand/ugreen/black/nexode/air/65w", title: "באג: Nexode Air 65W בישראל", checkedAt: "2026-11-30" };
+
 export const GUIDES: Guide[] = [
+  {
+    slug: "charger-65w-devices",
+    code: "GDE-06",
+    title: "איזה מטען 65W מתאים למחשב ולטלפון?",
+    summary: "בדקו את ההספק שהמחשב דורש, את תקן הטעינה ואת חלוקת ההספק כשמחברים שני מכשירים.",
+    updatedAt: "2026-11-30",
+    sections: [
+      { heading: "מתחילים מהמכשיר", claims: [
+        { text: "פתחו את מפרט היצרן של המחשב ובדקו אם הוא נטען דרך USB-C ומה ההספק המומלץ. USB Power Delivery מנהל את ההספק בין המכשיר והמטען.", source: usbPd },
+        { text: "חפשו בטבלת היצרן את ההספק ביציאת USB-C כשהיא בשימוש לבד וכשמחברים עוד מכשיר. מספר היציאות וההספק המצוין על האריזה אינם מספרים כמה תקבל כל יציאה.", source: ugreen },
+      ] },
+      { heading: "איך בוחרים מבין ההצעות", claims: [
+        { text: "העדיפו דגם שמפרט את חלוקת ההספק, סימון התקע והגרסה במפורש. אם מתכננים לטעון מחשב וטלפון יחד, השוו לפי ההספק למחשב במצב הזה.", general: true },
+      ] },
+    ],
+  },
+  {
+    slug: "charger-65w-box",
+    code: "GDE-07",
+    title: "מה מגיע עם מטען 65W? כבל, תקע ותכולת האריזה",
+    summary: "רשימת בדיקה לגרסת התקע, לכבל USB-C ולתוספות שאולי צריך לקנות בנפרד.",
+    updatedAt: "2026-11-30",
+    sections: [
+      { heading: "מה לבדוק בגרסה שמוסיפים לסל", claims: [
+        { text: "פתחו את סעיף תכולת האריזה של הגרסה שנבחרה. השוו את דגם המטען, סימון התקע והכבל בין המפרט ולבין הבחירה בקופה.", general: true },
+        { text: "בדקו את דירוג ההספק של הכבל ושל יציאת הטעינה. אם הכבל שברשותכם מדורג ל־60W ותכננתם לנצל 65W, בחרו כבל שמדורג מעל הדרישה ותומך בתקן של המכשיר.", source: usbPd },
+        { text: "סוג התקע והמתח מופיעים על הגרסה שבוחרים ובמפרט. בדקו אותם לפני תשלום, והשתמשו במתאם מתאים אם נדרש.", source: SOURCES.plugs },
+      ] },
+    ],
+  },
+  {
+    slug: "charger-65w-israel",
+    code: "GDE-08",
+    title: "מטען 65W באליאקספרס או בישראל?",
+    summary: "איך להשוות את אותו דגם לפי מחיר כולל, גרסת תקע, תכולת האריזה, זמן משלוח ואחריות.",
+    updatedAt: "2026-11-30",
+    sections: [
+      { heading: "קודם מוודאים שזה אותו דגם", claims: [
+        { text: "למשל, ברישום הישראלי של UGREEN Nexode Air 65W מופיע המזהה X553. בדקו שההצעה מחו״ל מציינת אותו דגם, אותו תקע ואותה תכולת אריזה לפני השוואת מחיר.", source: localCharger },
+      ] },
+      { heading: "משווים עלות בפועל", claims: [
+        { text: "הזינו את מחיר המוצר והמשלוח מהקופה, והוסיפו כבל או מתאם אם צריך. סמנו מה מגיע באותה החבילה ומה משולם בנפרד, והזינו את מחיר ההצעה המקומית שבדקתם.", general: true },
+        { text: "בדקו זמינות, תאריך אספקה, מי נותן אחריות וכמה עולה החזרה. מחיר מקומי ותנאי שילוח עשויים להשתנות בין מוכרים וגרסאות.", general: true },
+      ] },
+    ],
+  },
   {
     slug: "plugs-power",
     code: "GDE-01",
