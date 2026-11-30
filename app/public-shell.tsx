@@ -80,6 +80,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
               <strong>לגלות</strong>
               <Link href="/brands">מותגים</Link>
               <Link href="/deals">מוצרי מותגים</Link>
+              <Link href="/promotions">מבצעי AliExpress</Link>
               <Link href="/categories">קטגוריות</Link>
               <Link href="/guides">מדריכי קנייה</Link>
               <Link href="/missions">כלי קנייה ומחשבונים</Link>

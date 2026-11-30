@@ -1,5 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { configured } from "../../../../lib/aliexpress/affiliate";
+import { getBannerSnapshot } from "../../../../lib/aliexpress/banners";
+import { freshCampaignSnapshot } from "../../../../lib/aliexpress/promo-parse";
 import { isCatalogJob, runCatalogJobs, storeConfigured } from "../../../../lib/catalog-store/server";
 
 export const runtime = "nodejs";
@@ -20,10 +22,19 @@ function authorized(request: Request) {
 
 export async function GET(request: Request) {
   if (!authorized(request)) return json({ code: "UNAUTHORIZED" }, 401);
-  if (!storeConfigured()) return json({ code: "STORE_NOT_CONFIGURED" }, 503);
   if (!configured()) return json({ code: "ALIEXPRESS_NOT_CONFIGURED" }, 503);
-  // ?job=discover | prices | links (separate Vercel crons); no parameter = both, in order.
   const jobParam = new URL(request.url).searchParams.get("job");
+  if (jobParam === "promotions") {
+    try {
+      const snapshot = await getBannerSnapshot();
+      return json({ checkedAt: snapshot.checkedAt, campaigns: snapshot.promosFound,
+        campaignListsWithProducts: snapshot.campaignProducts.filter((campaign) => campaign.productIds.length > 0).length,
+        errors: snapshot.errors }, freshCampaignSnapshot(snapshot.checkedAt, Date.now()) && (snapshot.promosFound > 0 || !Object.keys(snapshot.errors).length) ? 200 : 503);
+    } catch {
+      return json({ code: "PROMOTION_SYNC_FAILED" }, 503);
+    }
+  }
+  if (!storeConfigured()) return json({ code: "STORE_NOT_CONFIGURED" }, 503);
   const job = jobParam === null ? "all" : jobParam;
   if (!isCatalogJob(job)) return json({ code: "UNKNOWN_JOB" }, 400);
   try {

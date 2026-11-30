@@ -1,7 +1,7 @@
 import { siteOrigin } from "../lib/site-url";
 import DealPilotHome from "./dealpilot-home";
 import { getCatalog } from "../lib/aliexpress/catalog";
-import { getPublicBanners } from "../lib/aliexpress/banners";
+import { getPublicCampaignProducts } from "../lib/aliexpress/banners";
 import { getUsdRate } from "../lib/dealpilot/fx";
 
 export const dynamic = "force-dynamic";
@@ -19,6 +19,6 @@ export default function HomePage() {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-    <DealPilotHome catalog={getCatalog()} usdRate={getUsdRate()} banners={getPublicBanners()} />
+    <DealPilotHome catalog={getCatalog()} usdRate={getUsdRate()} campaigns={getPublicCampaignProducts()} />
   </>;
 }

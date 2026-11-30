@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   unwrapResult, parseFeaturedPromos, parsePromoProducts, parseGeneratedLinks, checkGeneratedLink,
   classifyRedirect, timing, parseProviderTime, canonicalSource, maskLink, safeProviderMessage, isTrackingIdRejection,
+  matchCampaignProducts, countProductPromotions, freshCampaignSnapshot,
 } from "../lib/aliexpress/promo-parse.ts";
 import { validPortalBanner, maskTrackingId, ATTRIBUTION, PORTAL_BANNERS } from "../lib/aliexpress/banner-config.ts";
 
@@ -17,6 +18,28 @@ test("unwrap: provider errors and permission denials become codes, never success
   assert.equal(unwrapResult({}, M).ok, false);
   assert.equal(unwrapResult(null, M).ok, false);
   assert.equal(unwrapResult(wrap(M, { a: 1 }), M).ok, true);
+});
+
+test("campaign shelves match exact published IDs and separate dated events from undated selections", () => {
+  const now = Date.parse("2026-11-30T10:00:00Z");
+  const active = { name: "Sale", description: null, productCount: 8, startsAt: "2026-11-29T00:00:00Z", endsAt: "2026-12-01T00:00:00Z", productIds: ["1234", "1234", "5678", "9999", "4444"] };
+  const selection = { ...active, name: "Undated", startsAt: null, endsAt: null };
+  const expired = { ...active, name: "Expired", endsAt: new Date(now).toISOString() };
+  const upcoming = { ...active, name: "Upcoming", startsAt: "2026-11-30T11:00:00Z" };
+  const live = { id: "1234", price: "29.90", currency: "ILS", priceObservedAt: new Date(now - 1000).toISOString() };
+  const result = matchCampaignProducts([active, selection, expired, upcoming], [live, { ...live, id: "5678", price: null }, { ...live, id: "9999", currency: "USD" }], now);
+  assert.deepEqual(result.map((entry) => [entry.name, entry.window, entry.products.map(({ id }) => id)]), [["Sale", "active", ["1234"]], ["Undated", "selection", ["1234"]]]);
+  assert.equal(freshCampaignSnapshot(new Date(now - 3 * 3600000).toISOString(), now), false);
+  assert.equal(freshCampaignSnapshot(live.priceObservedAt, now), true);
+});
+
+test("coupon diagnostics count only requested product IDs and never return raw coupon codes", () => {
+  const data = { promotion_results: { promotion_result: [
+    { product_id: "1234", promotions: { promotion: [{ generic_redemption_code: "CODE123" }, { offer_type: "automatic" }] } },
+    { product_id: 1234, promotions: [{ generic_redemption_code: "DUPLICATE" }] },
+    { product_id: "5678", promotions: [{ generic_redemption_code: "UNREQUESTED" }] },
+  ] } };
+  assert.deepEqual(countProductPromotions(data, ["1234"]), { productsReturned: 1, offers: 2, codes: 1 });
 });
 test("featured promos: tolerant parsing; unknown dates/counts stay null; provider time UTC+8", () => {
   const r = parseFeaturedPromos({ promos: { promo: [

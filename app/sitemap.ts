@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 import { siteOrigin } from "../lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = new Set(["/", "/brands", "/deals", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
+  const paths = new Set(["/", "/brands", "/deals", "/promotions", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
   const guides = GUIDES.filter((guide) => visibility("guide:" + guide.slug).status === "approved");
   const guideDates = new Map(guides.map((guide) => ["/guides/" + guide.slug, guide.updatedAt]));
   for (const path of guideDates.keys()) paths.add(path);
@@ -36,6 +36,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [...paths].map(path => ({
     url: origin + path,
     ...(guideDates.has(path) ? { lastModified: guideDates.get(path) } : {}),
-    changeFrequency: path === "/" || path === "/deals" ? "daily" as const : "weekly" as const,
+    changeFrequency: path === "/" || path === "/deals" || path === "/promotions" ? "daily" as const : "weekly" as const,
   }));
 }

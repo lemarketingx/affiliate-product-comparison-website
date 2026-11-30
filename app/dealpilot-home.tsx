@@ -4,9 +4,8 @@ import Link from "next/link";
 import { ArrowUpLeft, ArrowLeft, BadgeCheck, ShieldCheck, Calculator, Search, Headphones, Camera, Home, PlugZap, Laptop, Sparkles } from "lucide-react";
 import type { CatalogSnapshot } from "../lib/aliexpress/catalog";
 import { BRANDS, identifyListedBrand } from "../lib/dealpilot/brands";
-import type { Banner } from "../lib/aliexpress/banners";
+import type { CampaignProducts } from "../lib/aliexpress/promo-parse";
 import type { UsdRate } from "../lib/preflight/tax-estimate";
-import { validAffiliateUrl } from "../lib/aliexpress/catalog-build";
 import type { CatalogItem } from "../lib/aliexpress/catalog";
 import { PublicShell } from "./public-shell";
 import BrandLogo from "./brand-logo";
@@ -20,6 +19,7 @@ import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
+import { HomePromotions } from "./promotion-products";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
@@ -35,7 +35,7 @@ const groups = [
 
 type HomeData = {
   catalog: Promise<CatalogSnapshot>;
-  banners: Promise<{ banners: Banner[] }>;
+  campaigns: Promise<CampaignProducts[]>;
   usdRate: Promise<UsdRate | null>;
 };
 
@@ -52,31 +52,14 @@ function summarizeCatalog(items: CatalogItem[]) {
 
 type HomeCatalogData = Promise<ReturnType<typeof summarizeCatalog>>;
 
-async function HomeCampaigns({ ranked, live, banners }: {
+function HomeCollections({ ranked, live }: {
   ranked: CatalogItem[];
   live: ReturnType<typeof liveCategorySlugs>;
-  banners: HomeData["banners"];
 }) {
-  const { banners: activeBanners } = await banners;
   const imagesFor = (slugs: readonly string[]) =>
     ranked.filter(p => {const b = brandOf(p); return b && slugs.includes(b.slug) && imageOf(p);})
       .slice(0, 3).map(p => p.image!).filter(Boolean);
   const slides: PromoSlide[] = [];
-  const now = Date.now();
-  const elevenStart = Date.parse("2026-11-01T00:00:00+02:00");
-  const elevenEnd = Date.parse("2026-11-19T00:00:00+02:00");
-  if (now >= elevenStart && now < elevenEnd) {
-    slides.push({ key: "eleven-2026", eyebrow: "11.11 · פסטיבל הקניות של AliExpress", title: "מותגים שאתם מכירים. החלטות קנייה חכמות.", subtitle: "אירוע 11.11 מתקיים בתקופה זו. בדקו את מחיר המוצר ואת ההטבות בקופה לפני התשלום.", notice: "המוצרים שמוצגים כאן לא בהכרח משתתפים בקמפיין, ואין הבטחה להנחה או למשלוח.", label: "למוצרי המותגים", href: "/deals", external: false, tone: "festival", images: imagesFor(["xiaomi","anker","baseus","dreame","roborock"]) });
-  }
-  // Only promote provider campaign links if their source product is actually
-  // in the vetted branded catalog. Other promotion products may be generic.
-  for (const b of activeBanners) {
-    if (b.source !== "featuredpromo" || b.status !== "published" || b.timing !== "active" || !b.link || !b.sourceUrl || !validAffiliateUrl(b.link, b.sourceUrl)) continue;
-    const product = ranked.find(p => p.productUrl === b.sourceUrl || b.sourceUrl?.includes("/item/" + p.id + "."));
-    if (!product || !brandOf(product)) continue;
-    slides.push({key: b.id, eyebrow: "קמפיין פעיל מממשק AliExpress", title: b.title, subtitle: b.description ?? "מוצר ממותג שמופיע בקמפיין של AliExpress.", notice: "תנאי המבצע והמשלוח נקבעים ב־AliExpress. ייחוס עמלה טרם אומת.", label: "למוצר בקמפיין", href: b.link, external: true, tone: "ruby", images: [b.image ?? product.image ?? ""].filter(Boolean)});
-    if (slides.length >= 4) break;
-  }
   if (live.has("tech")) slides.push({key:"tech-brands",eyebrow:"מותגים שעושים את ההבדל",title:"טכנולוגיה עם שם מוכר.",subtitle:"מטענים, אביזרי מחשב ומוצרי סלולר של מותגים מזוהים מהקטלוג שלנו.",notice:"זהו אוסף מוצרים, לא מבצע עם הנחה מובטחת.",label:"גלו מותגי טכנולוגיה",href:"/categories/tech",external:false,tone:"midnight",images:imagesFor(["ugreen","baseus","anker","xiaomi"])});
   if (live.has("home")) slides.push({key:"smart-home",eyebrow:"חיים חכמים יותר",title:"מחדשים את הבית, חכם.",subtitle:"מוצרי בית חכם ומותגי ניקיון מוכרים, עם בדיקת עלות לפני הקנייה.",notice:"המחיר, המשלוח והזמינות הסופיים מוצגים בקופה.",label:"למותגים לבית",href:"/categories/home",external:false,tone:"emerald",images:imagesFor(["dreame","roborock","reolink","yeelight"])});
   // Evergreen slide so the hero never renders empty (the dated 11.11 slide ended 2026-11-19
@@ -90,7 +73,7 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
   return <div className="bl-grid">{items.map((p) => <ProductCard key={p.id} item={p} usdRate={rate}/>)}</div>;
 }
 
-async function HomeCatalog({ data, banners, usdRate }: Omit<HomeData, "catalog"> & { data: HomeCatalogData }) {
+async function HomeCatalog({ data, usdRate }: { data: HomeCatalogData; usdRate: HomeData["usdRate"] }) {
   const { items, brandCounts, available, byCount } = await data;
   const ranked = [...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0));
   const featured = ranked.slice(0, 8);
@@ -132,9 +115,7 @@ async function HomeCatalog({ data, banners, usdRate }: Omit<HomeData, "catalog">
         </li>)}</ul>
       </article>)}</div>
     </section>}
-    <Suspense fallback={null}>
-      <HomeCampaigns ranked={ranked} live={live} banners={banners}/>
-    </Suspense>
+    <HomeCollections ranked={ranked} live={live}/>
     <section className="bl-wrap dpb-brands" aria-labelledby="dpb-brands-title">
       <div className="bl-section-head"><div><p className="sr-eyebrow">מדריך המותגים</p><h2 id="dpb-brands-title">המותגים שאתם מכירים</h2><p>מוצרים שמזוהים עם מותגים מוכרים ב־AliExpress. מוכר מורשה ומקוריות טרם אומתו.</p></div><Link href="/brands" className="bl-more">לעמוד המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
       {available.length ? <div className="dpb-logo-grid">{available.slice(0,12).map(b =>
@@ -191,7 +172,7 @@ async function HeroBrandWall({ data }: { data: HomeCatalogData }) {
   </nav>;
 }
 
-export default function DealPilotHome({ catalog, banners, usdRate }: HomeData) {
+export default function DealPilotHome({ catalog, campaigns, usdRate }: HomeData) {
   const data = catalog.then(({ items }) => summarizeCatalog(items));
   return <PublicShell><main id="main" className="dpb-main bl-home sr-home">
     <section className="sr-hero" aria-labelledby="bl-hero-title">
@@ -211,6 +192,7 @@ export default function DealPilotHome({ catalog, banners, usdRate }: HomeData) {
           <div className="bl-hero-cta">
             <Link className="bl-cta" href="/missions">כלי קנייה ומחשבונים <ArrowUpLeft size={17} aria-hidden="true"/></Link>
             <Link className="bl-cta is-ghost" href="/deals">גלו מוצרים</Link>
+            <Link className="bl-cta is-ghost" href="/promotions">מבצעי AliExpress</Link>
           </div>
         </div>
         <Suspense fallback={null}>
@@ -218,8 +200,9 @@ export default function DealPilotHome({ catalog, banners, usdRate }: HomeData) {
         </Suspense>
       </div>
     </section>
+    <Suspense fallback={null}><HomePromotions catalog={catalog} campaigns={campaigns} /></Suspense>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען קטלוג מוצרים…</p>}>
-      <HomeCatalog data={data} banners={banners} usdRate={usdRate}/>
+      <HomeCatalog data={data} usdRate={usdRate}/>
     </Suspense>
     <section className="bl-wrap fp-calc fp-home-compare"><h2>מחפשים מטען למחשב ולטלפון?</h2><p>השוו מטעני USB-C בהספק 65W לפי מותג, מחיר ותנאים שצריך לבדוק לפני ההזמנה.</p><Link className="fp-btn" href="/compare/chargers-65w">השוואת מטעני 65W</Link></section>
     <section className="sr-how-band" aria-labelledby="bl-how-title">

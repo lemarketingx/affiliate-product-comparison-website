@@ -116,7 +116,8 @@ export default async function Product({
   const fresh = freshnessLabel(p.priceObservedAt);
   const total = estimateIsraelTotal(p.currency === "ILS" && p.price ? Number(p.price) : null, usdRate, IMPORT_TAX);
   const hasLink = validAffiliateUrl(p.affiliateUrl, p.productUrl);
-  const affiliateHref = "/go/" + p.id + "?source=" + clickSource + (via === "watch" ? "&placement=watch" : "");
+  const placement = via === "watch" || via === "promotions" ? "&placement=" + via : "";
+  const affiliateHref = "/go/" + p.id + "?source=" + clickSource + placement;
   const displayedPrice = p.price && p.currency ? formatMoney(p.price, p.currency) : null;
   const canCalculate = p.currency === "ILS" && !!p.price && Number(p.price) > 0;
   const priceMayHaveChanged = (priceAgeHours(p.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS;

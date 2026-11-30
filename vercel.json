@@ -15,6 +15,10 @@
     {
       "path": "/api/cron/catalog?job=links",
       "schedule": "23 4 * * *"
+    },
+    {
+      "path": "/api/cron/catalog?job=promotions",
+      "schedule": "14 5 * * *"
     }
   ]
 }

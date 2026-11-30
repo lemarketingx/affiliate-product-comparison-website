@@ -83,17 +83,48 @@ export type FeaturedPromo = {
   startsAt: string | null;
   endsAt: string | null;
 };
+
+export type CampaignProducts = FeaturedPromo & { productIds: string[] };
+export const PROMO_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+
+export function campaignWindow(promo: Pick<FeaturedPromo, "startsAt" | "endsAt">, now: number) {
+  if (timing(promo.startsAt, promo.endsAt, now) !== "active") return null;
+  return promo.startsAt && promo.endsAt ? "active" : "selection";
+}
+
+export function freshCampaignSnapshot(checkedAt: string, now: number): boolean {
+  const age = now - Date.parse(checkedAt);
+  return age >= 0 && age < PROMO_MAX_AGE_MS;
+}
+
+export function matchCampaignProducts<T extends { id: string; price: string | null; priceObservedAt?: string | null; currency: string | null }>(
+  campaigns: CampaignProducts[], items: T[], now: number,
+) {
+  const byId = new Map(items.filter((item) => item.price && item.currency === "ILS" && item.priceObservedAt).map((item) => [item.id, item]));
+  return campaigns.flatMap((campaign) => {
+    const window = campaignWindow(campaign, now);
+    const products = [...new Set(campaign.productIds)].flatMap((id) => {
+      const item = byId.get(id);
+      return item ? [item] : [];
+    });
+    return window && products.length ? [{ ...campaign, window, products }] : [];
+  });
+}
+
 export function parseFeaturedPromos(result: Rec): { promos: FeaturedPromo[]; fieldsSeen: string[] } {
   const rows = list(rec(result.promos)?.promo ?? result.promos ?? result.promo_list);
   const fields = new Set<string>();
+  const names = new Set<string>();
   const promos: FeaturedPromo[] = [];
   for (const row of rows) {
     const r = rec(row);
     if (!r) continue;
     Object.keys(r).forEach((k) => fields.add(k));
     const name = first(r, ["promo_name", "promotion_name", "name"]);
-    if (!name || name.length > 200) continue;
-    const n = Number(first(r, ["product_num", "product_count"]));
+    if (!name || name.length > 200 || names.has(name)) continue;
+    names.add(name);
+    const count = first(r, ["product_num", "product_count"]);
+    const n = count === null ? NaN : Number(count);
     promos.push({
       name,
       description: first(r, ["promo_desc", "promotion_desc", "description"])?.slice(0, 400) ?? null,
@@ -103,6 +134,27 @@ export function parseFeaturedPromos(result: Rec): { promos: FeaturedPromo[]; fie
     });
   }
   return { promos, fieldsSeen: [...fields].sort() };
+}
+
+export function countProductPromotions(result: Rec, productIds: string[]) {
+  const payload = result.promotion_results;
+  const rows = list(rec(payload)?.promotion_result ?? payload);
+  const seen = new Set<string>();
+  let offers = 0;
+  let codes = 0;
+  for (const row of rows) {
+    const product = rec(row);
+    const id = product && str(product.product_id);
+    if (!product || !id || !productIds.includes(id) || seen.has(id)) continue;
+    seen.add(id);
+    for (const row of list(rec(product.promotions)?.promotion ?? product.promotions)) {
+      const promotion = rec(row);
+      if (!promotion) continue;
+      offers++;
+      if (str(promotion.generic_redemption_code)) codes++;
+    }
+  }
+  return { productsReturned: seen.size, offers, codes };
 }
 
 export type PromoProduct = { id: string; title: string; image: string | null; productUrl: string | null; promotionLink: string | null };

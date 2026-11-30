@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/brands", label: "מותגים", mobile: "מותגים" },
   { href: "/deals", label: "מוצרי מותגים", mobile: "מוצרי מותגים" },
+  { href: "/promotions", label: "מבצעים", mobile: "מבצעי AliExpress" },
   { href: "/categories", label: "קטגוריות", mobile: "כל הקטגוריות" },
   { href: "/missions", label: "כלי קנייה", mobile: "כלי קנייה ומחשבונים" },
   { href: "/guides", label: "מדריכים", mobile: "מדריכים" },

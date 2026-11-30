@@ -7,7 +7,30 @@ test("without API the brand-first homepage never markets generic fallback produc
   await expect(page.locator(".fp-product-promos")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: /המותגים שאתם מכירים/ })).toBeVisible();
   await page.goto("/brands");
-  await expect(page.getByRole("heading", { name: /מכירים את המותג/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "מוצרים של מותגים מזוהים עדיין נבדקים" })).toBeVisible();
+});
+
+test("a scheduled campaign shows only matched current-price products and links to their product page", async ({ page, request }) => {
+  const origin = "http://127.0.0.1:3105";
+  const refresh = await request.get(origin + "/api/cron/catalog?job=promotions", { headers: { Authorization: "Bearer fixture-cron-secret-0123456789abcdef" } });
+  expect(refresh.ok()).toBeTruthy();
+  expect((await refresh.json()).campaignListsWithProducts).toBeGreaterThan(0);
+  for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 880 });
+    await page.goto(origin + "/promotions");
+    await expect(page.getByRole("heading", { name: "TEST FIXTURE Weekly Deals" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /Ended Sale|Broken|Best Seller/ })).toHaveCount(0);
+    const cards = page.locator(".dp-promotion-card");
+    await expect(cards).toHaveCount(1);
+    await expect(cards.first()).toHaveAttribute("href", "/products/1005000000888?via=promotions");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: `/tmp/dealpilot-promotions-${width}.png` });
+  }
+  await page.locator(".dp-promotion-card").click();
+  await expect(page).toHaveURL(/\/products\/1005000000888\?via=promotions$/);
+  await expect(page.locator("#product-purchase-link")).toHaveAttribute("href", /placement=promotions$/);
+  await page.goto(origin);
+  await expect(page.locator("#home-promotions-title")).toHaveText("TEST FIXTURE Weekly Deals");
 });
 
 test.describe("isolated Affiliate API fixture on 3104", () => {
