@@ -28,3 +28,17 @@ test("rotates daily without repeats inside a day", () => {
   assert.equal(new Set(d1).size, 5);
   assert.notDeepEqual(d1, d2);
 });
+
+test("short format: display title, exemption line only when true, and still every qualifier", () => {
+  const [plain] = postDrafts([item("1", 900)], { ...opts, count: 1, titleOf: () => "מטען UGREEN Nexode 65W" });
+  assert.equal(plain.text.split("\n")[0], "מטען UGREEN Nexode 65W");
+  assert.doesNotMatch(plain.text, /פטור/);
+  assert.ok(plain.text.split("\n").length <= 6);
+  const [exempt] = postDrafts([item("1", 900)], { ...opts, count: 1, exemptOf: () => true, exemptionUsd: 75 });
+  assert.match(exempt.text, /מתחת לתקרת הפטור \(75\$\): צפוי בלי מע״מ ומכס/);
+  assert.match(exempt.text, /נבדק .*ייתכן שהשתנה/);
+  assert.match(exempt.text, /קישור שותפים/);
+  // No exemption claim without a known threshold.
+  const [noLimit] = postDrafts([item("1", 900)], { ...opts, count: 1, exemptOf: () => true, exemptionUsd: null });
+  assert.doesNotMatch(noLimit.text, /פטור/);
+});

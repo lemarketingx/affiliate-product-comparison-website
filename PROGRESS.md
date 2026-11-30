@@ -573,3 +573,20 @@ Owner: some products show no price. Findings (live DB `kjkkuhqebtyfohhvwnfs`, re
 - Screenshots: `docs/screenshots/quick-wins/`.
 
 **NOT VERIFIED:** live Vercel Preview; real product images (blocked in the sandbox).
+
+## 2026-11-30 (2) · Conversion work from the owner's plan
+**Attribution (step 0), checked from here:** `/go/1005005912594648` → `s.click.aliexpress.com` → the item page with `aff_platform=api-new-product-query`, `aff_trace_key` and the `affd` flag: the click is affiliate-tagged by links generated with the account's API key. **NOT VERIFIED:** that the tracking id is the owner's. That needs the Portals click report (owner). This check wrote one click row (`source=other`, 14:27 UTC); it is not a visitor.
+- Real clicks since 16.11: **11** (`catalog`). Traffic, not the site, is the bottleneck.
+
+**Already done before this plan:** the yellow warning under the buy button is gone (#48); consent preferences moved to the footer and the calculator compacted (#49).
+
+**Shipped on the branch:**
+- CTA: "למוצר ולהזמנה ב־AliExpress" (buy bar: "להזמנה ב־AliExpress"). Tests updated to the new name.
+- Home: "נמכרים ביותר עד 75$" shelf. Best sellers whose listed price is under the exemption at the Bank of Israel rate, at most 2 per brand, linked to `/deals?tax=exempt&sort=orders`. Hidden without an official rate or with fewer than 4 items.
+- `/deals` and `/search`: "פטורים ממסים" and "עם סרטון" chips lead the brand row (no extra row on phones; the 320×568 first-screen rule still passes). The tax checkbox was removed (the chip replaces it; the filter survives a search). `?video=1` filter. "סרטון" badge on cards with a supplier video (202 live products).
+- Israeli prices can now attach to exact product ids (`productIds`) and show on the product page with store, link and check date. No savings figure is computed. The list stays empty until the owner enters verified prices: `docs/ISRAEL-PRICE-CANDIDATES.md` (15 candidates).
+- Channel drafts: 5–6 short lines (display title, price with check time, exemption line only when true, provider sales, link, disclosure).
+- Titles: tracker, lighter, and Baseus/QCY earbud model names. Top 30 best sellers: 0 raw-title fallbacks (catalog-wide 56).
+- **Deferred:** the price-drop badge. Only 4 of 1,226 products are ≥10% below their 30-day mean, and a fair comparison needs per-SKU SQL.
+- **Tests:** typecheck and build OK · unit 180/180 · e2e 53 passed, 1 failed (admin dashboard runs table, also failing on #48 alone), 3 did not run. No horizontal overflow at 320–1920 on home, deals, `?video=1` and product.
+- Screenshots: `docs/screenshots/conversion/` (the home shelf shot used a temporary minimum of 2, because the fixture has only 2 exempt products; reverted).

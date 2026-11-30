@@ -8,7 +8,7 @@ export const SORTS: { key: SortKey; label: string }[] = [
   { key: "price-asc", label: "מחיר: מהנמוך לגבוה" },
   { key: "price-desc", label: "מחיר: מהגבוה לנמוך" },
 ];
-export type ViewParams = { q: string; cat: string; sort: SortKey; page: number; tax?: "" | "exempt"; brand?: string };
+export type ViewParams = { q: string; cat: string; sort: SortKey; page: number; tax?: "" | "exempt"; brand?: string; video?: "1" };
 type Item = { title: string; categorySlug: string; orders: number | null; price: string | null; shopName?: string | null };
 
 const one = (v: unknown) => (Array.isArray(v) ? v[0] : v);
@@ -26,6 +26,7 @@ export function parseViewParams(raw: Record<string, unknown>, validCats: readonl
     tax: one(raw.tax) === "exempt" ? "exempt" : "",
     // Present only when valid, so callers without brands see the original shape.
     ...(validBrands.includes(brandRaw) ? { brand: brandRaw } : {}),
+    ...(one(raw.video) === "1" ? { video: "1" as const } : {}),
   };
 }
 
@@ -67,6 +68,7 @@ export function viewHref(base: string, p: Partial<ViewParams>, lockedCat = false
   if (p.cat && !lockedCat) sp.set("cat", p.cat);
   if (p.sort && p.sort !== "popular") sp.set("sort", p.sort);
   if (p.tax === "exempt") sp.set("tax", "exempt");
+  if (p.video === "1") sp.set("video", "1");
   if (p.page && p.page > 1) sp.set("page", String(p.page));
   const qs = sp.toString();
   return base + (qs ? "?" + qs : "");

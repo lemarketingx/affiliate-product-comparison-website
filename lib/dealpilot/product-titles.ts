@@ -12,6 +12,8 @@ type Use = "bike" | "bikeWear" | "camping";
 // is a mistranslated jump starter; a car sunshade may say "משקפי שמש").
 // `unless`: a more specific product the title also names (a dock with an SSD bay).
 const TYPES: { label: string; match: RegExp; use?: Use; needBike?: true; unless?: RegExp }[] = [
+  { label: "תג מעקב", match: /(?:Find My|מציא חכם|תג מעקב|smart[\s-]*tag|item tracker)/i },
+  { label: "מצית", match: /(?:^|\s)מצית/i },
   { label: "מתנע נייד לרכב", match: /(?:\bjump[\s-]*starter\b|מתנע|בוסטר התנעה)/i },
   { label: "מארגן כבלים", match: /(?:מנהל כבלים|מארגן כבלים|מארגן חוטים|מנהל כבל|wire winder|cable organizer|cable holder)/i },
   { label: "מגן מסך", match: /(?:מגן מסך|screen protector|tempered glass)/i },
@@ -90,6 +92,8 @@ function withUse(label: string, use: Use | undefined, title: string): string {
 // Clearly stated model names, per brand where the pattern is brand-specific.
 const GENERIC_MODEL = /\b(?:Nexode(?:\s+Air)?|UNO|Encok\s+[A-Z0-9/-]{2,12}|Bass\s+EP\d+[A-Z]*|Studio\s+Pro|Liberty\s+\d+\s*(?:NC|Pro)?)\b/i;
 const BRAND_MODEL: Record<string, RegExp> = {
+  Baseus: /\b(?:Bowie\s+[A-Z]{1,3}\d{1,2}(?:\s*AIR)?|Bass\s+(?:EP|BS)\d{1,2}\s*(?:Pro|Lite|NC)?|BC\d)\b/i,
+  QCY: /\b(?:MeloBuds\s*(?:Pro|N\d{2})?|Crossky\s+[A-Z]\d{1,2}|HT\d{2}|T\d{1,2}(?=\s+ANC))\b/i,
   Ulanzi: /\b(?:MT|MA|VL|SK|TT|UA|LM|ST|SL|RT|PK|UKA|CA|D|M|A|T|F)-?\d{1,3}[A-Z]{0,3}\b/i,
   Nothing: /\b(?:CMF\s+)?(?:Buds\s*(?:Pro\s*\d|\d+\s*(?:a\b|Plus)?|Neo)|Watch\s*(?:Pro\s*\d|\d+\s*Pro)|Ear\s*\((?:a|\d)\))/i,
 };
@@ -134,7 +138,8 @@ export function productDisplayTitle(rawTitle: string, brandName: string | null =
 
   // Keep only distinctive, clearly stated model names.
   const brandModel = BRAND_MODEL[brand]?.exec(original)?.[0];
-  const model = (brandModel ? brandModel.replace(/\s+/g, " ").toUpperCase().replace(/^CMF /, "CMF ").replace(/BUDS/, "Buds").replace(/WATCH/, "Watch").replace(/PRO/, "Pro").replace(/PLUS/, "Plus").replace(/NEO/, "Neo").replace(/EAR/, "Ear").replace(/\(A\)/, "(a)").replace(/(\d)A$/, "$1a") : undefined)
+  const keepCase = brand === "Baseus" || brand === "QCY";
+  const model = (brandModel && keepCase ? brandModel.replace(/\s+/g, " ").trim() : undefined) ?? (brandModel ? brandModel.replace(/\s+/g, " ").toUpperCase().replace(/^CMF /, "CMF ").replace(/BUDS/, "Buds").replace(/WATCH/, "Watch").replace(/PRO/, "Pro").replace(/PLUS/, "Plus").replace(/NEO/, "Neo").replace(/EAR/, "Ear").replace(/\(A\)/, "(a)").replace(/(\d)A$/, "$1a") : undefined)
     ?? original.match(GENERIC_MODEL)?.[0];
   if (model && !nameParts.some((p) => p.toLowerCase() === model.toLowerCase())) nameParts.push(model);
 

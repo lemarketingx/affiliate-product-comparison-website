@@ -208,3 +208,12 @@ test("brand-first policy: generic titles, spoofed seller names and mismatched st
   assert.equal(publicRejections(known).includes("brand"), false);
   assert.equal(CATALOG_POLICY.target, 0);
 });
+
+test("video filter: only ?video=1 is accepted and links keep it", () => {
+  const cats = ["tech"];
+  assert.equal(parseViewParams({ video: "1" }, cats).video, "1");
+  for (const bad of ["0", "true", "yes", "", undefined]) assert.equal("video" in parseViewParams({ video: bad }, cats), false);
+  assert.deepEqual(parseViewParams({}, cats), { q: "", cat: "", sort: "popular", page: 1, tax: "" });
+  assert.equal(viewHref("/deals", { video: "1", tax: "exempt", page: 2 }), "/deals?tax=exempt&video=1&page=2");
+  assert.equal(viewHref("/deals", { video: undefined }), "/deals");
+});

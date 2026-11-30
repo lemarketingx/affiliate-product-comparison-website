@@ -60,3 +60,12 @@ test("bike-only and Hebrew-substring words do not mislabel other products", () =
   assert.ok(t("UGREEN רכזת USB ותחנת עגינה ל-Mac Mini M4, מארז M.2 NVMe SSD 10Gbps", "UGREEN").startsWith("רכזת USB"));
   assert.ok(!t("מצית מיני נייד מסוג Essager 2 ב-1 מתאם", "ESSAGER").startsWith("מתאם"));
 });
+
+test("top sellers: trackers, lighters and earbud model names (real catalog titles)", () => {
+  const t = productDisplayTitle;
+  assert.equal(t("UGREEN【תאימות מערכת כפולה】מציא חכם עבור Apple Find My (iOS) ו- Find Hub App (Android) כרטיס מעקב Bluetooth", "UGREEN"), "תג מעקב UGREEN");
+  assert.equal(t("מצית מיני נייד מסוג Essager 2 ב-1 עם פונקציית ניפוח אוויר, מתאם USB-C לבטיחות בחוץ", "ESSAGER"), "מצית ESSAGER");
+  assert.equal(t("אוזניות Baseus Bowie MC2 AIR Clip-on TWS, אוזניות אלחוטיות עם קליפס לאוזן", "Baseus"), "אוזניות Baseus Bowie MC2 AIR אלחוטי");
+  assert.equal(t("אוזניות אלחוטיות QCY MeloBuds N70 עם ביטול רעשים אדפטיבי (ANC), Bluetooth 6.0", "QCY"), "אוזניות QCY MeloBuds N70 אלחוטי ANC");
+  assert.ok(!/\s{2}/.test(t("Qcy melobuds אוזניות אלחוטיות ANC", "QCY")));
+});

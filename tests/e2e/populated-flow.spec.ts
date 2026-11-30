@@ -50,7 +50,7 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   await expect(receipt.locator("strong").first()).toHaveText(/12\.50/);
   await expect(page.getByRole("region", { name: "עלות וכלי מחיר" })).toContainText("עלות משוערת לישראל");
   await expect(page.locator(".dp-selection-policy")).toContainText("איכות ומקוריות לא אומתו");
-  const cta = receipt.getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ });
+  const cta = receipt.getByRole("link", { name: /למוצר ולהזמנה ב־AliExpress/ });
   await expect(cta).toHaveAttribute("href", `/go/${ID}?source=catalog`);
   await expect(cta).toHaveAttribute("rel", /sponsored/);
 
@@ -74,7 +74,7 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto(`/products/${ID}`);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(receipt.getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toBeInViewport();
+  await expect(receipt.getByRole("link", { name: /למוצר ולהזמנה ב־AliExpress/ })).toBeInViewport();
   await expect(page.locator(".bl-buybar")).toBeHidden();
   await page.getByRole("heading", { name: "מה לבדוק לפני קנייה", exact: true }).scrollIntoViewIfNeeded();
   await expect(page.locator(".bl-buybar")).toBeVisible();
@@ -94,7 +94,7 @@ test("mobile purchase button is clickable while analytics preferences are open",
   const preferences = page.getByRole("region", { name: "העדפות מדידה" });
   const buyLink = page.locator(".bl-buybar a");
   await expect(preferences).toBeVisible();
-  const initialAction = page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ });
+  const initialAction = page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /למוצר ולהזמנה ב־AliExpress/ });
   await expect(initialAction).toBeInViewport();
   await initialAction.click({ trial: true });
   await expect(buyLink).toBeHidden();

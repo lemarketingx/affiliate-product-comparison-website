@@ -21,7 +21,11 @@ Status: `todo` · `doing` · `done` · `blocked (reason)`. Order = business impa
 | Next price run: confirm `ils_no_tracking` is accepted | done (run #8: first call, 26/26 identical to search) |
 | Return the 15 USD-priced products to ILS | done (run #9: all 46 in ILS) |
 | Affiliate link verification job (same product, stays on AliExpress, affiliate params) | done (live run #10: 8/8 OK, same product, aff params present) |
-| Confirm attribution in AliExpress portal (today's clicks appear under our tracking id) | todo (owner, portal) |
+| Confirm attribution in AliExpress portal (today's clicks appear under our tracking id) | todo (owner, portal). 2026-11-30: `/go` → `s.click` → item page carries `aff_platform=api-new-product-query`, `aff_trace_key` and `affd` (affiliate-tagged); whose tracking id it is still needs the portal report |
+| Israeli prices for 15 exempt best sellers (`docs/ISRAEL-PRICE-CANDIDATES.md`) | todo (owner, manual check) |
+| `whatsapp`/`tiktok` click sources (DB check constraint allows catalog/telegram/facebook/instagram/other) | todo (migration) |
+| Price-drop badge from `dp_price_history` | deferred (2026-11-30: 4 of 1,226 products ≥10% below their 30-day mean; needs per-SKU SQL) |
+| Admin dashboard e2e: runs table empty (fails on #48 alone) | todo |
 | Why does productdetail.get reject our tracking_id? (search accepts links fine) | todo (check AliExpress portal tracking id) |
 | Product page: show price age + price history chart from `dp_price_history` | done (2026-11-23: chart of the shown variant and currency only; fixture e2e) |
 | Verified conversions/commissions import (orders API, needs permission) | blocked (API permission, see docs/ALIEXPRESS-ORDERS.md) |

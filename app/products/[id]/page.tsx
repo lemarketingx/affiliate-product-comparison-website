@@ -1,6 +1,7 @@
 import { WatchForm } from "../../watchlist/watch-form";
 import { priceObservation } from "../../../lib/dealpilot/price-watch-server";
 import Link from "next/link";
+import { IsraelPriceCompare } from "../../israel-price-compare";
 import { notFound } from "next/navigation";
 import { ArrowUpLeft, Calculator, ChartNoAxesCombined, Clock, ExternalLink, ListChecks, Scale } from "lucide-react";
 import { ProductBuyBar } from "../../product-buy-bar";
@@ -123,7 +124,7 @@ export default async function Product({
   const priceMayHaveChanged = (priceAgeHours(p.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS;
   const cta = hasLink ? (
     <a id={MAIN_PURCHASE_ID} className="bl-cta" href={affiliateHref} rel="sponsored noopener noreferrer" target="_blank">
-      בדיקת מחיר ב־AliExpress <ExternalLink size={18} aria-hidden="true" />
+      למוצר ולהזמנה ב־AliExpress <ExternalLink size={18} aria-hidden="true" />
     </a>
   ) : p.productUrl ? (
     <a className="bl-cta is-ghost" href={p.productUrl} rel="noopener noreferrer" target="_blank">
@@ -186,6 +187,7 @@ export default async function Product({
                 המחיר הסופי והמשלוח מופיעים בקופה של AliExpress.
               </p>
             </div>
+            <IsraelPriceCompare productId={p.id} />
           </section>
 
           <div className="bl-product-media">

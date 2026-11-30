@@ -354,3 +354,14 @@ test("curated comparisons discard changed listings or an offer without an affili
   ];
   assert.deepEqual(chargerChoices(listings).map((p) => p.id), ["1005012274502051"]);
 });
+
+test("Israeli prices attach to a product only by exact product id, and only when complete", async () => {
+  const { israelPricesForProduct } = await import("../lib/preflight/israel-prices.ts");
+  const ok = { typeId: "charger", label: "UGREEN Nexode Air 65W", store: "חנות", priceILS: 179, url: "https://example.co.il/p", checkedAt: "2026-11-30", productIds: ["1005012274502051"] };
+  assert.equal(israelPricesForProduct("1005012274502051", [ok]).length, 1);
+  assert.equal(israelPricesForProduct("1005000000000001", [ok]).length, 0);
+  assert.equal(israelPricesForProduct("1005012274502051", [{ ...ok, url: "http://insecure" }]).length, 0);
+  assert.equal(israelPricesForProduct("1005012274502051", [{ ...ok, productIds: undefined }]).length, 0);
+  // The shipped list is empty until the owner enters verified prices.
+  assert.equal(israelPricesForProduct("1005012274502051").length, 0);
+});

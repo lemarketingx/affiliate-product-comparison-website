@@ -4,6 +4,10 @@ import { getCatalog } from "../../../../lib/aliexpress/catalog";
 import { identifyListedBrand } from "../../../../lib/dealpilot/brands";
 import { postDrafts, type Channel } from "../../../../lib/marketing/post-drafts";
 import { siteOrigin } from "../../../../lib/site-url";
+import { productDisplayTitle } from "../../../../lib/dealpilot/product-titles";
+import { getUsdRate } from "../../../../lib/dealpilot/fx";
+import { IMPORT_TAX } from "../../../../lib/preflight/import-tax";
+import { estimateImportTax } from "../../../../lib/preflight/tax-estimate";
 const channels = [
   ["Telegram", Send, "Bot API רשמי, הרשאת מנהל לערוץ ואישור לפני שליחה"],
   ["Facebook", Radio, "הרשאות Meta לעמוד, אסימון תקף ואישור תוכן"],
@@ -16,10 +20,15 @@ const DRAFT_CHANNELS: [Channel, string][] = [["telegram", "Telegram (גם ל־Wh
 export default async function ChannelsPage() {
   await requireAdmin();
   // Cached catalog only: no provider call. Drafts are text to copy; nothing is sent.
-  const snapshot = await getCatalog({ waitMs: 0 });
+  const [snapshot, usdRate] = await Promise.all([getCatalog({ waitMs: 0 }), getUsdRate()]);
   const brandOf = (i: { title: string }) => identifyListedBrand(i as Parameters<typeof identifyListedBrand>[0])?.name ?? null;
   const drafts = DRAFT_CHANNELS.map(([channel, label]) => ({
-    channel, label, items: postDrafts(snapshot.items, { origin: siteOrigin(), channel, brandOf, count: 5 }),
+    channel, label, items: postDrafts(snapshot.items, {
+      origin: siteOrigin(), channel, brandOf, count: 5,
+      titleOf: (i) => productDisplayTitle(i.title, brandOf(i)),
+      exemptOf: (i) => i.currency === "ILS" && estimateImportTax(Number(i.price), usdRate, IMPORT_TAX).status === "exempt",
+      exemptionUsd: IMPORT_TAX.exemptionUsd,
+    }),
   }));
   return (
     <>
@@ -53,7 +62,7 @@ export default async function ChannelsPage() {
           <div key={d.channel}>
             <h3 dir="ltr">{d.label}</h3>
             {d.items.length ? d.items.map((x) => (
-              <textarea key={x.id} readOnly rows={6} defaultValue={x.text} aria-label={"טיוטה למוצר " + x.id} style={{ width: "100%", marginBottom: 8 }} />
+              <textarea key={x.id} readOnly rows={7} defaultValue={x.text} aria-label={"טיוטה למוצר " + x.id} style={{ width: "100%", marginBottom: 8 }} />
             )) : <p className="dp-muted">אין כרגע מוצרים עם מחיר עדכני.</p>}
           </div>
         ))}

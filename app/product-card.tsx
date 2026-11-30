@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlayCircle } from "lucide-react";
 import type { CatalogItem } from "../lib/aliexpress/catalog";
 import { formatMoney, formatShekels } from "../lib/dealpilot/urls";
 import ProductImage from "./product-image";
@@ -35,6 +36,7 @@ export function ProductCard({ item, eager = false, usdRate = null }: { item: Cat
             <span />
           )}
           <span className="bl-card-cat">{item.category}</span>
+          {item.video && <span className="bl-card-video"><PlayCircle size={13} aria-hidden="true" /> סרטון</span>}
         </div>
         <h3 dir="auto">
           <Link href={"/products/" + item.id} aria-label={"פרטי " + displayTitle}>

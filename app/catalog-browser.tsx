@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowLeft, PackageSearch, ShieldCheck, Search, ArrowUpLeft } from "lucide-react";
+import { ArrowRight, ArrowLeft, PackageSearch, ShieldCheck, Search, ArrowUpLeft, BadgePercent, PlayCircle } from "lucide-react";
 import type { CatalogSnapshot } from "../lib/aliexpress/catalog";
 import { categories, liveCategorySlugs } from "../lib/dealpilot/categories";
 import { CATALOG_POLICY } from "../lib/aliexpress/catalog-build";
@@ -50,15 +50,30 @@ export default function CatalogBrowser({
   if (brandFilter) for (const p of snapshot.items) { const b = slugOf(p); if (b) brandCounts.set(b, (brandCounts.get(b) ?? 0) + 1); }
   const brandChips = brandFilter ? BRANDS.filter((b) => (brandCounts.get(b.slug) ?? 0) > 0).sort((a, b) => (brandCounts.get(b.slug) ?? 0) - (brandCounts.get(a.slug) ?? 0)) : [];
   const branded = brandSlug ? snapshot.items.filter((p) => slugOf(p) === brandSlug) : snapshot.items;
-  const pool = exemptOnly
+  const videoOnly = params.video === "1";
+  const exemptPool = exemptOnly
     ? branded.filter((p) => estimateImportTax(p.currency === "ILS" ? Number(p.price) : null, usdRate, IMPORT_TAX).status === "exempt")
     : branded;
+  const pool = videoOnly ? exemptPool.filter((p) => Boolean(p.video)) : exemptPool;
   const view = filterCatalog(pool, { ...params, cat: lockedCategory ?? params.cat });
   const published = branded.length;
   const report = snapshot.report;
   const href = (p: Partial<ViewParams>) => viewHref(base, { ...params, ...p }, Boolean(lockedCategory));
   const activeCat = lockedCategory ?? params.cat;
-  const filtered = Boolean(params.q || activeCat || exemptOnly || (params.brand && !lockedBrand));
+  const filtered = Boolean(params.q || activeCat || exemptOnly || videoOnly || (params.brand && !lockedBrand));
+  // Duty-free and video shortcuts. With brand chips they lead that row (no extra row on phones).
+  const quickChips = (
+    <>
+        {usdRate && (
+          <Link className="sr-quick-chip" href={href({ tax: exemptOnly ? "" : "exempt", page: 1 })} aria-current={exemptOnly ? "true" : undefined}>
+            <BadgePercent size={16} aria-hidden="true" /> <span className="sr-chip-long">צפויים להיות </span>פטורים ממסים (עד {IMPORT_TAX.exemptionUsd}$)
+          </Link>
+        )}
+        <Link className="sr-quick-chip" href={href({ video: videoOnly ? undefined : "1", page: 1 })} aria-current={videoOnly ? "true" : undefined}>
+          <PlayCircle size={16} aria-hidden="true" /> עם סרטון<span className="sr-chip-long"> מהספק</span>
+        </Link>
+    </>
+  );
   return (
     <section className="fp-section fp-wrap fp-catalog bl-catalog" id="products">
       {!hideHead && <><div className="fp-section-head">
@@ -88,12 +103,13 @@ export default function CatalogBrowser({
       </details></>}
 
       {brandChips.length > 0 && (
-        <nav className="sr-brand-filter" aria-label="סינון לפי מותג">
-          <Link href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax })} aria-current={!params.brand ? "page" : undefined} className="sr-brand-chip is-all">
+        <nav className="sr-brand-filter" aria-label="סינון מהיר ולפי מותג">
+          {quickChips}
+          <Link href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax, video: params.video })} aria-current={!params.brand ? "page" : undefined} className="sr-brand-chip is-all">
             כל המותגים
           </Link>
           {brandChips.map((b) => (
-            <Link key={b.slug} className="sr-brand-chip" href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax, brand: b.slug })}
+            <Link key={b.slug} className="sr-brand-chip" href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax, video: params.video, brand: b.slug })}
               aria-current={params.brand === b.slug ? "page" : undefined} aria-label={b.name + " - " + brandCounts.get(b.slug) + " מוצרים"}>
               <BrandLogo slug={b.slug} name={b.name} compact />
               <small aria-hidden="true">{brandCounts.get(b.slug)}</small>
@@ -102,14 +118,15 @@ export default function CatalogBrowser({
         </nav>
       )}
 
+      {brandChips.length === 0 && <nav className="sr-quick-filters" aria-label="סינון מהיר">{quickChips}</nav>}
       <form className="fp-filters" action={base} method="get" role="search" aria-label="סינון הקטלוג">
         {!lockedCategory && (
           <nav className="fp-tabs" aria-label="קטגוריות">
-            <Link href={viewHref(base, { q: params.q, sort: params.sort, tax: params.tax, brand: params.brand })} aria-current={!activeCat ? "page" : undefined}>
+            <Link href={viewHref(base, { q: params.q, sort: params.sort, tax: params.tax, video: params.video, brand: params.brand })} aria-current={!activeCat ? "page" : undefined}>
               הכול
             </Link>
             {categories.filter((c) => liveCategorySlugs(branded).has(c.slug)).map((c) => (
-              <Link key={c.slug} href={viewHref(base, { q: params.q, sort: params.sort, cat: c.slug, tax: params.tax, brand: params.brand })} aria-current={activeCat === c.slug ? "page" : undefined}>
+              <Link key={c.slug} href={viewHref(base, { q: params.q, sort: params.sort, cat: c.slug, tax: params.tax, video: params.video, brand: params.brand })} aria-current={activeCat === c.slug ? "page" : undefined}>
                 {c.label}
               </Link>
             ))}
@@ -117,18 +134,14 @@ export default function CatalogBrowser({
         )}
         {params.cat && !lockedCategory && <input type="hidden" name="cat" value={params.cat} />}
         {params.brand && !lockedBrand && <input type="hidden" name="brand" value={params.brand} />}
+        {videoOnly && <input type="hidden" name="video" value="1" />}
+        {exemptOnly && <input type="hidden" name="tax" value="exempt" />}
         <div className="fp-filter-inputs">
           <label className="fp-field">
             <Search size={18} aria-hidden="true" />
             <input name="q" defaultValue={params.q} maxLength={80} placeholder="חיפוש בקטלוג" aria-label="סינון לפי שם מוצר" />
           </label>
           <SortSelect name="sort" value={params.sort} options={SORTS} />
-          {usdRate && (
-            <label className="fp-tax-toggle">
-              <input type="checkbox" name="tax" value="exempt" defaultChecked={params.tax === "exempt"} />
-              רק מוצרים פטורים ממסים (עד {IMPORT_TAX.exemptionUsd}$)
-            </label>
-          )}
           <button className="fp-btn fp-btn-sm" type="submit">סינון</button>
         </div>
       </form>

@@ -20,6 +20,8 @@ import { freshnessLabel } from "../lib/catalog-store/price-view";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
 import { HomePromotions, PromotionBanner } from "./promotion-products";
+import { IMPORT_TAX } from "../lib/preflight/import-tax";
+import { estimateImportTax } from "../lib/preflight/tax-estimate";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
@@ -73,6 +75,33 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
   return <div className="bl-grid">{items.map((p) => <ProductCard key={p.id} item={p} usdRate={rate}/>)}</div>;
 }
 
+/** Best sellers whose listed price is under the personal-import exemption.
+ *  Hidden without an official exchange rate: exemption is never guessed. */
+async function ExemptShelf({ ranked, usdRate }: { ranked: CatalogItem[]; usdRate: HomeData["usdRate"] }) {
+  const rate = await usdRate;
+  if (!rate || IMPORT_TAX.exemptionUsd === null) return null;
+  const perBrand = new Map<string, number>();
+  const picks: CatalogItem[] = [];
+  for (const p of ranked) {
+    if (picks.length >= 8) break;
+    if (!p.image || !p.price || p.currency !== "ILS") continue;
+    if (estimateImportTax(Number(p.price), rate, IMPORT_TAX).status !== "exempt") continue;
+    const slug = brandOf(p)?.slug ?? "";
+    if ((perBrand.get(slug) ?? 0) >= 2) continue;
+    perBrand.set(slug, (perBrand.get(slug) ?? 0) + 1);
+    picks.push(p);
+  }
+  if (picks.length < 4) return null;
+  return <section className="bl-wrap bl-featured sr-exempt" aria-labelledby="sr-exempt-title">
+    <div className="bl-section-head"><div>
+      <p className="sr-eyebrow">בלי מע״מ ומכס ביבוא אישי</p>
+      <h2 id="sr-exempt-title">נמכרים ביותר עד {IMPORT_TAX.exemptionUsd}$</h2>
+      <p>מוצרים שהמחיר שלהם מתחת לתקרת הפטור ({IMPORT_TAX.exemptionUsd}$ לפי שער {rate.rate} ₪), לפי מכירות מדווחות של הספק. כמה פריטים מאותו מוכר נספרים יחד. ההערכה היא לפני משלוח, והחיוב הסופי נקבע בקופה.</p>
+    </div><Link href="/deals?tax=exempt&sort=orders" className="bl-more">לכל המוצרים הפטורים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
+    <div className="bl-grid">{picks.map((p) => <ProductCard key={p.id} item={p} usdRate={rate}/>)}</div>
+  </section>;
+}
+
 async function HomeCatalog({ data, usdRate }: { data: HomeCatalogData; usdRate: HomeData["usdRate"] }) {
   const { items, brandCounts, available, byCount } = await data;
   const ranked = [...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0));
@@ -97,6 +126,7 @@ async function HomeCatalog({ data, usdRate }: { data: HomeCatalogData; usdRate: 
     .slice(0, 4);
   return <>
     <HomeMarquee label="מותגים ומוצרים נמכרים בקטלוג (נתוני מכירות של הספק)" rows={[{ key: "brands", items: logoItems }, { key: "sellers", items: sellerItems, reverse: true }]}/>
+    <Suspense fallback={null}><ExemptShelf ranked={ranked} usdRate={usdRate}/></Suspense>
     {shelves.length > 0 && <section className="bl-wrap sr-shelves" aria-labelledby="sr-shelves-title">
       <div className="bl-section-head"><div><p className="sr-eyebrow">קונים לפי מותג</p><h2 id="sr-shelves-title">המדפים של המותגים</h2><p>המוצרים הנמכרים ביותר של כל מותג, לפי נתוני הספק. זה לא דירוג איכות.</p></div><Link href="/brands" className="bl-more">כל המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
       <div className="sr-shelf-list">{shelves.map(({ brand, items }) => <article className="sr-shelf" key={brand.slug} aria-label={"מוצרי " + brand.name}>

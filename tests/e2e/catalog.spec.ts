@@ -42,15 +42,23 @@ test("brand-only products: no generic products, 24 per page, filters, search and
   expect(taxLabels).toHaveLength(24);
   expect(taxLabels.every((t) => /פטור ממסים|קרוב לתקרת הפטור|צפוי מע"מ 18%|מע"מ 18% וייתכן מכס/.test(t))).toBe(true);
   await expect(page.locator(".fp-tax-note")).toContainText("תקרת הפטור הכללית היא 75$");
-  await page.getByText(/רק מוצרים פטורים ממסים/).click();
-  await page.getByRole("button", { name: "סינון", exact: true }).click();
+  const quick = page.getByRole("navigation", { name: /סינון מהיר/ });
+  await quick.getByRole("link", { name: /פטורים ממסים/ }).click();
   await expect(page).toHaveURL(/tax=exempt/);
+  await expect(quick.getByRole("link", { name: /פטורים ממסים/ })).toHaveAttribute("aria-current", "true");
   const exemptCount = Number((await page.locator(".fp-status-line strong").innerText()).replace(/[^\d]/g, ""));
   expect(exemptCount).toBeGreaterThan(0);
   expect(exemptCount).toBeLessThan(total);
   expect((await page.locator(".dp-product .fp-tax-label").allInnerTexts()).every((t) => t.startsWith("פטור ממסים"))).toBe(true);
   const prices = (await page.locator(".dp-product-price strong").allInnerTexts()).map((t) => Number(t.replace(/[^\d.]/g, "")));
   expect(prices.every((p) => p / 3.2 <= 75 * 0.9)).toBe(true);
+  // The filter survives a text search from the form.
+  await page.getByRole("button", { name: "סינון", exact: true }).click();
+  await expect(page).toHaveURL(/tax=exempt/);
+  // Video filter: only cards with a supplier video, each with the badge.
+  await page.goto("/deals?video=1");
+  const videoCards = page.locator(".dp-product");
+  expect(await videoCards.count()).toBe(await page.locator(".dp-product .bl-card-video").count());
   await page.goto("/deals");
 
   // Images: thumbnail requested and rendered.
@@ -125,7 +133,7 @@ test("removed diagnostic route is unavailable and product affiliate links still 
   await expect(page.locator(".dp-selection-policy")).not.toContainText("בדיקות האיכות עברו");
   await expect(page.locator("body")).not.toContainText("מאומת לפי תנאי הסינון");
   // Since 63f0b22 the buyer CTA goes through the tracked /go redirect, which resolves the affiliate link.
-  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toHaveAttribute("href", `/go/${id}?source=catalog`);
+  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /למוצר ולהזמנה ב־AliExpress/ })).toHaveAttribute("href", `/go/${id}?source=catalog`);
   const go = await request.get(`/go/${id}?source=catalog`, { maxRedirects: 0 });
   expect(go.status()).toBe(307);
   expect(go.headers()["x-robots-tag"]).toContain("noindex");

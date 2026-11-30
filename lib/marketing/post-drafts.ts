@@ -24,7 +24,14 @@ const when = (iso: string) =>
  */
 export function postDrafts(
   items: readonly Item[],
-  opts: { origin: string; channel: Channel; brandOf: (i: Item) => string | null; count?: number; now?: Date },
+  opts: {
+    origin: string; channel: Channel; brandOf: (i: Item) => string | null; count?: number; now?: Date;
+    /** Short display title (brand + type); defaults to the listing title. */
+    titleOf?: (i: Item) => string;
+    /** True only when the price is under the personal-import exemption at an official rate. */
+    exemptOf?: (i: Item) => boolean;
+    exemptionUsd?: number | null;
+  },
 ): Draft[] {
   const now = opts.now ?? new Date();
   const pool = items
@@ -37,12 +44,15 @@ export function postDrafts(
   const start = (day * count) % pool.length;
   return Array.from({ length: count }, (_, k) => pool[(start + k) % pool.length]).map((i) => {
     const url = `${opts.origin}/products/${i.id}?utm_source=${opts.channel}&utm_medium=social&utm_campaign=daily_picks`;
+    // Short enough for WhatsApp/Telegram, but every claim keeps its qualifier.
+    const title = opts.titleOf?.(i) ?? `${opts.brandOf(i)} · ${i.title}`;
     const text = [
-      `${opts.brandOf(i)} · ${i.title}`,
-      `מחיר שבדקנו ב־AliExpress: ${money(i.price!, i.currency!)} (נבדק ${when(i.priceObservedAt!)}; ייתכן שהשתנה מאז)`,
-      `${(i.orders ?? 0).toLocaleString("he-IL")} מכירות מדווחות לפי הספק`,
-      `פרטים, היסטוריית מחיר והערכת מס יבוא: ${url}`,
-      "קישור שותפים: ייתכן שנקבל עמלה, בלי עלות נוספת לכם. המחיר הסופי והמשלוח נקבעים בקופה.",
+      title,
+      `💰 ${money(i.price!, i.currency!)} ב־AliExpress (נבדק ${when(i.priceObservedAt!)}, ייתכן שהשתנה)`,
+      ...(opts.exemptOf?.(i) && opts.exemptionUsd ? [`✅ מתחת לתקרת הפטור (${opts.exemptionUsd}$): צפוי בלי מע״מ ומכס`] : []),
+      `📦 ${(i.orders ?? 0).toLocaleString("he-IL")} מכירות מדווחות לפי הספק`,
+      `👉 ${url}`,
+      "קישור שותפים · ייתכן שנקבל עמלה · המחיר הסופי בקופה",
     ].join("\n");
     return { id: i.id, text };
   });

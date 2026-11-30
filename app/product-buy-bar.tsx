@@ -23,7 +23,7 @@ export function ProductBuyBar({ anchorId, href, price }: { anchorId: string; hre
       {price && <small>לפני משלוח · קישור שותפים</small>}
     </span>
     <a className="bl-cta" href={href} rel="sponsored noopener noreferrer" target="_blank">
-      ל־AliExpress <ExternalLink size={15} aria-hidden="true" />
+      להזמנה ב־AliExpress <ExternalLink size={15} aria-hidden="true" />
     </a>
   </aside>;
 }

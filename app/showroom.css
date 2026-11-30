@@ -514,3 +514,33 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .dp-price-watches { display: grid; gap: 16px; list-style: none; padding: 0; }
 .dp-price-watches li { border: 1px solid var(--sr-line); padding: 14px; border-radius: 10px; overflow-wrap: anywhere; }
 .dp-price-watches .fp-actions { margin-block-start: 10px; }
+
+/* Quick filters on /deals: duty-free and supplier video. */
+.sr-quick-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 4px 12px; }
+.sr-quick-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px;
+  border: 1.5px solid var(--sr-ink); border-radius: 999px; background: var(--sr-card); color: var(--sr-ink);
+  font-weight: 700; font-size: 14px; text-decoration: none;
+}
+.sr-quick-chip[aria-current] { background: var(--sr-hl); border-color: var(--sr-hl); }
+.sr-quick-chip:focus-visible { outline: none; box-shadow: var(--bl-focus); }
+.bl-card-video {
+  display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px;
+  background: var(--sr-ink); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap;
+}
+.bl-card-top { flex-wrap: wrap; }
+.bl-card-top .bl-card-cat { margin-inline-start: auto; }
+.sr-exempt { margin-block: 32px; }
+
+/* Owner-entered Israeli price for the same model (empty list = not rendered). */
+.sr-israel-compare { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--sr-line); border-radius: var(--sr-r-sm); background: var(--sr-tile); font-size: 14px; }
+.sr-israel-compare ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.sr-israel-compare li span { font-weight: 700; }
+.sr-israel-compare a { color: var(--sr-ink); }
+.sr-israel-compare > small, .sr-israel-compare li small { color: var(--sr-muted); font-size: 12px; }
+@media (max-width: 720px) {
+  /* Phones: one compact row, so the first product still starts in the first screen (owner rule 2026-11-17). */
+  .sr-quick-filters { flex-wrap: nowrap; overflow-x: auto; margin-block: 0 6px; gap: 6px; scrollbar-width: none; }
+  .sr-quick-chip { min-height: 34px; padding: 4px 11px; font-size: 13px; white-space: nowrap; flex: 0 0 auto; }
+  .sr-chip-long { display: none; }
+}

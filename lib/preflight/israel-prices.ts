@@ -8,6 +8,9 @@ export type IsraelPrice = {
   priceILS: number;
   url: string;
   checkedAt: string; // YYYY-MM-DD
+  /** AliExpress product ids of the SAME model and variant that was priced in Israel.
+   *  Only these product pages show the Israeli price next to the AliExpress one. */
+  productIds?: string[];
 };
 
 export const ISRAEL_PRICES: IsraelPrice[] = [];
@@ -23,4 +26,9 @@ export function validIsraelPrice(p: IsraelPrice): boolean {
 }
 export function pricesFor(typeId: string, list: IsraelPrice[] = ISRAEL_PRICES) {
   return list.filter((p) => p.typeId === typeId && validIsraelPrice(p));
+}
+
+/** Owner-entered Israeli prices for this exact AliExpress product (same model). */
+export function israelPricesForProduct(productId: string, list: IsraelPrice[] = ISRAEL_PRICES) {
+  return list.filter((p) => p.productIds?.includes(productId) && validIsraelPrice(p));
 }
