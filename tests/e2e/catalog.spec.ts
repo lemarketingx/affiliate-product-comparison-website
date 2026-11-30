@@ -41,7 +41,7 @@ test("brand-only products: no generic products, 24 per page, filters, search and
   const taxLabels = await page.locator(".dp-product .fp-tax-label").allInnerTexts();
   expect(taxLabels).toHaveLength(24);
   expect(taxLabels.every((t) => /פטור ממסים|קרוב לתקרת הפטור|צפוי מע"מ 18%|מע"מ 18% וייתכן מכס/.test(t))).toBe(true);
-  await expect(page.locator(".fp-tax-note")).toContainText("עד 75$ פטור");
+  await expect(page.locator(".fp-tax-note")).toContainText("תקרת הפטור הכללית היא 75$");
   await page.getByText(/רק מוצרים פטורים ממסים/).click();
   await page.getByRole("button", { name: "סינון", exact: true }).click();
   await expect(page).toHaveURL(/tax=exempt/);
@@ -125,9 +125,10 @@ test("removed diagnostic route is unavailable and product affiliate links still 
   await expect(page.locator(".dp-selection-policy")).not.toContainText("בדיקות האיכות עברו");
   await expect(page.locator("body")).not.toContainText("מאומת לפי תנאי הסינון");
   // Since 63f0b22 the buyer CTA goes through the tracked /go redirect, which resolves the affiliate link.
-  await expect(page.getByRole("link", { name: /לבדיקת מחיר ומשלוח ב־AliExpress/ })).toHaveAttribute("href", `/go/${id}?source=catalog`);
+  await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toHaveAttribute("href", `/go/${id}?source=catalog`);
   const go = await request.get(`/go/${id}?source=catalog`, { maxRedirects: 0 });
   expect(go.status()).toBe(307);
+  expect(go.headers()["x-robots-tag"]).toContain("noindex");
   expect(go.headers().location).toBe(`https://s.click.aliexpress.com/e/TEST_CATALOG_${id}`);
   // A rejected product (no affiliate link) is neither listed nor redirectable.
   const rejectedId = "1005090000001"; // pool row 1 → kind 1: no promotion link
@@ -205,11 +206,12 @@ test("the bottom line: estimated cost to Israel is shown before shipping, as a l
   const card = page.locator(".dp-product").first();
   await expect(card).toBeVisible();
   // Fixture prices are ₪605.90 with a $3.7-ish rate: above $75, so VAT applies.
-  await expect(card.locator(".bl-card-total")).toContainText(/לפחות ₪[\d,]+ לפני משלוח/);
+  await expect(card.locator(".bl-card-total")).toContainText(/לפחות ₪\s*[\d,]+\.\d{2} לפני משלוח/);
   await card.getByRole("link", { name: /^פרטי / }).click();
   const receipt = page.getByRole("region", { name: "עלות וכלי מחיר" });
   await expect(receipt).toContainText("עלות משוערת לישראל");
-  await expect(receipt.locator(".bl-total")).toContainText(/^לפחות ₪[\d,]+ לפני משלוח · כולל מע"מ$/);
+  await expect(receipt.locator(".bl-total")).toContainText(/לפחות\s*₪\s*[\d,]+\s+לפני משלוח/);
+  await expect(receipt.locator(".bl-total")).toContainText('כולל מע"מ');
   await expect(receipt.getByRole("link", { name: "הוסיפו משלוח במחשבון" })).toHaveAttribute("href", "#cost-calculator");
 });
 

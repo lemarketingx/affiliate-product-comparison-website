@@ -153,11 +153,12 @@ test("storefront reads the database and shows detail-checked prices with their a
   }
   expect(href, "a listed product shows a detail-checked price").not.toBe("");
   refreshedId = href.split("/").pop()!.split("?")[0];
+  await page.getByText("איך המחיר נבדק?", { exact: true }).click();
   await expect(page.getByText(/בדיקה לפי מזהה מוצר.*נבדק/)).toBeVisible();
   // Detail fixture answers in USD (search ILS / 3.7 × 1.04, TEST FIXTURE). The search rows
   // carry no USD price to confirm against, so the fresh USD quote is shown as USD — never relabelled ILS.
   const search = 9.9 + (Number(refreshedId.slice(-3)) % 200) * 4;
-  const expected = new Intl.NumberFormat("he-IL", { style: "currency", currency: "USD" }).format(Number(((search / 3.7) * 1.04).toFixed(2)));
+  const expected = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(Number(((search / 3.7) * 1.04).toFixed(2)));
   await expect(page.getByRole("region", { name: "מחיר וקנייה" }).locator("strong").first()).toHaveText(expected);
   await expect(page.getByText(/SKU 99/)).toBeVisible();
 });

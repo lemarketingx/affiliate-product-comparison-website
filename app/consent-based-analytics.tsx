@@ -16,6 +16,7 @@ type AnalyticsWindow = Window & {
 
 export function ConsentBasedAnalytics() {
   const pathname = usePathname();
+  const isAdmin = pathname === "/admin" || pathname?.startsWith("/admin/");
   const [configured, setConfigured] = useState(false);
   const [choice, setChoice] = useState<"yes" | "no" | null>(null);
   const [ready, setReady] = useState(false);
@@ -45,7 +46,7 @@ export function ConsentBasedAnalytics() {
       window.removeEventListener("resize", updateOffset);
       root.style.removeProperty("--dp-analytics-offset");
     };
-  }, [ready, choice]);
+  }, [ready, choice, isAdmin]);
 
   function choose(v: "yes" | "no") {
     const w = window as AnalyticsWindow;
@@ -73,7 +74,7 @@ export function ConsentBasedAnalytics() {
   const lastPageView = useRef<string | null>(null);
 
   useEffect(() => {
-    if (choice !== "yes" || initialized.current) return;
+    if (isAdmin || choice !== "yes" || initialized.current) return;
     initialized.current = true;
 
     const analyticsWindow = window as AnalyticsWindow;
@@ -104,10 +105,10 @@ export function ConsentBasedAnalytics() {
       // Browsers may block localStorage; no storage permission is assumed.
     }
     setConfigured(true);
-  }, [choice]);
+  }, [choice, isAdmin]);
 
   useEffect(() => {
-    if (choice !== "yes" || !configured || !scriptLoaded || !pathname) return;
+    if (isAdmin || choice !== "yes" || !configured || !scriptLoaded || !pathname) return;
     if (lastPageView.current === pathname) return;
     const analyticsWindow = window as AnalyticsWindow;
     lastPageView.current = pathname;
@@ -117,9 +118,9 @@ export function ConsentBasedAnalytics() {
       page_location: window.location.origin + pathname,
       page_title: document.title,
     });
-  }, [choice, configured, scriptLoaded, pathname]);
+  }, [choice, configured, scriptLoaded, pathname, isAdmin]);
 
-  if (!ready) return null;
+  if (!ready || isAdmin) return null;
 
   return (
     <>

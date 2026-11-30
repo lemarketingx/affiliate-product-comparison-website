@@ -401,6 +401,9 @@ a.bl-more:hover { color: var(--bl-paper); }
 }
 @media (max-width: 420px) {
   .bl-catalog .fp-catalog-title { font-size: 22px; }
+  .bl-catalog .fp-section-head { margin-bottom: 6px; }
+  .bl-catalog .bl-policy-line { margin-bottom: 6px; }
+  .bl-catalog .fp-filters { gap: 6px; }
 }
 .bl-catalog .bl-policy-line > summary { flex-wrap: nowrap; }
 .bl-catalog .bl-policy-line > summary strong { flex: 1 1 auto; min-width: 0; }

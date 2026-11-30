@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 // brand-first catalog and the "השורה התחתונה" shopping flow.
 test.use({ baseURL: "http://127.0.0.1:3102" });
 const ID = "1005001234567";
-const TITLE = /Baseus מטען מהיר 65W/;
+const TITLE = /מטען Baseus 65W/;
 
 test("branded catalog → product receipt → tracked affiliate redirect", async ({ page, request }) => {
   test.setTimeout(150000);
@@ -23,8 +23,10 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
   // Price is shown once, in shekels, readable; unverified quality is said plainly.
   await expect(card.locator(".dp-product-price strong")).toHaveText(/₪/);
   await expect(card.locator(".dp-product-price")).not.toContainText("$");
-  await expect(card).toContainText("איכות ומקוריות טרם אומתו");
-  await expect(card).toContainText("כולל קישור שותפים");
+  const policy = page.locator(".dp-selection-policy");
+  await expect(policy.locator("summary")).toContainText("מקוריות המוצר טרם אומתה");
+  await policy.locator("summary").click();
+  await expect(policy).toContainText("קישור שותפים תקין");
   // Excluded: unbranded/no-price and USD-only candidates never reach the catalog.
   await expect(page.locator("body")).not.toContainText("מועמד ללא מחיר וקידום");
   await expect(page.locator("body")).not.toContainText("מחיר דולר שאסור להציג כשקלים");
@@ -80,10 +82,14 @@ test("branded catalog → product receipt → tracked affiliate redirect", async
 });
 
 test("mobile purchase button is clickable while analytics preferences are open", async ({ page }) => {
-  // The persistent catalog fixture starts with a published product and affiliate link.
-  const productId = "1005000000888";
+  // Use the isolated branded fixture. The stored-catalog tests mutate their own catalog.
+  test.setTimeout(150000);
+  const productId = ID;
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto(`http://127.0.0.1:3105/products/${productId}`);
+  await expect.poll(async () => {
+    await page.goto("/products/" + productId);
+    return page.locator("#product-purchase-link").count();
+  }, { timeout: 110000, intervals: [1000, 2000, 5000] }).toBe(1);
 
   const preferences = page.getByRole("region", { name: "העדפות מדידה" });
   const buyLink = page.locator(".bl-buybar a");
