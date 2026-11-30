@@ -207,7 +207,7 @@ test("the bottom line: estimated cost to Israel is shown before shipping, as a l
   // Fixture prices are ₪605.90 with a $3.7-ish rate: above $75, so VAT applies.
   await expect(card.locator(".bl-card-total")).toContainText(/לפחות ₪[\d,]+ לפני משלוח/);
   await card.getByRole("link", { name: /^פרטי / }).click();
-  const receipt = page.getByRole("region", { name: "מחיר וקנייה" });
+  const receipt = page.getByRole("region", { name: "עלות וכלי מחיר" });
   await expect(receipt).toContainText("עלות משוערת לישראל");
   await expect(receipt.locator(".bl-total")).toContainText(/^לפחות ₪[\d,]+ לפני משלוח · כולל מע"מ$/);
   await expect(receipt.getByRole("link", { name: "הוסיפו משלוח במחשבון" })).toHaveAttribute("href", "#cost-calculator");

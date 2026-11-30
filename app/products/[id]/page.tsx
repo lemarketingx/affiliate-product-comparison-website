@@ -122,7 +122,7 @@ export default async function Product({
   const priceMayHaveChanged = (priceAgeHours(p.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS;
   const cta = hasLink ? (
     <a id={MAIN_PURCHASE_ID} className="bl-cta" href={affiliateHref} rel="sponsored noopener noreferrer" target="_blank">
-      לבדיקת מחיר ומשלוח ב־AliExpress <ExternalLink size={18} aria-hidden="true" />
+      בדיקת מחיר ב־AliExpress <ExternalLink size={18} aria-hidden="true" />
     </a>
   ) : p.productUrl ? (
     <a className="bl-cta is-ghost" href={p.productUrl} rel="noopener noreferrer" target="_blank">
@@ -166,50 +166,49 @@ export default async function Product({
         </header>
 
         <div className="bl-product-grid">
-          <div className="bl-product-side">
-            <section className="bl-receipt" aria-label="מחיר וקנייה">
-              <div className="bl-receipt-price">
-                <span>{displayedPrice ? "מחיר מ־AliExpress לפני משלוח" : "מחיר מ־AliExpress"}</span>
-                <strong className={displayedPrice ? undefined : "is-unavailable"} dir={displayedPrice ? "ltr" : "rtl"}>{displayedPrice ?? "אין מחיר עדכני"}</strong>
-                {displayedPrice && fresh && (
-                  <p className={"bl-receipt-fresh" + (priceMayHaveChanged ? " is-old" : "")}>
-                    <Clock size={15} aria-hidden="true" /> {fresh}{priceMayHaveChanged && " · ייתכן שהשתנה"}
-                  </p>
-                )}
-                {!displayedPrice && <p className="bl-fine">{priceLabel}</p>}
-              </div>
-
-              <div className="bl-purchase-action">
-                {cta}
-                <p className="bl-purchase-disclosure">
-                  {hasLink && <>קישור שותפים. רכישה דרכו עשויה לזכות אותנו בעמלה. </>}
-                  המחיר הסופי והמשלוח מופיעים בקופה של AliExpress.
+          <section className="bl-receipt bl-product-offer" aria-label="מחיר וקנייה">
+            <div className="bl-receipt-price">
+              <span>{displayedPrice ? "מחיר מ־AliExpress לפני משלוח" : "מחיר מ־AliExpress"}</span>
+              <strong className={displayedPrice ? undefined : "is-unavailable"} dir={displayedPrice ? "ltr" : "rtl"}>{displayedPrice ?? "אין מחיר עדכני"}</strong>
+              {displayedPrice && fresh && (
+                <p className={"bl-receipt-fresh" + (priceMayHaveChanged ? " is-old" : "")}>
+                  <Clock size={15} aria-hidden="true" /> {fresh}{priceMayHaveChanged && " · ייתכן שהשתנה"}
                 </p>
-              </div>
+              )}
+              {!displayedPrice && <p className="bl-fine">{priceLabel}</p>}
+            </div>
 
-              <div className="bl-receipt-total">
-                <div>
-                  <span>עלות משוערת לישראל</span>
-                  {canCalculate && total.totalIls !== null ? (
-                    <strong className="bl-total">{total.label}</strong>
-                  ) : (
-                    <p>החישוב דורש מחיר בשקלים ושער דולר עדכני.</p>
-                  )}
-                </div>
-                {canCalculate && <a className="bl-purchase-tool" href="#cost-calculator"><Calculator size={18} aria-hidden="true" /> הוסיפו משלוח במחשבון</a>}
-              </div>
-              {observedForWatch && <WatchForm key={observedForWatch.variant} observation={observedForWatch} title={displayTitle} />}
-              {displayedPrice && <details className="bl-price-source">
-                <summary>איך המחיר נבדק?</summary>
-                <p>{priceLabel}</p>
-                {canCalculate && total.totalIls !== null && <p>{total.note}</p>}
-              </details>}
-            </section>
-          </div>
+            <div className="bl-purchase-action">
+              {cta}
+              <p className="bl-purchase-disclosure">
+                {hasLink && <>קישור שותפים. רכישה דרכו עשויה לזכות אותנו בעמלה. </>}
+                המחיר הסופי והמשלוח מופיעים בקופה של AliExpress.
+              </p>
+            </div>
+          </section>
 
           <div className="bl-product-media">
             <ProductGallery key={p.id} images={images} title={displayTitle} label={brand?.name ?? null} video={p.video ?? null} />
           </div>
+          <section className="bl-product-tools" aria-label="עלות וכלי מחיר">
+            <div className="bl-receipt-total">
+              <div>
+                <span>עלות משוערת לישראל</span>
+                {canCalculate && total.totalIls !== null ? (
+                  <strong className="bl-total">{total.label}</strong>
+                ) : (
+                  <p>החישוב דורש מחיר בשקלים ושער דולר עדכני.</p>
+                )}
+              </div>
+              {canCalculate && <a className="bl-purchase-tool" href="#cost-calculator"><Calculator size={18} aria-hidden="true" /> הוסיפו משלוח במחשבון</a>}
+            </div>
+            {observedForWatch && <WatchForm key={observedForWatch.variant} observation={observedForWatch} title={displayTitle} />}
+            {displayedPrice && <details className="bl-price-source">
+              <summary>איך המחיר נבדק?</summary>
+              <p>{priceLabel}</p>
+              {canCalculate && total.totalIls !== null && <p>{total.note}</p>}
+            </details>}
+          </section>
         </div>
 
         <nav className="bl-product-links" aria-label="מידע וכלים למוצר">
