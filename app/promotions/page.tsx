@@ -4,7 +4,8 @@ import { ArrowUpLeft, Clock } from "lucide-react";
 import { getPublicPromotions } from "../../lib/aliexpress/banners";
 import { getCatalog } from "../../lib/aliexpress/catalog";
 import { catalogPromotionCard, promotionView } from "../../lib/aliexpress/promotion-view";
-import { currentCampaignAnnouncement } from "../../lib/aliexpress/campaign-announcement";
+import { campaignPeriod, campaignZoneLabels, currentCampaignAnnouncement } from "../../lib/aliexpress/campaign-announcement";
+import { getStoredCampaignAnnouncement } from "../../lib/aliexpress/campaign-announcement-server";
 import { OfficialPromotionBanner, PromotionCards, promotionEndDate } from "../promotion-products";
 import { PublicShell } from "../public-shell";
 
@@ -16,9 +17,9 @@ export const metadata: Metadata = {
 };
 
 export default async function PromotionsPage() {
-  const [{ items, available, warming }, source] = await Promise.all([getCatalog(), getPublicPromotions()]);
+  const [{ items, available, warming }, source, storedCampaign] = await Promise.all([getCatalog(), getPublicPromotions(), getStoredCampaignAnnouncement()]);
   const { active, selections } = promotionView(source, items);
-  const announcement = currentCampaignAnnouncement();
+  const announcement = storedCampaign ?? currentCampaignAnnouncement();
   const popular = [...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0))
     .flatMap((item) => catalogPromotionCard(item) ?? []).slice(0, 8);
   const hasLiveCampaigns = active.length > 0 || source.officialBanners.length > 0;
@@ -34,10 +35,10 @@ export default async function PromotionsPage() {
       </header>
       {announcement && <section className="dp-promotion-announcement" aria-labelledby="promotion-announcement-title">
         <div>
-          <h2 id="promotion-announcement-title">{announcement.title} {announcement.merchant}</h2>
+          <h2 id="promotion-announcement-title">{announcement.title} ב־AliExpress</h2>
           <p>AliExpress קובעת אילו מוצרים משתתפים בקמפיין ואת תנאי ההנחה בקופה.</p>
         </div>
-        <span className="dp-promotion-period"><Clock size={16} aria-hidden="true" /> <bdi dir="ltr">{announcement.period}</bdi> · שעון החוף המערבי בארה״ב</span>
+        <span className="dp-promotion-period"><Clock size={16} aria-hidden="true" /> <bdi dir="ltr">{campaignPeriod(announcement)}</bdi> · {campaignZoneLabels[announcement.timeZone]}</span>
       </section>}
       {source.officialBanners.length > 0 && <div className="dp-official-promotions">{source.officialBanners.map((banner) =>
         <OfficialPromotionBanner key={banner.id} banner={banner} />)}</div>}

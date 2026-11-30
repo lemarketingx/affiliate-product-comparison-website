@@ -5,7 +5,8 @@ import type { CatalogItem } from "../lib/aliexpress/catalog";
 import { promotionView, type PromotionCard } from "../lib/aliexpress/promotion-view";
 import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel, priceAgeHours, PRICE_WARN_AGE_HOURS } from "../lib/catalog-store/price-view";
-import { currentCampaignAnnouncement } from "../lib/aliexpress/campaign-announcement";
+import { campaignPeriod, campaignZoneLabels, currentCampaignAnnouncement, type CampaignAnnouncement } from "../lib/aliexpress/campaign-announcement";
+import { getStoredCampaignAnnouncement } from "../lib/aliexpress/campaign-announcement-server";
 import ProductImage from "./product-image";
 
 export const promotionEndDate = new Intl.DateTimeFormat("he-IL", {
@@ -46,16 +47,16 @@ export function OfficialPromotionBanner({ banner }: { banner: PublicPromotions["
   </a>;
 }
 
-export function PromotionBanner({ title, period }: {
-  title?: string; period?: string;
+export function PromotionBanner({ title, period, campaignAnnouncement }: {
+  title?: string; period?: string; campaignAnnouncement?: CampaignAnnouncement | null;
 }) {
-  const announcement = title ? null : currentCampaignAnnouncement();
+  const announcement = campaignAnnouncement ?? (title ? null : currentCampaignAnnouncement());
   return <div className="dp-promotion-banner">
     <div className="dp-promotion-banner-copy">
       <strong id="home-promotions-title" dir="auto">{title ?? (announcement
-        ? <>{announcement.title} <span>{announcement.merchant}</span></>
+        ? <>{announcement.title} <span>ב־AliExpress</span></>
         : "מה שווה להוסיף לעגלה?")}</strong>
-      {announcement ? <p className="dp-promotion-banner-dates"><bdi dir="ltr">{announcement.period}</bdi> · שעון החוף המערבי בארה״ב</p>
+      {announcement ? <p className="dp-promotion-banner-dates"><bdi dir="ltr">{campaignPeriod(announcement)}</bdi> · {campaignZoneLabels[announcement.timeZone]}</p>
         : period && <p className="dp-promotion-banner-dates">{period}</p>}
       <p>גלו את מבחר המוצרים שריכזנו לקונים בישראל.</p>
       <Link className="dp-promotion-banner-link" href="/promotions">למבחר המוצרים <ArrowUpLeft size={17} aria-hidden="true" /></Link>
@@ -67,12 +68,13 @@ export function PromotionBanner({ title, period }: {
 }
 
 export async function HomePromotions({ catalog, promotions }: { catalog: Promise<{ items: CatalogItem[] }>; promotions: Promise<PublicPromotions> }) {
-  const [{ items }, source] = await Promise.all([catalog, promotions]);
+  const [{ items }, source, campaignAnnouncement] = await Promise.all([catalog, promotions, getStoredCampaignAnnouncement()]);
   const { active } = promotionView(source, items);
   const campaign = active[0];
   return <>
     <PromotionBanner
-      title={campaign?.name}
+      title={campaignAnnouncement ? undefined : campaign?.name}
+      campaignAnnouncement={campaignAnnouncement}
       period={campaign ? `עד ${promotionEndDate.format(new Date(campaign.endsAt!))} · שעון ישראל` : undefined}
     />
     {source.officialBanners.length > 0 && <div className="dp-official-promotions">
