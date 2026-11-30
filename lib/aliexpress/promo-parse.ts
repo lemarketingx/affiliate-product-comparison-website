@@ -190,11 +190,16 @@ export function listedCampaignProduct(product: PromoProduct) {
 }
 
 export function campaignPurchaseLink(product: PromoProduct): string | null {
-  if (!listedCampaignProduct(product) || !product.quote || !product.image) return null;
+  if (!campaignSourceLink(product)) return null;
   const link = safeHttps(product.promotionLink, ["s.click.aliexpress.com"]);
   if (!link) return null;
   const url = new URL(link);
   return url.hostname === "s.click.aliexpress.com" && /^\/e\/[\w-]+\/?$/.test(url.pathname) ? link : null;
+}
+
+export function campaignSourceLink(product: PromoProduct): string | null {
+  if (!product.quote || !product.image || !listedCampaignProduct(product)) return null;
+  return `https://www.aliexpress.com/item/${product.id}.html`;
 }
 
 export type GeneratedLinks = { trackingId: string | null; links: { source: string; link: string | null }[] };

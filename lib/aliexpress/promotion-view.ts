@@ -1,6 +1,6 @@
 import type { PublicPromotions } from "./banners";
 import type { CatalogItem } from "./catalog";
-import { campaignPurchaseLink, campaignWindow, freshCampaignSnapshot } from "./promo-parse";
+import { campaignPurchaseLink, campaignSourceLink, campaignWindow, freshCampaignSnapshot } from "./promo-parse";
 import { identifyListedBrand } from "../dealpilot/brands";
 import { productDisplayTitle } from "../dealpilot/product-titles";
 
@@ -12,7 +12,7 @@ export type PromotionCard = {
   currency: string;
   observedAt: string;
   href: string;
-  external: boolean;
+  kind: "catalog" | "affiliate" | "source";
 };
 
 export function catalogPromotionCard(item: CatalogItem): PromotionCard | null {
@@ -20,7 +20,7 @@ export function catalogPromotionCard(item: CatalogItem): PromotionCard | null {
   return {
     id: item.id, title: productDisplayTitle(item.title, identifyListedBrand(item)?.name ?? null), image: item.image,
     price: item.price, currency: item.currency, observedAt: item.priceObservedAt,
-    href: `/products/${item.id}?via=promotions`, external: false,
+    href: `/products/${item.id}?via=promotions`, kind: "catalog",
   };
 }
 
@@ -36,11 +36,12 @@ export function promotionView(snapshot: PublicPromotions, items: CatalogItem[], 
         const card = catalogPromotionCard(item);
         return card ? [card] : [];
       }
-      if (!product.quote || !campaignPurchaseLink(product)) return [];
+      if (!product.quote || !campaignSourceLink(product)) return [];
+      const affiliate = Boolean(campaignPurchaseLink(product));
       return [{
         id: product.id, title: product.title, image: product.image, price: product.quote.amount,
         currency: product.quote.currency, observedAt: checkedAt,
-        href: `/go/promotion/${product.id}`, external: true,
+        href: `/go/promotion/${product.id}${affiliate ? "" : "?link=source"}`, kind: affiliate ? "affiliate" : "source",
       }];
     });
     return products.length ? [{ ...campaign, window, products }] : [];

@@ -5,6 +5,7 @@ import { AffiliateError, callAffiliateMethod, configured } from "./affiliate";
 import {
   canonicalSource,
   campaignPurchaseLink,
+  campaignSourceLink,
   campaignWindow,
   checkGeneratedLink,
   classifyRedirect,
@@ -290,12 +291,37 @@ async function build(): Promise<BannerSnapshot> {
   }
   for (const b of banners) if (b.status === "blocked" && !b.reason) b.reason = "לא נוצר קישור שותפים";
 
+  // Some regional lists contain product URLs and prices without a promotion link.
+  // Generate a bounded batch, leaning on direct product links when the API cannot attribute them.
+  const products = campaignProducts.flatMap((campaign) => campaign.products);
+  const missingLinks = [...new Set(campaignProducts.flatMap((campaign) => campaign.products
+    .filter((product) => campaignSourceLink(product) && !campaignPurchaseLink(product))
+    .slice(0, 4).map((product) => `https://www.aliexpress.com/item/${product.id}.html`)))].slice(0, 20);
+  if (missingLinks.length) {
+    let usedId = tid ?? "default";
+    let result = await generateLink(missingLinks.join(","), usedId, { promotion_link_type: "0" });
+    if (!result.ok && usedId !== "default" && isTrackingIdRejection(result.code, result.message)) {
+      usedId = "default";
+      result = await generateLink(missingLinks.join(","), usedId, { promotion_link_type: "0" });
+    }
+    if (result.ok) {
+      const { gen } = result;
+      for (const product of products) {
+        if (campaignPurchaseLink(product)) continue;
+        const source = `https://www.aliexpress.com/item/${product.id}.html`;
+        if (!missingLinks.includes(source) || !checkGeneratedLink(gen, source, usedId).ok) continue;
+        product.promotionLink = gen.links.find((link) => link.source === source)?.link ?? null;
+      }
+    } else fail(result.code, result.message);
+  }
+
   if (process.env.VERCEL_ENV === "preview") console.info("dealpilot-promotions-sync", JSON.stringify({
     campaigns: promosFound,
     datedActive: campaignProducts.filter((promo) => campaignWindow(promo, now) === "active").length,
     listsWithProducts: campaignProducts.filter((promo) => promo.products.length > 0).length,
     distinctProducts: new Set(campaignProducts.flatMap((promo) => promo.products.map((product) => product.id))).size,
-    purchasableProducts: new Set(campaignProducts.flatMap((promo) => promo.products.filter(campaignPurchaseLink).map((product) => product.id))).size,
+    purchasableProducts: new Set(products.filter(campaignSourceLink).map((product) => product.id)).size,
+    productsWithAffiliateLinks: new Set(products.filter(campaignPurchaseLink).map((product) => product.id)).size,
     fields: promoFieldsSeen,
     errors,
   }));
@@ -317,7 +343,7 @@ async function build(): Promise<BannerSnapshot> {
 
 // Route bundles can minify the function body differently. Binding it keeps the
 // serialized callback identifier stable so the cron warms the storefront cache.
-const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v7-provider-products", NS], { revalidate: 3600 });
+const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v8-provider-links", NS], { revalidate: 3600 });
 let inflight: Promise<BannerSnapshot> | null = null;
 export async function getBannerSnapshot(): Promise<BannerSnapshot> {
   inflight ??= cached().finally(() => { inflight = null; });

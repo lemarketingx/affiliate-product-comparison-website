@@ -175,6 +175,9 @@ async function HeroBrandWall({ data }: { data: HomeCatalogData }) {
 export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData) {
   const data = catalog.then(({ items }) => summarizeCatalog(items));
   return <PublicShell><main id="main" className="dpb-main bl-home sr-home">
+    <aside className="bl-wrap dp-promotion-home" aria-labelledby="home-promotions-title">
+      <Suspense fallback={<PromotionBanner />}><HomePromotions catalog={catalog} promotions={promotions} /></Suspense>
+    </aside>
     <section className="sr-hero" aria-labelledby="bl-hero-title">
       <div className="bl-wrap sr-hero-grid">
         <div className="sr-hero-copy">
@@ -198,9 +201,6 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
           <HeroBrandWall data={data}/>
         </Suspense>
       </div>
-    </section>
-    <section className="bl-wrap dp-promotion-home" aria-labelledby="home-promotions-title">
-      <Suspense fallback={<PromotionBanner />}><HomePromotions catalog={catalog} promotions={promotions} /></Suspense>
     </section>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען קטלוג מוצרים…</p>}>
       <HomeCatalog data={data} usdRate={usdRate}/>

@@ -23,12 +23,12 @@ export function PromotionCards({ products }: { products: PromotionCard[] }) {
         <span className="dp-promotion-body">
           <strong dir="auto">{product.title}</strong>
           <span className="dp-promotion-price"><bdi>{formatMoney(product.price, product.currency)}</bdi><small>{fresh ?? "מחיר הספק"} · {old ? "ייתכן שהשתנה" : "סופי בקופה"}</small></span>
-          <span className="dp-promotion-action">{product.external ? "למוצר ב־AliExpress" : "לפרטי המוצר"} <ArrowUpLeft size={15} aria-hidden="true" /></span>
+          <span className="dp-promotion-action">{product.kind === "catalog" ? "לפרטי המוצר" : product.kind === "source" ? "קישור ישיר ל־AliExpress" : "למוצר ב־AliExpress"} <ArrowUpLeft size={15} aria-hidden="true" /></span>
         </span>
       </>;
       return <li key={product.id}>
-        {product.external ? <a className="dp-promotion-card" href={product.href} {...sponsored}>{content}</a>
-          : <Link className="dp-promotion-card" href={product.href}>{content}</Link>}
+        {product.kind === "catalog" ? <Link className="dp-promotion-card" href={product.href}>{content}</Link>
+          : <a className="dp-promotion-card" href={product.href} target="_blank" rel={product.kind === "affiliate" ? sponsored.rel : "noopener noreferrer"}>{content}</a>}
       </li>;
     })}
   </ul>;
@@ -50,7 +50,7 @@ export function PromotionBanner({ title = "מבחר מ־AliExpress", text = "ג�
 }) {
   return <div className="dp-promotion-banner">
     <div className="dp-promotion-banner-copy">
-      <h2 id="home-promotions-title" dir="auto">{title}</h2>
+      <strong id="home-promotions-title" dir="auto">{title}</strong>
       <p>{text}</p>
       <Link className="dp-promotion-banner-link" href="/promotions">{label} <ArrowUpLeft size={17} aria-hidden="true" /></Link>
     </div>

@@ -694,15 +694,16 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
 .dp-promotion-status { display: flex; align-items: flex-start; gap: 10px; margin-block: 20px; padding: 15px 17px; border: 1px solid #e2ddd1; border-radius: 12px; background: #fffcf0; color: #474236; }
 .dp-promotion-status p { margin: 0; }
 .dp-promotion-status svg { flex: none; margin-top: 2px; }
-.dp-promotion-section, .dp-promotion-home { margin-block: 30px; }
+.dp-promotion-section { margin-block: 30px; }
+.bl-home .dp-promotion-home { margin-block: 12px; }
 .dp-promotion-banner {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center;
-  min-height: 216px; overflow: hidden; border-radius: 20px;
+  min-height: 162px; overflow: hidden; border-radius: 16px;
   background: #ffdd67; color: #251e13;
 }
-.dp-promotion-banner-copy { padding: 24px clamp(18px, 4vw, 48px); }
-.dp-promotion-banner h2 { margin: 0; font-size: clamp(27px, 3.35vw, 49px); line-height: 1.12; overflow-wrap: anywhere; }
-.dp-promotion-banner p { max-width: 44ch; margin: 9px 0 14px; color: #534126; font-size: clamp(14px, 1.35vw, 17px); }
+.dp-promotion-banner-copy { padding: 17px clamp(15px, 3vw, 34px); }
+.dp-promotion-banner-copy > strong { display: block; font-size: clamp(25px, 3.1vw, 43px); line-height: 1.12; overflow-wrap: anywhere; }
+.dp-promotion-banner p { max-width: 48ch; margin: 6px 0 10px; color: #534126; font-size: clamp(14px, 1.35vw, 17px); }
 .dp-promotion-banner-link {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
   padding: 8px 15px; border-radius: 9px; background: #221d17; color: #fff !important; font-weight: 700;
@@ -711,7 +712,7 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
 .dp-promotion-banner-link:focus-visible { outline: 3px solid #221d17; outline-offset: 4px; }
 .dp-promotion-banner-images { display: flex; justify-content: center; align-items: center; padding: 16px; gap: clamp(6px, 1.4vw, 17px); }
 .dp-promotion-banner-images > span {
-  width: min(48%, 174px); display: grid; place-items: center; aspect-ratio: 1; padding: 8px;
+  width: min(44%, 130px); display: grid; place-items: center; aspect-ratio: 1; padding: 7px;
   overflow: hidden; border: 1px solid #81601240; border-radius: 13px; background: #fffbec;
   box-shadow: 0 9px 22px #5d42172e; transform: rotate(5deg);
 }
@@ -740,7 +741,7 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
   .dp-promotions-hero { flex-direction: column; align-items: start; }
   .dp-promotion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .dp-promotion-section .bl-section-head { flex-wrap: wrap; }
-  .dp-promotion-banner { grid-template-columns: minmax(0, 1fr) clamp(76px, 30%, 160px); min-height: 172px; }
+  .dp-promotion-banner { grid-template-columns: minmax(0, 1fr) clamp(76px, 27%, 140px); min-height: 132px; }
   .dp-promotion-banner:not(:has(.dp-promotion-banner-images)) .dp-promotion-banner-copy { grid-column: 1 / -1; }
   .dp-promotion-banner-images { padding: 8px 13px 8px 8px; }
   .dp-promotion-banner-images > span { width: 100%; padding: 4px; }

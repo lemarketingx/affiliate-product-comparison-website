@@ -30,6 +30,13 @@ test("a scheduled campaign includes valid off-catalog products and retains track
   const dest = await request.get(origin + (await offCatalog.getAttribute("href")) + "?url=https://example.test", { maxRedirects: 0 });
   expect(dest.status()).toBe(307);
   expect(dest.headers().location).toMatch(/^https:\/\/s\.click\.aliexpress\.com\/e\/TEST_BANNER_/);
+  const generated = await request.get(origin + "/go/promotion/1005200017543", { maxRedirects: 0 });
+  expect(generated.headers().location).toBe("https://s.click.aliexpress.com/e/TEST_BANNER_1005200017543");
+  const source = page.locator('a[href="/go/promotion/1005200029324?link=source"]');
+  await expect(source).toContainText("קישור ישיר ל־AliExpress");
+  await expect(source).not.toHaveAttribute("rel", /sponsored/);
+  const direct = await request.get(origin + "/go/promotion/1005200029324?link=source&url=https://example.test", { maxRedirects: 0 });
+  expect(direct.headers().location).toBe("https://www.aliexpress.com/item/1005200029324.html");
   expect((await request.get(origin + "/go/promotion/99999999999")).status()).toBe(404);
   await page.locator(".dp-promotion-card[href*='1005000000888']").click();
   await expect(page).toHaveURL(/\/products\/1005000000888\?via=promotions$/);
@@ -38,6 +45,7 @@ test("a scheduled campaign includes valid off-catalog products and retains track
     await page.setViewportSize({ width, height: 880 });
     await page.goto(origin);
     await expect(page.locator("#home-promotions-title")).toHaveText("TEST FIXTURE Weekly Deals");
+    expect(await page.locator(".dp-promotion-home").evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(180);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.locator(".dp-promotion-home").screenshot({ path: `/tmp/dealpilot-campaign-home-${width}.png` });
   }
