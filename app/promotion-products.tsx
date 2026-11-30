@@ -5,6 +5,7 @@ import type { CatalogItem } from "../lib/aliexpress/catalog";
 import { promotionView, type PromotionCard } from "../lib/aliexpress/promotion-view";
 import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel, priceAgeHours, PRICE_WARN_AGE_HOURS } from "../lib/catalog-store/price-view";
+import { currentCampaignAnnouncement } from "../lib/aliexpress/campaign-announcement";
 import ProductImage from "./product-image";
 
 export const promotionEndDate = new Intl.DateTimeFormat("he-IL", {
@@ -45,31 +46,34 @@ export function OfficialPromotionBanner({ banner }: { banner: PublicPromotions["
   </a>;
 }
 
-export function PromotionBanner({ title = "מבחר מ־AliExpress", text = "גלו מוצרים מרשימות AliExpress ובדקו את המחיר הסופי לפני ההזמנה.", label = "למבחר המוצרים", images = [] }: {
-  title?: string; text?: string; label?: string; images?: string[];
+export function PromotionBanner({ title, period }: {
+  title?: string; period?: string;
 }) {
+  const announcement = title ? null : currentCampaignAnnouncement();
   return <div className="dp-promotion-banner">
     <div className="dp-promotion-banner-copy">
-      <strong id="home-promotions-title" dir="auto">{title}</strong>
-      <p>{text}</p>
-      <Link className="dp-promotion-banner-link" href="/promotions">{label} <ArrowUpLeft size={17} aria-hidden="true" /></Link>
+      <strong id="home-promotions-title" dir="auto">{title ?? (announcement
+        ? <>{announcement.title} <span>{announcement.merchant}</span></>
+        : "מה שווה להוסיף לעגלה?")}</strong>
+      {announcement ? <p className="dp-promotion-banner-dates"><bdi dir="ltr">{announcement.period}</bdi> · שעון החוף המערבי בארה״ב</p>
+        : period && <p className="dp-promotion-banner-dates">{period}</p>}
+      <p>גלו את מבחר המוצרים שריכזנו לקונים בישראל.</p>
+      <Link className="dp-promotion-banner-link" href="/promotions">למבחר המוצרים <ArrowUpLeft size={17} aria-hidden="true" /></Link>
     </div>
-    {images.length > 0 && <div className="dp-promotion-banner-images" aria-hidden="true">
-      {images.map((src) => <span key={src}><ProductImage src={src} alt="" width={320} height={320} thumb lazy /></span>)}
-    </div>}
+    {/* Local WebP sized for the banner. The shopping artwork is decorative. */}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img className="dp-promotion-banner-art" src="/banners/campaign-shopping-neon.webp" alt="" width={900} height={600} fetchPriority="high" />
   </div>;
 }
 
 export async function HomePromotions({ catalog, promotions }: { catalog: Promise<{ items: CatalogItem[] }>; promotions: Promise<PublicPromotions> }) {
   const [{ items }, source] = await Promise.all([catalog, promotions]);
-  const { active, selections } = promotionView(source, items);
+  const { active } = promotionView(source, items);
   const campaign = active[0];
-  const photos = [...new Set((campaign?.products ?? selections).flatMap((product) => product.image ? [product.image] : []))].slice(0, 2);
   return <>
     <PromotionBanner
       title={campaign?.name}
-      text={campaign ? `קמפיין של AliExpress עד ${promotionEndDate.format(new Date(campaign.endsAt!))} לפי שעון ישראל.` : undefined}
-      label={campaign ? "למוצרי המבצע" : undefined} images={photos}
+      period={campaign ? `עד ${promotionEndDate.format(new Date(campaign.endsAt!))} · שעון ישראל` : undefined}
     />
     {source.officialBanners.length > 0 && <div className="dp-official-promotions">
       {source.officialBanners.slice(0, 2).map((banner) => <OfficialPromotionBanner key={banner.id} banner={banner} />)}

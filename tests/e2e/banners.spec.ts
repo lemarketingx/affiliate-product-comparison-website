@@ -5,6 +5,9 @@ test("without API the brand-first homepage never markets generic fallback produc
   await expect(page.locator(".dpb-hero-shell")).toBeVisible(); // hero class since a425f8f
   await expect(page.locator(".fp-banners")).toHaveCount(0);
   await expect(page.locator(".fp-product-promos")).toHaveCount(0);
+  await expect(page.locator(".dp-promotion-banner-link")).toHaveAttribute("href", "/promotions");
+  await expect(page.locator(".dp-promotion-banner-art")).toHaveJSProperty("complete", true);
+  expect(await page.locator(".dp-promotion-banner-art").evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
   await expect(page.getByRole("heading", { name: /המותגים שאתם מכירים/ })).toBeVisible();
   await page.goto("/brands");
   await expect(page.getByRole("heading", { name: "מוצרים של מותגים מזוהים עדיין נבדקים" })).toBeVisible();

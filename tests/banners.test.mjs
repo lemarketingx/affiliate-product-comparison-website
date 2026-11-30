@@ -6,10 +6,18 @@ import {
   campaignWindow, campaignPurchaseLink, countProductPromotions, freshCampaignSnapshot,
 } from "../lib/aliexpress/promo-parse.ts";
 import { validPortalBanner, maskTrackingId, ATTRIBUTION, PORTAL_BANNERS } from "../lib/aliexpress/banner-config.ts";
+import { currentCampaignAnnouncement } from "../lib/aliexpress/campaign-announcement.ts";
 
 const M = "aliexpress.affiliate.link.generate";
 const wrap = (method, result, code = 200, msg = "") => ({ [method.replace(/\./g, "_") + "_response"]: { resp_result: { resp_code: code, resp_msg: msg, result } } });
 const SRC = "https://www.aliexpress.com/item/1005001234567.html";
+
+test("the Portals announcement uses the supplier's Pacific calendar days", () => {
+  assert.equal(currentCampaignAnnouncement(new Date("2026-11-30T07:59:59Z")), null);
+  assert.equal(currentCampaignAnnouncement(new Date("2026-11-30T08:00:00Z"))?.title, "סייבר מאנדיי");
+  assert.equal(currentCampaignAnnouncement(new Date("2026-12-04T07:59:59Z"))?.period, "30.11–3.12");
+  assert.equal(currentCampaignAnnouncement(new Date("2026-12-04T08:00:00Z")), null);
+});
 
 test("unwrap: provider errors and permission denials become codes, never success", () => {
   assert.equal(unwrapResult({ error_response: { code: "InsufficientPermission", msg: "secret detail" } }, M).code, "PROVIDER_ERROR_InsufficientPermission");
