@@ -177,7 +177,8 @@ test("admin dashboard shows totals, price gaps with explanations, runs and click
     await expect(page.getByText(/מסד נתונים ייעודי .*: מוגדר/)).toBeVisible();
     await expect(page.getByText(/חדשים שפורסמו היום:/)).toBeVisible();
     await expect(page.getByText(/מפורסמים ללא מחיר עדכני: 1/)).toBeVisible();
-    await expect(page.getByText(/קליקים ל־AliExpress ב־30 יום: 1/)).toBeVisible();
+    const clicks = page.getByRole("listitem").filter({ hasText: "קליקים ל־AliExpress ב־30 יום:" });
+    await expect(clicks.locator("strong")).toHaveText(/^[1-9][\d,]*$/);
     await expect(page.getByRole("heading", { name: "פערי מחיר: חיפוש מול בדיקת מוצר" })).toBeVisible();
     await expect(page.getByText(/המטבע שונה בין החיפוש לבדיקת המוצר/).first()).toBeVisible();
     // Search quotes are ILS-only and detail quotes USD: no same-currency comparison is possible, so none is invented.

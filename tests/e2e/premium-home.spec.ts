@@ -4,6 +4,7 @@ import { test, expect } from "@playwright/test";
 test.use({ baseURL: "http://127.0.0.1:3104" });
 
 test("premium brand home: carousel buttons switch slides; brands and curated cards are navigable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator(".dpb-campaign")).toBeVisible();
   await expect(page.locator(".dpb-logo-tile").first()).toBeVisible();
@@ -11,8 +12,7 @@ test("premium brand home: carousel buttons switch slides; brands and curated car
   await expect(page.locator(".dpb-category").first()).toBeVisible();
   const before = await page.locator(".dpb-campaign-copy h2").innerText();
   await page.getByRole("button", { name: "לבאנר הבא" }).click();
-  const after = await page.locator(".dpb-campaign-copy h2").innerText();
-  expect(after).not.toBe(before);
+  await expect(page.locator(".dpb-campaign-copy h2")).not.toHaveText(before);
   await page.getByRole("button", { name: "עצירת החלפה אוטומטית" }).click();
   await expect(page.getByRole("button", { name: "הפעלת החלפה אוטומטית" })).toBeVisible();
   // Every card, not one: no invented discount percentage anywhere.
@@ -24,13 +24,15 @@ test("premium brand home: no horizontal overflow on mobile", async ({ page }) =>
     await page.setViewportSize({ width, height: 850 });
     await page.goto("/");
     await expect(page.locator(".dpb-campaign")).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
-    expect(overflow, "horizontal overflow at " + width).toBe(false);
+    await expect.poll(async () => page.evaluate(() => document.documentElement.scrollWidth), {
+      message: "horizontal overflow at " + width,
+    }).toBeLessThanOrEqual(width + 1);
   }
 });
 
 // Owner request 2026-11-18: a moving strip of real brand logos and provider best sellers.
 test("moving strip: listed brands and best sellers, one focusable link each, pausable, still under reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   const strip = page.getByRole("region", { name: /מותגים ומוצרים נמכרים בקטלוג/ });
   await expect(strip).toBeVisible();
@@ -60,6 +62,7 @@ test("moving strip and Ken Burns stop under reduced motion", async ({ browser })
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.locator(".bl-marquee")).toBeVisible();
+  expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
   await expect(page.locator(".bl-marquee-belt").first()).toHaveCSS("animation-name", "none");
   await expect(page.locator(".bl-marquee-pause")).toBeHidden();
   const img = page.locator(".dpb-stage-item img").first();

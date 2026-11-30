@@ -144,7 +144,7 @@ test.describe("typed catalog products (isolated fixture server)", () => {
     expect(go.status()).toBe(307);
     for (const [w, h, name] of [[1440, 1000, "desktop"], [375, 812, "mobile"]] as const) {
       await page.setViewportSize({ width: w, height: h });
-      expect(await noHorizontalScroll(page)).toBe(true);
+      await expect.poll(() => noHorizontalScroll(page)).toBe(true);
       await page.evaluate(() => { (document.activeElement as HTMLElement | null)?.blur(); window.scrollTo(0, 0); });
       await page.screenshot({ path: `${SHOTS}/product-${name}.png`, fullPage: true });
     }
@@ -160,12 +160,16 @@ test.describe("typed catalog products (isolated fixture server)", () => {
 test("purchase plan calculates tax on goods shipped together, and skips VAT already paid", async ({ page }) => {
   await page.goto("/missions/dashcam");
   const cost = page.getByRole("region", { name: "כמה זה עולה באמת?" });
-  await cost.getByRole("textbox", { name: "מחיר באליאקספרס (₪)" }).fill("230");
-  await cost.getByRole("textbox", { name: /משלוח לישראל/ }).fill("20");
-  await cost.getByRole("textbox", { name: /כרטיס microSD/ }).fill("40");
   await cost.getByText("מחיר בישראל, הוצאות נוספות ושער דולר", { exact: true }).click();
-  await cost.getByRole("textbox", { name: /שער דולר/ }).fill("3.293");
   const total = cost.getByRole("row", { name: /עלות כוללת משוערת/ });
+  await expect(async () => {
+    for (const [name, value] of [[/מחיר באליאקספרס/, "230"], [/משלוח לישראל/, "20"], [/כרטיס microSD/, "40"], [/שער דולר/, "3.293"]] as const) {
+      const input = cost.getByRole("textbox", { name });
+      await input.clear();
+      await input.fill(value);
+    }
+    await expect(total).toBeVisible({ timeout: 500 });
+  }).toPass({ timeout: 10000 });
   await expect(total).toContainText("342.2");
   await cost.getByRole("checkbox", { name: /כולל מע״מ/ }).check();
   await expect(total).toContainText("290");
