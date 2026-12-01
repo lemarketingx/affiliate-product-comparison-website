@@ -57,6 +57,34 @@ test("product JSON-LD offers a price only when it is current; canonical uses the
   expect(stale.find((x: { "@type": string }) => x["@type"] === "Product").offers).toBeUndefined();
 });
 
+// Runs before the import and price jobs below: they re-check product 888 and take it off the storefront.
+test("price watch keeps a variant-specific target and RSS result", async ({ page, request }) => {
+  await page.goto(BASE + "/products/1005000000888");
+  await page.getByText("מעקב אחר המחיר", { exact: true }).click();
+  await page.getByRole("spinbutton", { name: "יעד מחיר בשקלים" }).fill("50");
+  await page.getByRole("button", { name: "שמירת יעד" }).click();
+  await expect(page.getByText("יעד המחיר נשמר בדפדפן.")).toBeVisible();
+  await page.getByRole("link", { name: "לרשימת מעקב המחירים" }).click();
+  await expect(page.getByText("יעד המחיר הושג")).toBeVisible();
+  const href = await page.getByRole("link", { name: "עדכון דרך RSS" }).getAttribute("href");
+  expect(href).toBeTruthy();
+  const feed = await request.get(BASE + href);
+  expect(feed.headers()["content-type"]).toContain("application/rss+xml");
+  expect(await feed.text()).toContain("<item>");
+  const changedVariant = new URL(BASE + href);
+  changedVariant.searchParams.set("variant", "000000000000000000000000");
+  expect(await (await request.get(changedVariant.href)).text()).not.toContain("<item>");
+  const belowCurrent = new URL(BASE + href);
+  belowCurrent.searchParams.set("target", "40");
+  expect(await (await request.get(belowCurrent.href)).text()).not.toContain("<item>");
+  await expect(page.getByRole("link", { name: /Baseus/ }).first()).toHaveAttribute("href", "/products/1005000000888?via=watch");
+  for (const width of [320, 1920]) {
+    await page.setViewportSize({ width, height: 920 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: test.info().outputPath(`watchlist-${width}.png`) });
+  }
+});
+
 test("a visitor from a channel post is credited to that channel on the affiliate click", async ({ page }) => {
   await page.goto(BASE + "/products/1005000000888?utm_source=telegram&utm_medium=social");
   await expect(page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ })).toHaveAttribute("href", "/go/1005000000888?source=telegram");
@@ -178,13 +206,19 @@ test("admin dashboard shows totals, price gaps with explanations, runs and click
     await expect(page.getByText(/חדשים שפורסמו היום:/)).toBeVisible();
     await expect(page.getByText(/מפורסמים ללא מחיר עדכני: 1/)).toBeVisible();
     const clicks = page.getByRole("listitem").filter({ hasText: "קליקים ל־AliExpress ב־30 יום:" });
-    await expect(clicks.locator("strong")).toHaveText(/^[1-9][\d,]*$/);
+    // /go writes the click after it responds (next/server after()), so the first render may precede the insert.
+    await expect(async () => {
+      await page.reload();
+      await expect(clicks.locator("strong")).toHaveText(/^[1-9][\d,]*$/, { timeout: 1000 });
+    }).toPass({ timeout: 15000 });
     await expect(page.getByRole("heading", { name: "פערי מחיר: חיפוש מול בדיקת מוצר" })).toBeVisible();
     await expect(page.getByText(/המטבע שונה בין החיפוש לבדיקת המוצר/).first()).toBeVisible();
     // Search quotes are ILS-only and detail quotes USD: no same-currency comparison is possible, so none is invented.
     await expect(page.getByRole("cell", { name: "לא ניתן להשוואה (מטבע שונה)" }).first()).toBeVisible();
     await expect(page.getByText(/הווריאציה \(sku_id\) שונה/)).toHaveCount(0);
-    await expect(page.locator("table").last().locator("tbody tr")).toHaveCount(7); // 2×(discover+prices) + prices + discover + links
+    // Located by its heading: React's streamed segments leave empty `<table hidden>` nodes at the end of <body>.
+    const runs = page.locator("section").filter({ has: page.getByRole("heading", { name: "הרצות אחרונות" }) });
+    await expect(runs.locator("table tbody tr")).toHaveCount(7); // 2×(discover+prices) + prices + discover + links
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `test-results/admin-catalog-populated-${width}.png`, fullPage: true });
@@ -202,32 +236,6 @@ test("admin can unpublish a product; it disappears from the storefront and /go",
   expect((await request.get(BASE + `/go/${refreshedId}`, { maxRedirects: 0 })).status()).toBe(404);
 });
 
-test("price watch keeps a variant-specific target and RSS result", async ({ page, request }) => {
-  await page.goto(BASE + "/products/1005000000888");
-  await page.getByText("מעקב אחר המחיר", { exact: true }).click();
-  await page.getByRole("spinbutton", { name: "יעד מחיר בשקלים" }).fill("50");
-  await page.getByRole("button", { name: "שמירת יעד" }).click();
-  await expect(page.getByText("יעד המחיר נשמר בדפדפן.")).toBeVisible();
-  await page.getByRole("link", { name: "לרשימת מעקב המחירים" }).click();
-  await expect(page.getByText("יעד המחיר הושג")).toBeVisible();
-  const href = await page.getByRole("link", { name: "עדכון דרך RSS" }).getAttribute("href");
-  expect(href).toBeTruthy();
-  const feed = await request.get(BASE + href);
-  expect(feed.headers()["content-type"]).toContain("application/rss+xml");
-  expect(await feed.text()).toContain("<item>");
-  const changedVariant = new URL(BASE + href);
-  changedVariant.searchParams.set("variant", "000000000000000000000000");
-  expect(await (await request.get(changedVariant.href)).text()).not.toContain("<item>");
-  const belowCurrent = new URL(BASE + href);
-  belowCurrent.searchParams.set("target", "40");
-  expect(await (await request.get(belowCurrent.href)).text()).not.toContain("<item>");
-  await expect(page.getByRole("link", { name: /Baseus/ }).first()).toHaveAttribute("href", "/products/1005000000888?via=watch");
-  for (const width of [320, 1920]) {
-    await page.setViewportSize({ width, height: 920 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.screenshot({ path: test.info().outputPath(`watchlist-${width}.png`) });
-  }
-});
 
 test("private settlements viewer maps CSV without combining currencies", async ({ page, context }) => {
   await asAdmin(context);

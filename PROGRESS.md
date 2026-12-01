@@ -588,3 +588,10 @@ Second pass on the same audit (CSS only, `app/showroom.css` end block). Measured
 - **Phone hero:** the brand chips duplicated the brand wall below; hidden ≤720px. Hero CTA bottom at 390px 874 → 789 (visible in the first screen once the consent choice is made).
 - **Tests:** typecheck OK · unit 176/176 · build OK · e2e 53 passed, 1 failed (same pre-existing admin-clicks failure), 3 did not run. A first run caught the topline growing 4px (first product 0.3px past the 320x568 line); fixed by trimming the bar padding, not the test.
 - **Open:** campaign banner still precedes the value proposition on phones (needs an owner decision); six layered global stylesheets.
+
+## 2026-12-01 (3) · e2e suite green again: catalog-store flow
+`catalog-store-flow.spec.ts` had failed since 2026-11-30 and skipped the tests after it. Three test-only causes, no application change:
+- **Runs table:** `locator("table").last()` matched one of the empty `<table hidden>` nodes React leaves at the end of `<body>` after streaming. It now finds the table by its "הרצות אחרונות" section. The 7-row expectation is unchanged.
+- **Clicks:** `/go` stores the click after responding (`after()`), so the dashboard could render before the insert and show 0. The check now reloads until the count appears (up to 15 s) and still requires ≥1. Instrumenting the fixture DB confirmed the click is written with `source=catalog`.
+- **Price watch:** this test was added on 2026-11-30 and never ran (it was skipped). It needs product 888 published, but the import, price and link jobs earlier in the serial flow take 888 off the storefront. It now runs before those jobs.
+- **Tests:** unit 176/176 · e2e **57/57** · the flow file passed twice more in a row (15/15 each).
