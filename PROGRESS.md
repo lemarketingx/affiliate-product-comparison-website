@@ -580,3 +580,11 @@ Audit of production `/` and `/products/1005005912594648` at 320/390/1280 (Impecc
 - **Consent banner on phones** (<720px, `.dp-consent`): one compact action row. Height at 320px 204 → 117px, at 390px 135 → 117px; buttons stay 44px tall. Verified on a local production build. Product pages keep the existing buy-bar offset.
 - **Tests:** typecheck OK · unit 176/176 · build OK · e2e 53 passed, 1 failed, 3 did not run. The failure (`catalog-store-flow.spec.ts:172`, admin 30-day clicks shows "0") also fails on the unchanged base. NOT FIXED here. Run e2e with `DEALPILOT_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` (pinned Playwright expects another headless shell).
 - **Open from the audit:** carousel dots 9x9 px, 20–23px links, 10–11px text, home first screen (campaign before value proposition), six layered global stylesheets.
+
+## 2026-12-01 (2) · Touch targets, 12px text floor, phone hero
+Second pass on the same audit (CSS only, `app/showroom.css` end block). Measured on the production pages with the new rules applied, at 320/390/768/1280/1920:
+- **Text under 12px:** home 17–26 → 0, product 8 → 0 (calculator hint, compare table, brand-wall counts, mini-card freshness, campaign note).
+- **Targets under 24px:** home at 320 17 → 1, product at 320 24 → 6. Carousel dots now 24px hit areas around the same 9px dot; breadcrumbs, topline, trust and footnote links ≥24px; price-table summary 41px; calculator checkbox row 44px; footer rows 32px on phones. Left as is: one-line card/table title links (20–21px, spaced apart, spacing exception).
+- **Phone hero:** the brand chips duplicated the brand wall below; hidden ≤720px. Hero CTA bottom at 390px 874 → 789 (visible in the first screen once the consent choice is made).
+- **Tests:** typecheck OK · unit 176/176 · build OK · e2e 53 passed, 1 failed (same pre-existing admin-clicks failure), 3 did not run. A first run caught the topline growing 4px (first product 0.3px past the 320x568 line); fixed by trimming the bar padding, not the test.
+- **Open:** campaign banner still precedes the value proposition on phones (needs an owner decision); six layered global stylesheets.
