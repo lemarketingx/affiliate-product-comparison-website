@@ -485,6 +485,13 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .fp-cost-advanced > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; min-height: 44px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .fp-cost-advanced > summary small { font-weight: 400; color: var(--sr-muted); font-size: 12px; }
 .fp-cost-advanced > .fp-cost-fields { padding: 0 14px 14px; }
+@media (max-width: 719px) {
+  /* Phones: a compact strip (about 110px instead of 145px) so the first screen stays readable. */
+  .dp-consent { inset-inline: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); gap: 8px; padding: 12px; font-size: 13px; line-height: 1.5; }
+  .dp-consent-actions { flex-wrap: nowrap; gap: 6px; }
+  .dp-consent-actions button { flex: 1 1 0; min-width: 0; padding: 8px 10px; font-size: 13px; }
+  .dp-consent-actions a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; font-size: 13px; }
+}
 @media (max-width: 899px) {
   /* Product pages: keep the buy bar (price + CTA) visible under the banner. */
   body:has(.bl-buybar:not([hidden])) .dp-consent { bottom: calc(104px + env(safe-area-inset-bottom)); }
@@ -514,3 +521,24 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .dp-price-watches { display: grid; gap: 16px; list-style: none; padding: 0; }
 .dp-price-watches li { border: 1px solid var(--sr-line); padding: 14px; border-radius: 10px; overflow-wrap: anywhere; }
 .dp-price-watches .fp-actions { margin-block-start: 10px; }
+
+/* ---------- Audit 2026-12-01: touch targets (WCAG 2.5.8) and a 12px floor for text ---------- */
+/* Carousel dots: 24px hit area around the same 9px dot. */
+.dpb-campaign-dots { gap: 0; }
+.dpb-campaign-dots button { box-sizing: content-box; padding: 7.5px; background-clip: content-box; }
+/* Small standalone links reach at least 24px. */
+.bl-topline a, .bl-trust a, .fp-cost-footnote a { min-height: 24px; }
+.bl-topline .bl-wrap { padding-block: 5px; } /* same 34px bar: 5 + 24 + 5 */
+.bl-crumbs a { display: inline-flex; align-items: center; justify-content: center; min-height: 24px; min-width: 24px; }
+.bl-history-table summary { padding-block: 10px; }
+.fp-cost-checked { min-height: 44px; cursor: pointer; }
+.fp-cost-checked input { width: 20px; height: 20px; }
+/* Text that carries information never drops below 12px. */
+.fp-cost-fields label small, .sr-mini small, .dpb-campaign-copy small, .sr-compare-this, .sr-compare-table td small { font-size: 12px; }
+@media (max-width: 720px) {
+  .sr-wall-tile small { font-size: 12px; }
+  /* Footer lists: thumb-sized rows on phones. */
+  .bl-footer-top > div > a, .bl-footer-top .bl-footer-link { display: flex; align-items: center; min-height: 32px; }
+  /* The brand chips repeat the brand wall right below; on phones they pushed the CTAs past the first screen. */
+  .sr-hero .sr-quick { display: none; }
+}

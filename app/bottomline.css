@@ -658,6 +658,10 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
 .bl-history-table summary:focus-visible { outline: none; box-shadow: var(--bl-focus); border-radius: 4px; }
 .bl-history-table table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
 .bl-history-table th, .bl-history-table td { text-align: start; padding: 6px 4px; border-bottom: 1px solid var(--bl-line); }
+/* Override the legacy admin table defaults in globals.css (9px #777c93 headers,
+   #73778f cells: below WCAG AA). Check times are the proof that a price is fresh. */
+.bl-history-table th { background: none; border-top: 0; color: var(--bl-ink-2); font-size: 12px; font-weight: 700; }
+.bl-history-table td { color: var(--bl-ink); }
 .bl-history-table td[dir="ltr"] { text-align: end; font-variant-numeric: tabular-nums; }
 .dp-promotions-page { padding-block: 30px 64px; }
 .dp-promotions-hero {
