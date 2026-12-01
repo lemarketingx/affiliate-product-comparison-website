@@ -485,6 +485,13 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .fp-cost-advanced > summary { cursor: pointer; padding: 12px 14px; font-weight: 700; min-height: 44px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
 .fp-cost-advanced > summary small { font-weight: 400; color: var(--sr-muted); font-size: 12px; }
 .fp-cost-advanced > .fp-cost-fields { padding: 0 14px 14px; }
+@media (max-width: 719px) {
+  /* Phones: a compact strip (about 110px instead of 145px) so the first screen stays readable. */
+  .dp-consent { inset-inline: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); gap: 8px; padding: 12px; font-size: 13px; line-height: 1.5; }
+  .dp-consent-actions { flex-wrap: nowrap; gap: 6px; }
+  .dp-consent-actions button { flex: 1 1 0; min-width: 0; padding: 8px 10px; font-size: 13px; }
+  .dp-consent-actions a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 6px; font-size: 13px; }
+}
 @media (max-width: 899px) {
   /* Product pages: keep the buy bar (price + CTA) visible under the banner. */
   body:has(.bl-buybar:not([hidden])) .dp-consent { bottom: calc(104px + env(safe-area-inset-bottom)); }

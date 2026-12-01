@@ -573,3 +573,10 @@ Owner: some products show no price. Findings (live DB `kjkkuhqebtyfohhvwnfs`, re
 - Screenshots: `docs/screenshots/quick-wins/`.
 
 **NOT VERIFIED:** live Vercel Preview; real product images (blocked in the sandbox).
+
+## 2026-12-01 · Impeccable audit: two small fixes
+Audit of production `/` and `/products/1005005912594648` at 320/390/1280 (Impeccable detector + Playwright probe): 13/20. Fixed now:
+- **Price-check table contrast** (`.bl-history-table`, product page): legacy `globals.css` th/td defaults leaked in (9–10px #777c93 headers 4.03:1, #73778f cells 4.41:1, below WCAG AA). Now headers 12px `--bl-ink-2` (10.25:1), cells `--bl-ink` (18.45:1). Verified by applying the new rules to the production page.
+- **Consent banner on phones** (<720px, `.dp-consent`): one compact action row. Height at 320px 204 → 117px, at 390px 135 → 117px; buttons stay 44px tall. Verified on a local production build. Product pages keep the existing buy-bar offset.
+- **Tests:** typecheck OK · unit 176/176 · build OK · e2e 53 passed, 1 failed, 3 did not run. The failure (`catalog-store-flow.spec.ts:172`, admin 30-day clicks shows "0") also fails on the unchanged base. NOT FIXED here. Run e2e with `DEALPILOT_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome` (pinned Playwright expects another headless shell).
+- **Open from the audit:** carousel dots 9x9 px, 20–23px links, 10–11px text, home first screen (campaign before value proposition), six layered global stylesheets.
