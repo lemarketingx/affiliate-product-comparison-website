@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { PublicShell } from "../public-shell";
-import { fitDevices, findAccessories, hasPartNumber } from "../../lib/preflight/accessory-fit";
+import { fitDevices, findAccessories, hasPartNumber, matchesAccessoryKind } from "../../lib/preflight/accessory-fit";
 import { getCatalog } from "../../lib/aliexpress/catalog";
 import { ProductCard } from "../product-card";
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
       </form>
       {selected && <section aria-label="תוצאות התאמה"><h2>{device ? device.brand + " " + device.model : "הדגם לא נמצא"}</h2>
         {!results.length && <p>אין מידע על הדגם הזה. לא ננחש התאמה.</p>}
-        {results.map(result => { const candidates = result.partNumber ? (catalog?.items ?? []).filter(item => item.affiliateUrl && hasPartNumber(item.title, result.partNumber)).slice(0, 4) : []; return <article key={result.accessory}><h3>{result.accessory}</h3><p>נקודת התחלה לחיפוש בלבד. התאמה למוצר מסוים טרם אומתה.</p>{result.partNumber && <p>מספר חלק מקורי: <b dir="ltr">{result.partNumber}</b></p>}<p dir="ltr">{result.search}</p><a href={result.source} target="_blank" rel="noopener noreferrer">בדקו מול מקור היצרן</a><p><Link href={"/search?q=" + encodeURIComponent(result.search)}>חפשו בקטלוג תכל׳ס</Link></p>{candidates.length ? <><p>מועמדים לפי מספר חלק בכותרת. יש לבדוק גרסה ואותנטיות אצל המוכר.</p><div className="dp-grid">{candidates.map(item => <ProductCard key={item.id} item={item}/>)}</div></> : <p>{catalog?.available && !catalog.partial && !catalog.warming ? "לא נמצאו כרגע מועמדים לפי מספר חלק בקטלוג." : "אין כרגע תוצאות קטלוג מלאות לבדיקה."}</p>}</article>; })}
+        {results.map(result => { const candidates = result.partNumber ? (catalog?.items ?? []).filter(item => item.affiliateUrl && hasPartNumber(item.title, result.partNumber) && matchesAccessoryKind(item.title, result.search.split(' ').slice(-2).join(' '))).slice(0, 4) : []; return <article key={result.accessory}><h3>{result.accessory}</h3><p>נקודת התחלה לחיפוש בלבד. התאמה למוצר מסוים טרם אומתה.</p>{result.partNumber && <p>מספר חלק מקורי: <b dir="ltr">{result.partNumber}</b></p>}<p dir="ltr">{result.search}</p><a href={result.source} target="_blank" rel="noopener noreferrer">בדקו מול מקור היצרן</a><p><Link href={"/search?q=" + encodeURIComponent(result.search)}>חפשו בקטלוג תכל׳ס</Link></p>{candidates.length ? <><p>מועמדים לפי מספר חלק בכותרת. יש לבדוק גרסה ואותנטיות אצל המוכר.</p><div className="dp-grid">{candidates.map(item => <ProductCard key={item.id} item={item}/>)}</div></> : <p>{catalog?.available && !catalog.partial && !catalog.warming ? "לא נמצאו כרגע מועמדים לפי מספר חלק בקטלוג." : "אין כרגע תוצאות קטלוג מלאות לבדיקה."}</p>}</article>; })}
       </section>}
     </div></section><p><Link href="/autopilot">לכלי תכנון קנייה</Link></p>
   </main></PublicShell>;
