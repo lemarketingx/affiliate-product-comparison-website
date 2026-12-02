@@ -5,7 +5,7 @@
 .dp-offer-was{font-size:13px;color:var(--bl-ink-2,#44474d);margin:2px 0}
 .dp-offer-was s{color:var(--bl-muted,#6b6e73)}
 .dp-offer-disclosure{font-size:12.5px;color:var(--bl-muted,#6b6e73);margin-top:6px}
-.dp-market-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.dp-market-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 6px}
 .dp-market-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--bl-line,#d9d9d2);font-weight:700;font-size:15px;color:var(--bl-ink,#121417);text-decoration:none;background:#fff}
 .dp-market-tabs a[aria-current="page"]{background:var(--bl-ink,#121417);color:#fff;border-color:var(--bl-ink,#121417)}
 .dp-market-tabs a:focus-visible{outline:3px solid #997300;outline-offset:2px}

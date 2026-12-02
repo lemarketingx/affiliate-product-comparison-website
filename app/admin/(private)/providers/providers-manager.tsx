@@ -170,7 +170,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
 
       <section className="dp-panel" aria-labelledby="ksp-log">
         <h2 id="ksp-log">יומן פעולות</h2>
-        {log.length === 0 ? <p>אין פעולות עדיין.</p> : <ul>{log.map((l) => <li key={l.id}>{l.at} · {l.action} · {l.count} · <code dir="ltr">{l.detail}</code></li>)}</ul>}
+        {log.length === 0 ? <p>אין פעולות עדיין.</p> : <ul>{log.map((l) => <li key={l.id}>{l.at} · {l.action} · {l.count} · <code dir="ltr" style={{ overflowWrap: "anywhere", wordBreak: "break-all" }}>{l.detail}</code></li>)}</ul>}
       </section>
     </>
   );
