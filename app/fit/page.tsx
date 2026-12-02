@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { adminSession } from "../../lib/dealpilot/auth";
 import { PublicShell } from "../public-shell";
 import { fitDevices, findAccessories, hasPartNumber, matchesAccessoryKind } from "../../lib/preflight/accessory-fit";
 import { getCatalog } from "../../lib/aliexpress/catalog";
@@ -7,6 +9,8 @@ import "./fit.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "התאמת אביזרים לשואבים | תכל׳ס", robots: { index: false, follow: false } };
 export default async function FitPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+ // Keep the pilot private in production until verified purchase options are ready.
+ if (process.env.VERCEL_ENV === "production" && !(await adminSession())) notFound();
  const sp = await searchParams;
  const selected = typeof sp.device === "string" ? sp.device : "";
  const devices = fitDevices();
