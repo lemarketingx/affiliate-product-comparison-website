@@ -14,5 +14,5 @@ test("similar names never imply compatibility", () => {
   assert.deepEqual(findAccessories("Other", "S8"), []);
 });
 
-test("Xiaomi S10 has five references and unique device choices", () => { assert.equal(findAccessories("Xiaomi","S10").length,5); assert.equal(fitDevices().length,20); });
+test("Xiaomi S10 has five references and unique device choices", () => { assert.equal(findAccessories("Xiaomi","S10").length,5); assert.equal(fitDevices().length,22); });
 test("part number boundaries reject suffixes and prefixes",()=>{assert.equal(hasPartNumber("filter B106GL-LW original","B106GL-LW"),true);assert.equal(hasPartNumber("B106GL-LW","B106GL"),false);assert.equal(hasPartNumber("B106GL-LW2","B106GL-LW"),false);});
