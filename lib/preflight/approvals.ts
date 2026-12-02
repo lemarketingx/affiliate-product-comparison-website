@@ -19,6 +19,9 @@ for (const slug of ["charger-65w-devices", "charger-65w-box", "charger-65w-israe
 
 // Owner approved publishing GDE-09 on 2026-12-02 ("מאשר").
 APPROVALS["guide:usb-c-cable-fast-charging"] = { approvedAt: "2026-12-02", by: "owner" };
+// Owner approved publishing GDE-10 and GDE-11 on 2026-12-02 ("מאושר").
+APPROVALS["guide:iphone-charger-watts"] = { approvedAt: "2026-12-02", by: "owner" };
+APPROVALS["guide:power-bank-flight"] = { approvedAt: "2026-12-02", by: "owner" };
 
 export type Visibility = { status: "approved" | "draft"; visible: boolean };
 
