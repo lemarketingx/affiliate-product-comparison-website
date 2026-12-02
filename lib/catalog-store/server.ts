@@ -7,6 +7,7 @@ import { unknownQuality } from "../aliexpress/quality";
 import { safeUrl } from "../aliexpress/normalize";
 import { categories } from "../dealpilot/categories";
 import { identifyListedBrand } from "../dealpilot/brands";
+import { isReviewedCompatibleListing } from "../preflight/accessory-fit";
 import { cleanListingTitle, resolveCategory } from "../dealpilot/listing-rules";
 import { queryAffiliateProductsPage, queryProductDetails } from "../aliexpress/affiliate";
 import { newProfileState, rejectedProfiles } from "../aliexpress/detail-profiles";
@@ -99,9 +100,13 @@ const STORE_TAG = "dealpilot-store-catalog";
 // A complete catalog exceeded Next/Vercel\'s 2 MB Data Cache item limit.
 // Preserve every row/field; gzip the cached representation rather than trimming
 // product galleries or re-querying Supabase on every page request.
+// dp_catalog caps at 2000 rows (ordered by sales). 1200 silently dropped the lowest-selling
+// published products once the catalog passed it (1,242 published on 2026-12-02); the gzip
+// payload for 2000 rows stays well under the cache item limit.
+export const STORE_CATALOG_LIMIT = 2000;
 const cachedRows = unstable_cache(
-  async () => encodeCatalogCache((await rpc("dp_catalog", { limit: 1200 })) as Row[]),
-  ["dp-store-catalog-gzip-v2", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
+  async () => encodeCatalogCache((await rpc("dp_catalog", { limit: STORE_CATALOG_LIMIT })) as Row[]),
+  ["dp-store-catalog-gzip-v3", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
   { revalidate: 300, tags: [STORE_TAG] },
 );
 
@@ -110,9 +115,12 @@ export const getStoredSnapshot = cache(async (): Promise<CatalogSnapshot> => {
   const rows = decodeCatalogCache<Row[]>(await cachedRows());
   // Rules tightened after a row was published still apply: a row whose brand
   // no longer verifies (e.g. a multi-brand parts store) is not listed.
-  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null);
+  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null || isReviewedCompatibleListing(i.id, i.title, i.priceFields?.skuId));
   const seen = rows.map((r) => r.last_seen_at).sort();
-  return { items, fetchedAt: seen[0] ?? null, available: true, partial: false, qualityFiltered: false, source: "store" };
+  // Reaching the cap means some published products were not returned: say so instead of hiding them.
+  const truncated = rows.length >= STORE_CATALOG_LIMIT;
+  if (truncated) console.warn(JSON.stringify({ code: "CATALOG_LIMIT_REACHED", limit: STORE_CATALOG_LIMIT }));
+  return { items, fetchedAt: seen[0] ?? null, available: true, partial: truncated, qualityFiltered: false, source: "store" };
 });
 
 type HistoryRow = { observed_at: string; method: "search" | "detail"; price: number; currency: string; price_field: string | null; sku_id: string | null };
