@@ -139,3 +139,29 @@ export function hasPartNumber(title:string,part:string):boolean {
  if(!part || !/^[A-Z0-9-]+$/i.test(part)) return false;
  return new RegExp("(?:^|[^A-Z0-9-])"+part+"(?:$|[^A-Z0-9-])","i").test(title);
 }
+
+/** Narrow maintenance-only evidence. A model identifier alone never establishes accessory type. */
+export function matchesAccessoryKind(title:string, query:string):boolean {
+ if (/(?:חיישן|sensor|\bLDS\b|סוללה|battery|motor|מנוע|PCB|נוזל|liquid)/i.test(title)) return false;
+ const patterns:Record<string,RegExp> = {
+ "replacement filter": /פילטר|מסנ[ןת]|\bfilter\b/i,
+ "washable filter": /פילטר|מסנ[ןת]|\bfilter\b/i,
+ "mop pad": /מטלית|מטליות|רפיד|\bmop\b/i,
+ "mop cloth": /מטלית|מטליות|רפיד|\bmop\b/i,
+ "main brush": /מברשת ראשית|מברשת גליל|main brush|roller brush/i,
+ "side brush": /מברשת צד|side brush/i,
+ "brush cover": /מכסה מברשת|כיסוי מברשת|brush cover/i,
+ "accessory cleaning kit": /ערכת|\bkit\b/i
+ };
+ if (query !== "brush cover" && /מכסה|כיסוי|cover|holder|מחזיק/i.test(title)) return false;
+ return patterns[query]?.test(title) ?? false;
+}
+/** Only explicitly reviewed listing IDs may bypass the brand requirement.
+ * Empty by design until seller SKU, model, accessory type and live link are checked.
+ * Do not infer review from a title, sales count, or manufacturer reference. */
+export const reviewedCompatibleListings: Readonly<Record<string, readonly {brand:string;model:string;query:string}[]>> = {};
+export function isReviewedCompatibleListing(id:string,title:string):boolean {
+ return (reviewedCompatibleListings[id] ?? []).some(r =>
+   findAccessories(r.brand,r.model).some(a=>a.search === [r.brand,r.model,r.query].join(" ")) &&
+   matchesAccessoryKind(title,r.query));
+}
