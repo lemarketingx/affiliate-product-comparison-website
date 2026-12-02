@@ -93,7 +93,11 @@ test("mobile purchase button is clickable while analytics preferences are open",
 
   const preferences = page.getByRole("region", { name: "העדפות מדידה" });
   const buyLink = page.locator(".bl-buybar a");
+  // No unsolicited consent prompt (owner decision, f1c9848): preferences open only on request.
+  await expect(preferences).toHaveCount(0);
+  await page.getByRole("button", { name: "העדפות מדידה", exact: true }).click();
   await expect(preferences).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
   const initialAction = page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ });
   await expect(initialAction).toBeInViewport();
   await initialAction.click({ trial: true });
