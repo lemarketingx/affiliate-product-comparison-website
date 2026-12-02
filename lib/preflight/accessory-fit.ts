@@ -1,20 +1,141 @@
-// Manufacturer-backed model-level accessory references. Not a verification of third-party listings.
-export const accessoryGroups = [
-  { brand: "Roborock", models: ["S7", "S8", "S8+", "S8 Pro Ultra", "S7 Max Ultra"], accessory: "פילטר רחיץ", query: "washable filter", source: "https://us.roborock.com/pages/roborock-store", checkedAt: "2026-12-02" },
-  { brand: "Dreame", models: ["L10s Ultra"], accessory: "ערכת תחזוקה", query: "accessory cleaning kit", source: "https://www.dreametech.com/products/accessory-kit-for-dreamebot-l10s-ultra", checkedAt: "2026-12-02" },
-  { brand: "Xiaomi", models: ["S10", "S12", "T12", "X20", "S40 Pro"], accessory: "פילטר", query: "replacement filter", source: "https://www.mi.com/global/support/faq/details/KA-709864/", checkedAt: "2026-12-02" },
-] as const;
-
-const normalize = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
-
-export function findAccessories(brand: string, model: string) {
-  return accessoryGroups.filter(group =>
-    normalize(group.brand) === normalize(brand) &&
-    group.models.some(value => normalize(value) === normalize(model))
-  ).map(group => ({
-    brand: group.brand, model: model.trim(), accessory: group.accessory,
-    search: [group.brand, model.trim(), group.query].join(" "),
-    source: group.source, checkedAt: group.checkedAt,
-    listingVerified: false as const
-  }));
+// Original manufacturer references only; third-party listings are not verified.
+export type AccessoryGroup = {brand:string; models:string[]; accessory:string; query:string; source:string; partNumber:string; checkedAt:string};
+export const accessoryGroups: AccessoryGroup[] = [
+  {
+    "brand": "Roborock",
+    "models": [
+      "S7",
+      "S8",
+      "S8+",
+      "S8 Pro Ultra",
+      "S7 Max Ultra"
+    ],
+    "accessory": "פילטר רחיץ",
+    "query": "washable filter",
+    "source": "https://us.roborock.com/a/shop/products/roborock-washable-filter-x2-for-roborock-s7-series",
+    "partNumber": "",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Roborock",
+    "models": [
+      "S7",
+      "S7+",
+      "S7 MaxV",
+      "S7 MaxV Plus",
+      "S7 MaxV Ultra",
+      "S8",
+      "S8+",
+      "S7 Max Ultra"
+    ],
+    "accessory": "מטלית שטיפה",
+    "query": "mop cloth",
+    "source": "https://us.roborock.com/pages/roborock-store",
+    "partNumber": "",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Dreame",
+    "models": [
+      "L10s Ultra"
+    ],
+    "accessory": "ערכת תחזוקה",
+    "query": "accessory cleaning kit",
+    "source": "https://www.dreametech.com/products/accessory-kit-for-dreamebot-l10s-ultra",
+    "partNumber": "",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Dreame",
+    "models": [
+      "L40s Ultra AE",
+      "L40s Ultra CE",
+      "L10s Ultra Gen 2"
+    ],
+    "accessory": "ערכת תחזוקה",
+    "query": "accessory cleaning kit",
+    "source": "https://www.dreametech.com/products/x30-ultra-accessory-kit",
+    "partNumber": "",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Xiaomi",
+    "models": [
+      "S10",
+      "S12",
+      "T12",
+      "X20",
+      "S40 Pro"
+    ],
+    "accessory": "פילטר",
+    "query": "replacement filter",
+    "source": "https://www.mi.com/my/product/xiaomi-robot-vacuum-s10-accessories/specs/",
+    "partNumber": "B106GL-LW",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Xiaomi",
+    "models": [
+      "S10"
+    ],
+    "accessory": "מטלית שטיפה",
+    "query": "mop pad",
+    "source": "https://www.mi.com/my/product/xiaomi-robot-vacuum-s10-accessories/specs/",
+    "partNumber": "B106GL",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Xiaomi",
+    "models": [
+      "S10",
+      "S12",
+      "X20",
+      "S40C"
+    ],
+    "accessory": "מברשת ראשית",
+    "query": "main brush",
+    "source": "https://www.mi.com/my/product/xiaomi-robot-vacuum-s10-accessories/specs/",
+    "partNumber": "B106GL-ZX",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Xiaomi",
+    "models": [
+      "S10",
+      "E10",
+      "S12",
+      "E12",
+      "X20",
+      "S20"
+    ],
+    "accessory": "מברשת צד",
+    "query": "side brush",
+    "source": "https://www.mi.com/my/product/xiaomi-robot-vacuum-s10-accessories/specs/",
+    "partNumber": "B106GL-BX",
+    "checkedAt": "2026-12-02"
+  },
+  {
+    "brand": "Xiaomi",
+    "models": [
+      "S10",
+      "S12"
+    ],
+    "accessory": "מכסה מברשת",
+    "query": "brush cover",
+    "source": "https://www.mi.com/my/product/xiaomi-robot-vacuum-s10-accessories/specs/",
+    "partNumber": "B106GL-ZSZ",
+    "checkedAt": "2026-12-02"
+  }
+];
+const normalize = (value:string) => value.trim().replace(/\s+/g," ").toLowerCase();
+export function fitDevices() {
+  return Array.from(new Map(accessoryGroups.flatMap(g=>g.models.map(model=>({brand:g.brand,model,id:g.brand+":"+model}))).map(d=>[d.id,d])).values());
+}
+export function findAccessories(brand:string,model:string) {
+ return accessoryGroups.filter(g=>normalize(g.brand)===normalize(brand)&&g.models.some(m=>normalize(m)===normalize(model))).map(g=>({brand:g.brand,model:model.trim(),accessory:g.accessory,search:[g.brand,model.trim(),g.query].join(" "),source:g.source,partNumber:g.partNumber,checkedAt:g.checkedAt,listingVerified:false as const}));
+}
+// Exact part tokens are candidate evidence, not confirmation of authenticity or SKU.
+export function hasPartNumber(title:string,part:string):boolean {
+ if(!part || !/^[A-Z0-9-]+$/i.test(part)) return false;
+ return new RegExp("(?:^|[^A-Z0-9-])"+part+"(?:$|[^A-Z0-9-])","i").test(title);
 }
