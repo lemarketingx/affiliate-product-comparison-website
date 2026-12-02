@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { ConsentPreferencesButton } from "./consent-preferences-button";
 import { ArrowUpLeft, Search, Menu, House, Headphones, Car, Dumbbell } from "lucide-react";
 import { categories } from "../lib/dealpilot/categories";
@@ -40,7 +41,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       </a>
       <div className="bl-topline">
         <div className="bl-wrap">
-          <span>מחיר בשקלים · בדיקות מחיר לאורך זמן · הערכת מסי יבוא</span>
+          <span>קונים בארץ או בחו״ל · מחיר שנבדק ומועד הבדיקה · הערכת מסי יבוא</span>
           <Link href="/about">
             איך אנחנו עובדים <ArrowUpLeft size={12} aria-hidden="true" />
           </Link>
@@ -57,14 +58,15 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </button>
           </form>
           <nav className="bl-nav" aria-label="ניווט ראשי">
-            <NavLinks />
+            <Suspense fallback={null}><NavLinks /></Suspense>
           </nav>
           <details className="dp-mobile-menu bl-menu">
             <summary aria-label="פתיחת תפריט">
               <Menu aria-hidden="true" />
             </summary>
             <nav aria-label="ניווט נייד">
-              <NavLinks mobile />
+              <Suspense fallback={null}><NavLinks mobile /></Suspense>
+              <Link href="/guides">מדריכי קנייה</Link>
             </nav>
           </details>
         </div>
@@ -75,13 +77,14 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="bl-footer-top">
             <div className="bl-footer-brand">
               <Brand light />
-              <p>{BRAND.tagline}. מוצרי מותגים מוכרים מ־AliExpress, עם מחיר בשקלים, זמן בדיקה ואומדן מסי יבוא.</p>
+              <p>{BRAND.tagline}. מוצרים של מותגים מוכרים, עם מחיר שנבדק ומועד הבדיקה, ואומדן מסי יבוא כשקונים מחו״ל.</p>
             </div>
             <div>
               <strong>לגלות</strong>
+              <Link href="/deals?market=il">קונים בישראל</Link>
+              <Link href="/deals?market=abroad">קונים מחו״ל</Link>
+              <Link href="/promotions">מבצעים</Link>
               <Link href="/brands">מותגים</Link>
-              <Link href="/deals">מוצרי מותגים</Link>
-              <Link href="/promotions">מבצעי AliExpress</Link>
               <Link href="/categories">קטגוריות</Link>
               <Link href="/guides">מדריכי קנייה</Link>
               <Link href="/missions">כלי קנייה ומחשבונים</Link>

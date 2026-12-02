@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "גילוי נאות | DealPilot",
+  title: "גילוי נאות | תכל׳ס",
   alternates: { canonical: "/disclosure" },
 };
 import { PublicShell } from "../public-shell";
@@ -11,7 +11,7 @@ export default function Disclosure() {
           <h1>גילוי נאות: קישורי שותפים</h1>
           <p>
             חלק מקישורי הקנייה שמובילים ל־AliExpress הם קישורים מסחריים (קישורי שותפים).
-            רכישה לאחר מעבר דרך קישור כזה עשויה לזכות את DealPilot בעמלה.
+            רכישה לאחר מעבר דרך קישור כזה עשויה לזכות את תכל׳ס בעמלה.
             המחיר הסופי ותנאי הרכישה מוצגים ב־AliExpress.
           </p>
           <h2>על הנתונים</h2>

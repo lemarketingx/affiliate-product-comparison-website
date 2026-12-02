@@ -542,3 +542,53 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
   /* The brand chips repeat the brand wall right below; on phones they pushed the CTAs past the first screen. */
   .sr-hero .sr-quick { display: none; }
 }
+
+/* ---------- V2 home: provider-neutral hero paths, hot deals, tools, guides ---------- */
+.tc-paths { display: grid; gap: 12px; align-content: center; }
+.tc-path { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px;
+  background: #fff; color: var(--sr-ink, #121417); border-radius: 18px; padding: clamp(16px, 2.2vw, 24px);
+  text-decoration: none; border: 1px solid #ffffff; box-shadow: 0 14px 30px -20px #000; transition: transform .2s cubic-bezier(.2,.8,.2,1), box-shadow .2s; }
+.tc-path:hover { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--sr-hl, #ffd43b), 0 18px 34px -18px #000; }
+.tc-path:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--sr-ink, #121417), 0 0 0 6px var(--sr-hl, #ffd43b); }
+.tc-path-icon { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; border: 1px solid; }
+.tc-path.is-il .tc-path-icon { color: var(--tc-il); background: var(--tc-il-tint); border-color: var(--tc-il-line); }
+.tc-path.is-abroad .tc-path-icon { color: var(--tc-abroad); background: var(--tc-abroad-tint); border-color: var(--tc-abroad-line); }
+.tc-path-copy { display: grid; gap: 4px; min-width: 0; }
+.tc-path-copy strong { font-size: clamp(20px, 2.2vw, 24px); line-height: 1.15; letter-spacing: -0.02em; }
+.tc-path-copy > span { font-size: 15.5px; color: #33363b; }
+.tc-path-copy small { font-size: 13px; font-weight: 600; }
+.tc-path.is-il small { color: var(--tc-il); }
+.tc-path.is-abroad small { color: var(--tc-abroad); }
+.tc-path-go { color: var(--sr-ink, #121417); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.tc-path:hover .tc-path-go { transform: translateX(-4px); }
+@media (prefers-reduced-motion: reduce) { .tc-path, .tc-path-go { transition: none; } .tc-path:hover, .tc-path:hover .tc-path-go { transform: none; } }
+
+.tc-hot .dp-promotion-home { padding: 0; margin-top: 14px; }
+.tc-deals-grid { margin-bottom: 4px; }
+
+.tc-tool-list, .tc-guide-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--bl-line, #e3e3dc); }
+.tc-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+.tc-tool-list li, .tc-guide-list li { border-bottom: 1px solid var(--bl-line, #e3e3dc); }
+.tc-tool-list a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 16px 2px; color: inherit; text-decoration: none; min-height: 64px; }
+.tc-tool-list a > svg:first-child { color: var(--bl-ink, #121417); background: var(--sr-hl, #ffd43b); border-radius: 10px; padding: 8px; width: 36px; height: 36px; }
+.tc-tool-list strong, .tc-guide-list strong { display: block; font-size: 17px; line-height: 1.3; }
+.tc-tool-list small { display: block; color: #4a4d52; font-size: 14.5px; margin-top: 2px; }
+.tc-tool-go { opacity: .55; transition: transform .2s, opacity .2s; }
+.tc-tool-list a:hover .tc-tool-go { opacity: 1; transform: translateX(-4px); }
+.tc-tool-list a:hover strong, .tc-guide-list a:hover strong { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--sr-hl, #ffd43b); }
+.tc-guide-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; }
+.tc-guide-list a { display: grid; gap: 4px; padding: 16px 2px; color: inherit; text-decoration: none; }
+.tc-guide-list span { color: #4a4d52; font-size: 15px; max-width: 62ch; }
+.tc-tools, .tc-guides { margin-top: clamp(32px, 5vw, 56px); }
+@media (max-width: 720px) {
+  .tc-tool-list, .tc-guide-list { grid-template-columns: minmax(0, 1fr); }
+  .tc-path { grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px 16px; border-radius: 14px; }
+  .tc-path-go { display: none; }
+  .tc-path-icon { width: 42px; height: 42px; border-radius: 12px; }
+}
+::selection { background: #ffd43b; color: #121417; }
+/* Path cards sit on the dark hero but are white: reset the hero's light text colour. */
+.sr-hero .tc-path, .sr-hero .tc-path-copy strong { color: var(--sr-ink, #121417); }
+.sr-hero .tc-path-copy > span { color: #33363b; }
+.sr-hero .tc-path.is-il small { color: var(--tc-il); }
+.sr-hero .tc-path.is-abroad small { color: var(--tc-abroad); }

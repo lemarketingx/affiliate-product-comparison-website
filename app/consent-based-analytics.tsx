@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 
-// One Google tag for the DealPilot GA4 Web Stream.
+// One Google tag for the תכל׳ס GA4 Web Stream.
 // Analytics loads only after explicit opt-in. Advertising storage stays denied.
 const MEASUREMENT_ID = "G-0X26MGR3RJ";
 export const CONSENT_OPEN_EVENT = "dealpilot:consent-open";

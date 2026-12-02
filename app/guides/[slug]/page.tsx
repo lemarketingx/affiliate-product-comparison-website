@@ -17,14 +17,14 @@ function find(slug: string) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const g = find((await params).slug);
   if (!g) notFound();
-  return { title: g.title + " | DealPilot", description: g.summary, alternates: { canonical: "/guides/" + g.slug }, robots: { index: g.status === "approved", follow: true } };
+  return { title: g.title + " | תכל׳ס", description: g.summary, alternates: { canonical: "/guides/" + g.slug }, robots: { index: g.status === "approved", follow: true } };
 }
 export default async function GuidePage({ params }: { params: Promise<{ slug: string }> }) {
   const g = find((await params).slug);
   if (!g) notFound();
   const origin = siteOrigin();
   const path = "/guides/" + g.slug;
-  const structured = [{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.summary, dateModified: g.updatedAt, mainEntityOfPage: origin + path, author: { "@type": "Organization", name: "DealPilot", url: origin + "/about" } }, breadcrumbJsonLd(origin, [{ name: "בית", path: "/" }, { name: "מדריכים", path: "/guides" }, { name: g.title, path }])];
+  const structured = [{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.summary, dateModified: g.updatedAt, mainEntityOfPage: origin + path, author: { "@type": "Organization", name: "תכל׳ס", url: origin + "/about" } }, breadcrumbJsonLd(origin, [{ name: "בית", path: "/" }, { name: "מדריכים", path: "/guides" }, { name: g.title, path }])];
   const sources = new Map(
     g.sections.flatMap((s) => s.claims).flatMap((c) => (c.source ? [[c.source.url, c.source] as const] : [])),
   );

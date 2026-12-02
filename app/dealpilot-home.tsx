@@ -1,4 +1,10 @@
 import { IsraelOffers } from "./israel-offers";
+import { getPublicOffers } from "../lib/providers/server";
+import { offerPriceView } from "../lib/providers/offers";
+import { OfferCard } from "./offer-card";
+import { GUIDES } from "../lib/preflight/guides";
+import { visibility } from "../lib/preflight/approvals";
+import { MapPin, Globe, Eye, Scale, Wand2, BookOpen } from "lucide-react";
 import { liveCategorySlugs } from "../lib/dealpilot/categories";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -20,7 +26,7 @@ import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
-import { HomePromotions, PromotionBanner } from "./promotion-products";
+import { HomePromotions } from "./promotion-products";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
@@ -74,7 +80,7 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
   return <div className="bl-grid">{items.map((p) => <ProductCard key={p.id} item={p} usdRate={rate}/>)}</div>;
 }
 
-async function HomeCatalog({ data, usdRate }: { data: HomeCatalogData; usdRate: HomeData["usdRate"] }) {
+async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; usdRate: HomeData["usdRate"]; middle?: React.ReactNode }) {
   const { items, brandCounts, available, byCount } = await data;
   const ranked = [...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0));
   const featured = ranked.slice(0, 8);
@@ -97,34 +103,8 @@ async function HomeCatalog({ data, usdRate }: { data: HomeCatalogData; usdRate: 
     .filter((s) => s.items.length >= 2)
     .slice(0, 4);
   return <>
-    <HomeMarquee label="מותגים ומוצרים נמכרים בקטלוג (נתוני מכירות של הספק)" rows={[{ key: "brands", items: logoItems }, { key: "sellers", items: sellerItems, reverse: true }]}/>
-    {shelves.length > 0 && <section className="bl-wrap sr-shelves" aria-labelledby="sr-shelves-title">
-      <div className="bl-section-head"><div><p className="sr-eyebrow">קונים לפי מותג</p><h2 id="sr-shelves-title">המדפים של המותגים</h2><p>המוצרים הנמכרים ביותר של כל מותג, לפי נתוני הספק. זה לא דירוג איכות.</p></div><Link href="/brands" className="bl-more">כל המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
-      <div className="sr-shelf-list">{shelves.map(({ brand, items }) => <article className="sr-shelf" key={brand.slug} aria-label={"מוצרי " + brand.name}>
-        <header className="sr-shelf-head">
-          <span className="sr-shelf-logo"><BrandLogo slug={brand.slug} name={brand.name}/></span>
-          <span className="sr-shelf-count">{productsCount(brandCounts.get(brand.slug) ?? 0)} בקטלוג</span>
-          <Link className="sr-shelf-all" href={"/brands/" + brand.slug}>לכל מוצרי <span dir="ltr">{brand.name}</span> <ArrowUpLeft size={15} aria-hidden="true"/></Link>
-        </header>
-        <ul className="sr-shelf-items">{items.map((p) => <li key={p.id}>
-          <Link href={"/products/" + p.id} className="sr-mini">
-            <span className="sr-mini-media"><ProductImage src={p.image} alt="" thumb lazy label={brand.name}/></span>
-            <span className="sr-mini-title" dir="auto">{productDisplayTitle(p.title, brandOf(p)?.name ?? null)}</span>
-            {p.price ? <strong dir="ltr">{formatMoney(p.price, p.currency)}</strong> : <strong className="is-none">אין מחיר עדכני</strong>}
-            {p.price && <small className={freshnessLabel(p.priceObservedAt) ? undefined : "is-unknown"}>{freshnessLabel(p.priceObservedAt) ?? "זמן הבדיקה אינו ידוע"} · סופי בקופה</small>}
-          </Link>
-        </li>)}</ul>
-      </article>)}</div>
-    </section>}
-    <HomeCollections ranked={ranked} live={live}/>
-    <section className="bl-wrap dpb-brands" aria-labelledby="dpb-brands-title">
-      <div className="bl-section-head"><div><p className="sr-eyebrow">מדריך המותגים</p><h2 id="dpb-brands-title">המותגים שאתם מכירים</h2><p>מוצרים שמזוהים עם מותגים מוכרים ב־AliExpress. מוכר מורשה ומקוריות טרם אומתו.</p></div><Link href="/brands" className="bl-more">לעמוד המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
-      {available.length ? <div className="dpb-logo-grid">{available.slice(0,12).map(b =>
-        <Link className="dpb-logo-tile" key={b.slug} href={"/brands/"+b.slug} aria-label={b.name + " - " + productsCount(brandCounts.get(b.slug) ?? 0)}><BrandLogo slug={b.slug} name={b.name}/><small aria-hidden="true">{productsCount(brandCounts.get(b.slug) ?? 0)}</small></Link>
-      )}</div> : <div className="bl-empty-note">הקטלוג הממותג מתרענן. נציג רק מוצרים שעברו סינון.</div>}
-    </section>
     <section className="bl-wrap sr-cats-wrap" aria-labelledby="sr-cats-title">
-      <div className="bl-section-head"><div><p className="sr-eyebrow">לפי תחום</p><h2 id="sr-cats-title">מה מחפשים היום?</h2></div></div>
+      <div className="bl-section-head"><div><h2 id="sr-cats-title">מה מחפשים היום?</h2></div></div>
       <div className="dpb-categories" role="list">
       {groups.map((g)=>{
         const picks = ranked.filter(p => {const b=brandOf(p); return b && (g.brands as readonly string[]).includes(b.slug) && p.image;});
@@ -142,14 +122,41 @@ async function HomeCatalog({ data, usdRate }: { data: HomeCatalogData; usdRate: 
       })}
       </div>
     </section>
+    {middle}
     <section className="bl-wrap bl-featured" id="products" aria-labelledby="bl-featured-title">
-      <div className="bl-section-head"><div><p className="sr-eyebrow">הנמכרים ביותר</p><h2 id="bl-featured-title">פופולריים לפי נתוני הספק</h2><p>מוצרים שסודרו לפי מספר מכירות מדווח. זה לא דירוג איכות או המלצה אישית.</p></div><Link href="/deals" className="bl-more">לכל המוצרים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
+      <div className="bl-section-head"><div><h2 id="bl-featured-title">נבחרים מחו״ל</h2><p>הנמכרים ביותר ב־AliExpress לפי נתוני הספק. זה לא דירוג איכות. לכל מוצר מצורפת הערכת מסי יבוא.</p></div><Link href="/deals" className="bl-more">לכל המוצרים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
       {featured.length ? (
         <Suspense fallback={<p className="bl-empty-note" role="status">טוען מוצרים…</p>}>
           <FeaturedProductGrid items={featured} usdRate={usdRate}/>
         </Suspense>
       ) : <div className="bl-empty-note">ממתינים למוצרים ממותגים שעברו בדיקה.</div>}
     </section>
+    <section className="bl-wrap dpb-brands" aria-labelledby="dpb-brands-title">
+      <div className="bl-section-head"><div><h2 id="dpb-brands-title">המותגים שאתם מכירים</h2><p>מוצרים שמזוהים עם מותגים מוכרים ב־AliExpress. מוכר מורשה ומקוריות טרם אומתו.</p></div><Link href="/brands" className="bl-more">לעמוד המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
+      {available.length ? <div className="dpb-logo-grid">{available.slice(0,12).map(b =>
+        <Link className="dpb-logo-tile" key={b.slug} href={"/brands/"+b.slug} aria-label={b.name + " - " + productsCount(brandCounts.get(b.slug) ?? 0)}><BrandLogo slug={b.slug} name={b.name}/><small aria-hidden="true">{productsCount(brandCounts.get(b.slug) ?? 0)}</small></Link>
+      )}</div> : <div className="bl-empty-note">הקטלוג הממותג מתרענן. נציג רק מוצרים שעברו סינון.</div>}
+    </section>
+    <HomeMarquee label="מותגים ומוצרים נמכרים בקטלוג (נתוני מכירות של הספק)" rows={[{ key: "brands", items: logoItems }, { key: "sellers", items: sellerItems, reverse: true }]}/>
+    {shelves.length > 0 && <section className="bl-wrap sr-shelves" aria-labelledby="sr-shelves-title">
+      <div className="bl-section-head"><div><h2 id="sr-shelves-title">המדפים של המותגים</h2><p>המוצרים הנמכרים ביותר של כל מותג, לפי נתוני הספק. זה לא דירוג איכות.</p></div><Link href="/brands" className="bl-more">כל המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
+      <div className="sr-shelf-list">{shelves.map(({ brand, items }) => <article className="sr-shelf" key={brand.slug} aria-label={"מוצרי " + brand.name}>
+        <header className="sr-shelf-head">
+          <span className="sr-shelf-logo"><BrandLogo slug={brand.slug} name={brand.name}/></span>
+          <span className="sr-shelf-count">{productsCount(brandCounts.get(brand.slug) ?? 0)} בקטלוג</span>
+          <Link className="sr-shelf-all" href={"/brands/" + brand.slug}>לכל מוצרי <span dir="ltr">{brand.name}</span> <ArrowUpLeft size={15} aria-hidden="true"/></Link>
+        </header>
+        <ul className="sr-shelf-items">{items.map((p) => <li key={p.id}>
+          <Link href={"/products/" + p.id} className="sr-mini">
+            <span className="sr-mini-media"><ProductImage src={p.image} alt="" thumb lazy label={brand.name}/></span>
+            <span className="sr-mini-title" dir="auto">{productDisplayTitle(p.title, brandOf(p)?.name ?? null)}</span>
+            {p.price ? <strong dir="ltr">{formatMoney(p.price, p.currency)}</strong> : <strong className="is-none">אין מחיר עדכני</strong>}
+            {p.price && <small className={freshnessLabel(p.priceObservedAt) ? undefined : "is-unknown"}>{freshnessLabel(p.priceObservedAt) ?? "זמן הבדיקה אינו ידוע"} · סופי בקופה</small>}
+          </Link>
+        </li>)}</ul>
+      </article>)}</div>
+    </section>}
+    <HomeCollections ranked={ranked} live={live}/>
   </>;
 }
 
@@ -162,64 +169,102 @@ async function QuickBrandLinks({ data }: { data: HomeCatalogData }) {
   </div>;
 }
 
-async function HeroBrandWall({ data }: { data: HomeCatalogData }) {
-  const { byCount, brandCounts } = await data;
-  if (!byCount.length) return null;
-  return <nav className="sr-wall" aria-label="המותגים עם הכי הרבה מוצרים בקטלוג">
-    {byCount.slice(0, 9).map((b) => <Link key={b.slug} href={"/brands/" + b.slug} className="sr-wall-tile" aria-label={b.name + " - " + productsCount(brandCounts.get(b.slug) ?? 0)}>
-      <BrandLogo slug={b.slug} name={b.name}/>
-      <small>{productsCount(brandCounts.get(b.slug) ?? 0)}</small>
-    </Link>)}
+/** The two ways to buy, with honest counts. The Israel path never promises products it does not have. */
+async function HeroPaths({ data }: { data: HomeCatalogData }) {
+  const [{ items }, offers] = await Promise.all([data, getPublicOffers()]);
+  const il = offers.length;
+  return <nav className="tc-paths" aria-label="איפה קונים">
+    <Link href="/deals?market=il" className="tc-path is-il">
+      <span className="tc-path-icon" aria-hidden="true"><MapPin size={22} strokeWidth={2.2}/></span>
+      <span className="tc-path-copy">
+        <strong>קונים בישראל</strong>
+        <span>{il ? `${il.toLocaleString("he-IL")} מוצרים מחנויות בישראל, במחיר שבדקנו` : "חנויות בישראל יופיעו כאן אחרי שנבדוק את המחירים שלהן"}</span>
+        <small>בלי מסי יבוא · אחריות ומשלוח לפי החנות</small>
+      </span>
+      <ArrowLeft className="tc-path-go" size={20} aria-hidden="true"/>
+    </Link>
+    <Link href="/deals?market=abroad" className="tc-path is-abroad">
+      <span className="tc-path-icon" aria-hidden="true"><Globe size={22} strokeWidth={2.2}/></span>
+      <span className="tc-path-copy">
+        <strong>קונים מחו״ל</strong>
+        <span>{items.length ? `${items.length.toLocaleString("he-IL")} מוצרים מ־AliExpress, מסוננים לפי מותג` : "מוצרי מותגים מ־AliExpress"}</span>
+        <small>הערכת מסי יבוא לכל מוצר · מחיר סופי בקופה</small>
+      </span>
+      <ArrowLeft className="tc-path-go" size={20} aria-hidden="true"/>
+    </Link>
   </nav>;
+}
+
+/** Discounts from Israeli stores, only when the previous price came from the same verified check. */
+async function IsraelDiscounts() {
+  const offers = (await getPublicOffers()).filter((o) => offerPriceView(o).discountPercent !== null);
+  if (!offers.length) return null;
+  return <div className="bl-grid tc-deals-grid">{offers.slice(0, 4).map((o) => <OfferCard key={o.provider + ":" + o.external_id} offer={o} placement="home"/>)}</div>;
+}
+
+const TOOLS = [
+  { href: "/missions", icon: Scale, title: "מחשבון עלות ומסי יבוא", text: "כמה יעלה מוצר מחו״ל עד הבית, כולל מע״מ ומכס כשהם חלים." },
+  { href: "/compare/chargers-65w", icon: Eye, title: "השוואת מטעני 65W", text: "מותגים, מחיר ותנאים שצריך לבדוק לפני שמזמינים." },
+  { href: "/autopilot", icon: Wand2, title: "התאמת מוצר לצורך", text: "מתארים מה צריך, ומקבלים רשימת בדיקה לפני רכישה." },
+  { href: "/watchlist", icon: BookOpen, title: "מעקב מחירים", text: "שומרים מוצר ורואים כשהמחיר שבדקנו משתנה." },
+] as const;
+
+function HomeTools() {
+  return <section className="bl-wrap tc-tools" aria-labelledby="tc-tools-title">
+    <div className="bl-section-head"><div><h2 id="tc-tools-title">כלי קנייה</h2><p>לפני שעוברים לחנות: לחשב, להשוות ולבדוק מה חסר.</p></div><Link href="/missions" className="bl-more">לכל הכלים</Link></div>
+    <ul className="tc-tool-list">{TOOLS.map((t) => { const Icon = t.icon; return <li key={t.href}>
+      <Link href={t.href}><Icon size={20} aria-hidden="true"/><span><strong>{t.title}</strong><small>{t.text}</small></span><ArrowLeft size={18} aria-hidden="true" className="tc-tool-go"/></Link>
+    </li>; })}</ul>
+  </section>;
+}
+
+function HomeGuides() {
+  const guides = GUIDES.filter((g) => visibility("guide:" + g.slug).status === "approved").sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 4);
+  if (!guides.length) return null;
+  return <section className="bl-wrap tc-guides" aria-labelledby="tc-guides-title">
+    <div className="bl-section-head"><div><h2 id="tc-guides-title">מדריכי קנייה</h2><p>תשובות קצרות לשאלות שעולות לפני שמזמינים.</p></div><Link href="/guides" className="bl-more">לכל המדריכים</Link></div>
+    <ul className="tc-guide-list">{guides.map((g) => <li key={g.slug}><Link href={"/guides/" + g.slug}><strong>{g.title}</strong><span>{g.summary}</span></Link></li>)}</ul>
+  </section>;
 }
 
 export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData) {
   const data = catalog.then(({ items }) => summarizeCatalog(items));
+  const middle = <>
+    <section className="bl-wrap tc-hot" aria-labelledby="tc-hot-title">
+      <div className="bl-section-head"><div><h2 id="tc-hot-title">מבצעים חמים</h2><p>הנחות מחנויות בישראל שבדקנו, ומבצעי AliExpress לקונים בישראל.</p></div><Link href="/promotions" className="bl-more">לכל המבצעים</Link></div>
+      <Suspense fallback={null}><IsraelDiscounts/></Suspense>
+      <div className="dp-promotion-home">
+        {/* Below the fold now: no placeholder banner, so a streamed fallback never duplicates the real one. */}
+        <Suspense fallback={null}><HomePromotions catalog={catalog} promotions={promotions} /></Suspense>
+      </div>
+    </section>
+    <Suspense fallback={null}><IsraelOffers limit={8} placement="home" title="נבחרים בישראל"/></Suspense>
+  </>;
   return <PublicShell><main id="main" className="dpb-main bl-home sr-home">
-    <aside className="bl-wrap dp-promotion-home" aria-labelledby="home-promotions-title">
-      <Suspense fallback={<PromotionBanner />}><HomePromotions catalog={catalog} promotions={promotions} /></Suspense>
-    </aside>
-    <section className="sr-hero" aria-labelledby="bl-hero-title">
+    <section className="sr-hero tc-hero" aria-labelledby="bl-hero-title">
       <div className="bl-wrap sr-hero-grid">
         <div className="sr-hero-copy">
-          <p className="sr-eyebrow">קטלוג מותגים בעברית, לקונים בישראל</p>
-          <h1 id="bl-hero-title">מותגים מוכרים. <mark>מחירים שנבדקו.</mark> קונים עם יותר מידע.</h1>
-          <p className="sr-hero-lead">מגלים מוצרים של מותגים מוכרים, רואים מחירים בשקלים ובדיקות מחיר קודמות כשיש, ומעריכים מסי יבוא לישראל. לפני התשלום בודקים את המוכר, המשלוח והמחיר הסופי בקופה.</p>
-          <form action="/search" className="sr-hero-search" role="search" aria-label="חיפוש בקטלוג">
+          <h1 id="bl-hero-title">בארץ או בחו״ל? <mark>{BRAND.name},</mark> איפה משתלם.</h1>
+          <p className="sr-hero-lead">מוצרים של מותגים מוכרים, עם המחיר שבדקנו ומתי בדקנו אותו, והערכת מסי יבוא כשקונים מחו״ל.</p>
+          <form action="/search" className="sr-hero-search" role="search" aria-label="חיפוש מוצרים">
             <Search size={20} aria-hidden="true"/>
-            <input name="q" maxLength={80} placeholder="איזה מותג או מוצר מחפשים?" aria-label="חיפוש מותג או מוצר בקטלוג"/>
+            <input name="q" maxLength={80} placeholder="איזה מוצר או מותג מחפשים?" aria-label="חיפוש מוצר או מותג"/>
             <button type="submit">חיפוש</button>
           </form>
           <Suspense fallback={<div className="sr-quick sr-quick-loading" aria-hidden="true"/>}>
             <QuickBrandLinks data={data}/>
           </Suspense>
-          <div className="bl-hero-cta">
-            <Link className="bl-cta" href="/missions">כלי קנייה ומחשבונים <ArrowUpLeft size={17} aria-hidden="true"/></Link>
-            <Link className="bl-cta is-ghost" href="/deals">גלו מוצרים</Link>
-          </div>
         </div>
-        <Suspense fallback={null}>
-          <HeroBrandWall data={data}/>
+        <Suspense fallback={<div className="tc-paths" aria-hidden="true"/>}>
+          <HeroPaths data={data}/>
         </Suspense>
       </div>
     </section>
-    <Suspense fallback={null}>
-      <IsraelOffers limit={8} placement="home"/>
+    <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען מוצרים…</p>}>
+      <HomeCatalog data={data} usdRate={usdRate} middle={middle}/>
     </Suspense>
-    <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען קטלוג מוצרים…</p>}>
-      <HomeCatalog data={data} usdRate={usdRate}/>
-    </Suspense>
-    <section className="bl-wrap fp-calc fp-home-compare"><h2>מחפשים מטען למחשב ולטלפון?</h2><p>השוו מטעני USB-C בהספק 65W לפי מותג, מחיר ותנאים שצריך לבדוק לפני ההזמנה.</p><Link className="fp-btn" href="/compare/chargers-65w">השוואת מטעני 65W</Link></section>
-    <section className="sr-how-band" aria-labelledby="bl-how-title">
-      <div className="bl-wrap bl-how">
-        <h2 id="bl-how-title">שלושה צעדים לקנייה עם יותר מידע</h2>
-        <ol>
-          <li><Search size={22} aria-hidden="true"/><strong>מוצאים מותג</strong><span>רק מוצרים שהמותג שלהם זוהה גם בשם וגם בחנות.</span></li>
-          <li><Calculator size={22} aria-hidden="true"/><strong>רואים מחיר עם זמן בדיקה</strong><span>מחיר מדווח בשקלים עם זמן הבדיקה, ואומדן מסים לישראל.</span></li>
-          <li><BadgeCheck size={22} aria-hidden="true"/><strong>קונים ב־AliExpress</strong><span>בודקים את המוכר, הדגם המדויק והמשלוח. המחיר הסופי נקבע בקופה.</span></li>
-        </ol>
-      </div>
-    </section>
-    <section className="bl-wrap bl-trust"><ShieldCheck size={20} aria-hidden="true"/><p>{BRAND.name} הוא אתר עצמאי להצגת מידע על מוצרים. זיהוי מותג אינו אימות מקוריות. בדקו את החנות, הביקורות, השילוח והמחיר בקופה לפני כל רכישה.</p><Link href="/disclosure">גילוי נאות <ArrowLeft size={15} aria-hidden="true"/></Link></section>
+    <HomeTools/>
+    <HomeGuides/>
+    <section className="bl-wrap bl-trust"><ShieldCheck size={20} aria-hidden="true"/><p>{BRAND.name} הוא אתר עצמאי להשוואת מידע על מוצרים, ולא חנות. חלק מהקישורים הם קישורי שותפים: אם תקנו דרכם ייתכן שנקבל עמלה, בלי עלות נוספת לכם. זיהוי מותג אינו אימות מקוריות. המחיר, המלאי, המשלוח והאחריות נקבעים אצל החנות. <Link href="/disclosure">גילוי נאות</Link></p></section>
   </main></PublicShell>;
 }

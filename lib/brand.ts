@@ -1,8 +1,10 @@
 // The ONE place the public brand name lives. A rename (shortlist in
 // docs/BRAND-NAMING.md) is a change here plus the wordmark, and only after the
-// owner approves it. Until then the live name stays DealPilot.
+// owner approves it. 2026-12-02: the owner set תכל׳ס (TACHLES) as the brand in the V2 brief.
+// Open risk (docs/BRAND-NAMING.md): an active Israeli comparison site "תאכלס" (tachlis.co.il).
 export const BRAND = {
-  name: "DealPilot",
+  name: "תכל׳ס",
+  latin: "TACHLES",
   /** Hebrew tagline; name-neutral so it survives a rename. */
   tagline: "מוצאים מוצרים. בודקים לפני שקונים",
 } as const;

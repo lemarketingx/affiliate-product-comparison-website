@@ -3,7 +3,7 @@ import { getPublicOffers } from "../lib/providers/server";
 import { OfferCard } from "./offer-card";
 
 /** "קונים בישראל": published KSP offers. Renders nothing when there are none (no empty shelf). */
-export async function IsraelOffers({ limit = 8, placement = "home", heading = true }: { limit?: number; placement?: "home" | "israel" | "deals"; heading?: boolean }) {
+export async function IsraelOffers({ limit = 8, placement = "home", heading = true, title = "מבצעים מחנויות בישראל" }: { limit?: number; placement?: "home" | "israel" | "deals"; heading?: boolean; title?: string }) {
   const offers = await getPublicOffers();
   if (!offers.length) return null;
   return (
@@ -11,8 +11,7 @@ export async function IsraelOffers({ limit = 8, placement = "home", heading = tr
       {heading && (
         <div className="bl-section-head">
           <div>
-            <p className="sr-eyebrow">קונים בישראל</p>
-            <h2 id="dp-israel-title">מבצעים מחנויות בישראל</h2>
+            <h2 id="dp-israel-title">{title}</h2>
             <p>מוצרים מ־KSP עם מחיר שבדקנו ומועד הבדיקה. אחריות, מלאי ומשלוח נבדקים אצל החנות.</p>
           </div>
           {placement === "home" && <Link href="/deals?market=il" className="bl-more">לכל המבצעים בישראל</Link>}

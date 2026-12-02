@@ -3,7 +3,7 @@ import { PublicShell } from "../public-shell";
 import { WatchList } from "./watch-list";
 
 export const metadata: Metadata = {
-  title: "מעקב מחירים | DealPilot",
+  title: "מעקב מחירים | תכל׳ס",
   robots: { index: false, follow: true },
 };
 

@@ -1,5 +1,6 @@
 import "./offers.css";
 import { type Offer, offerPriceView, PROVIDERS } from "../lib/providers/offers";
+import { MarketTag } from "./market-tag";
 
 const ils = (n: number) => "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 });
 const when = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -21,9 +22,10 @@ export function OfferCard({ offer, placement }: { offer: Offer; placement: "home
       </div>
       <div className="bl-card-body">
         <div className="bl-card-top">
-          <span className="dp-offer-provider">{provider.name} · {provider.label}</span>
+          <span className="dp-offer-brand" dir="ltr">{offer.brand ?? ""}</span>
           {offer.category && <span className="bl-card-cat">{offer.category}</span>}
         </div>
+        <MarketTag market={provider.market} provider={provider.name} />
         <h3 dir="auto">{offer.name}</h3>
         {offer.model && <p className="bl-card-orders" dir="auto">דגם: {offer.model}</p>}
         <div className="dp-product-price">
