@@ -3,7 +3,7 @@ import { allowRequest } from "../../../../lib/dealpilot/rate-limit";
 import { sameRequestOrigin } from "../../../../lib/dealpilot/request-origin";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
 import { KSP_MAX_INPUT_BYTES, parseKspImport, parseKspPriceUpdate, parseKspReport } from "../../../../lib/providers/ksp/import";
-import { logOfferErrors, saveOffers, saveReports, setOfferStatus, updateOfferPrices } from "../../../../lib/providers/server";
+import { logOfferErrors, publishCatalogOnly, saveOffers, saveReports, setOfferStatus, updateOfferPrices } from "../../../../lib/providers/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -49,6 +49,12 @@ export async function POST(request: Request) {
       if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
       const saved = result.items.length ? await saveReports(result.items) : { inserted: 0, updated: 0 };
       return Response.json({ ...result, saved }, { headers });
+    }
+    if (body.action === "catalog_only") {
+      if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
+      const ids = Array.isArray(body.ids) ? [...new Set(body.ids.filter((x): x is string => typeof x === "string" && /^\d{4,12}$/.test(x)))] : [];
+      if (!ids.length || ids.length > 500) return fail("INVALID_REQUEST", 400);
+      return Response.json(await publishCatalogOnly(ids), { headers });
     }
     if (body.action === "status") {
       if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);

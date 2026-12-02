@@ -30,6 +30,7 @@ export type AdminOffer = Offer & {
   commission_percent: number | string | null;
   commission_amount: number | string | null;
   status: "draft" | "published" | "disabled";
+  catalog_only?: boolean;
   data_source: string;
   updated_at: string;
 };
