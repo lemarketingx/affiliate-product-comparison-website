@@ -61,7 +61,7 @@ export function validAffiliateUrl(raw: string | null, productUrl: string | null)
 /** All reasons a product cannot be listed publicly (empty = publishable). */
 export function publicRejections(p: AliProduct, minSales: number = CATALOG_POLICY.minimumReportedSalesExclusive): RejectReason[] {
   const out: RejectReason[] = [];
-  if (!identifyListedBrand(p) && !isReviewedCompatibleListing(p.id, p.title)) out.push("brand");
+  if (!identifyListedBrand(p) && !isReviewedCompatibleListing(p.id, p.title, p.priceFields?.skuId)) out.push("brand");
   if (p.currency !== "ILS") out.push("currency");
   if (p.orders === null || !Number.isSafeInteger(p.orders) || p.orders <= minSales) out.push("sales");
   const blockers = evaluateEligibility(p).blockers;

@@ -27,6 +27,7 @@ import { safeSource } from "../../../lib/dealpilot/tracking";
 import BrandLogo from "../../brand-logo";
 import { BrandCompare, brandCompareRows } from "../../brand-compare";
 import { listingProductType, productDisplayTitle } from "../../../lib/dealpilot/product-titles";
+import { reviewedVariantLabel } from "../../../lib/preflight/accessory-fit";
 export const dynamic = "force-dynamic";
 const MAIN_PURCHASE_ID = "product-purchase-link";
 export async function generateMetadata({
@@ -119,6 +120,8 @@ export default async function Product({
   const placement = via === "watch" || via === "promotions" ? "&placement=" + via : "";
   const affiliateHref = "/go/" + p.id + "?source=" + clickSource + placement;
   const displayedPrice = p.price && p.currency ? formatMoney(p.price, p.currency) : null;
+  // Reviewed multi-variant accessory listings: the price belongs to one variant, named here.
+  const variantLabel = reviewedVariantLabel(p.id, p.priceFields?.skuId);
   const canCalculate = p.currency === "ILS" && !!p.price && Number(p.price) > 0;
   const priceMayHaveChanged = (priceAgeHours(p.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS;
   const cta = hasLink ? (
@@ -177,6 +180,7 @@ export default async function Product({
                 </p>
               )}
               {!displayedPrice && <p className="bl-fine">{priceLabel}</p>}
+              {displayedPrice && variantLabel && <p className="bl-fine">המחיר הוא לגרסה <b dir="auto">{variantLabel}</b>. בחרו אותה אצל המוכר לפני התשלום.</p>}
             </div>
 
             <div className="bl-purchase-action">
