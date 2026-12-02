@@ -110,3 +110,10 @@ test("order reports upsert by order id and feed the verified revenue summary", a
   assert.deepEqual([rev.orders, rev.pending_orders, rev.paid_orders, rev.canceled_orders, Number(rev.commission_paid), Number(rev.commission_pending), Number(rev.commission_canceled)], [3, 0, 2, 1, 55.3, 0, 5]);
   await assert.rejects(rpc("dp_report_upsert", { provider: "ksp", items: [{ order_id: "B1", status: "refunded" }] }));
 });
+
+test("provider tables grant nothing to anon or authenticated", async () => {
+  const { db } = await freshDb();
+  for (const t of ["dp_provider_offers", "dp_offer_log", "dp_provider_reports"])
+    for (const role of ["anon", "authenticated"])
+      assert.equal((await db.query(`select has_table_privilege('${role}', 'public.${t}', 'select') ok`)).rows[0].ok, false, role + " " + t);
+});
