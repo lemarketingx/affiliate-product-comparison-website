@@ -11,6 +11,11 @@ on:
   schedule:
     - cron: "13 */2 * * *"
   workflow_dispatch:
+    inputs:
+      discover:
+        description: "Also run product discovery first (same protected endpoint, same lock and call budget as the daily Vercel cron)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -27,6 +32,13 @@ jobs:
       - name: Skip when the secret is not configured
         if: ${{ env.CRON_SECRET == '' }}
         run: echo "DEALPILOT_CRON_SECRET is not set; nothing to do."
+      - name: Product discovery (manual runs only)
+        if: ${{ env.CRON_SECRET != '' && github.event_name == 'workflow_dispatch' && inputs.discover }}
+        run: |
+          code=$(curl -sS -o out.json -w '%{http_code}' --max-time 120 \
+            -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/catalog?job=discover")
+          echo "HTTP $code"; head -c 1500 out.json; echo
+          [ "$code" = "200" ] || [ "$code" = "409" ]
       - name: Price check (product ID, budgeted)
         if: ${{ env.CRON_SECRET != '' }}
         run: |
