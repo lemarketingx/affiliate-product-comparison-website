@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { findAccessories } from "../lib/preflight/accessory-fit.ts";
+import { findAccessories, fitDevices, hasPartNumber } from "../lib/preflight/accessory-fit.ts";
 test("exact models return sourced accessory references", () => {
   const [result] = findAccessories("roborock", " s8 ");
   assert.equal(result.accessory, "פילטר רחיץ");
@@ -9,7 +9,10 @@ test("exact models return sourced accessory references", () => {
 });
 test("similar names never imply compatibility", () => {
   assert.deepEqual(findAccessories("Roborock", "S8 MaxV Ultra"), []);
-  assert.deepEqual(findAccessories("Dreame", "L10s Ultra Gen 2"), []);
+  assert.deepEqual(findAccessories("Dreame", "L10s Ultra Gen 3"), []);
   assert.deepEqual(findAccessories("Xiaomi", "X20+"), []);
   assert.deepEqual(findAccessories("Other", "S8"), []);
 });
+
+test("Xiaomi S10 has five references and unique device choices", () => { assert.equal(findAccessories("Xiaomi","S10").length,5); assert.equal(fitDevices().length,20); });
+test("part number boundaries reject suffixes and prefixes",()=>{assert.equal(hasPartNumber("filter B106GL-LW original","B106GL-LW"),true);assert.equal(hasPartNumber("B106GL-LW","B106GL"),false);assert.equal(hasPartNumber("B106GL-LW2","B106GL-LW"),false);});
