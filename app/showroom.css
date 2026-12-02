@@ -549,12 +549,15 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .sr-wall-tile .dp-brand-lockup.is-wordmark { width: auto; max-width: 84%; }
 .sr-wall-tile .dp-brand-lockup.is-wordmark img.dp-brand-wordmark { width: auto; max-width: 100%; height: var(--dp-wordmark-h, 24px); }
 .sr-wall-tile .dp-brand-lockup.is-type { max-width: 92%; }
-.sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name { color: var(--dp-brand-accent); font-size: clamp(15px, 1.45vw, 19px); font-weight: 800; letter-spacing: .01em; overflow: visible; }
-.sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-name { font-size: clamp(14px, 1.35vw, 18px); }
+.sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name { color: var(--dp-brand-accent); font-size: clamp(17px, 1.6vw, 20px); font-weight: 800; letter-spacing: .01em; overflow: visible; }
+.sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-name { font-size: clamp(16px, 1.5vw, 18px); }
 @media (min-width: 901px) and (max-width: 1180px) {
   .sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-mark { display: none; }
 }
 @media (max-width: 720px) {
   .sr-wall-tile .dp-brand-lockup.is-wordmark img.dp-brand-wordmark { height: calc(var(--dp-wordmark-h, 24px) * .72); }
-  .sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name { font-size: 14px; }
+  .sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name, .sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-name { font-size: 15px; }
+}
+@media (max-width: 380px) {
+  .sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name, .sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-name { font-size: 13px; }
 }
