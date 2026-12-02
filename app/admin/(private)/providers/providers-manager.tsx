@@ -10,7 +10,17 @@ type Row = {
   commission: number | null; commissionPercent: number | null; url: string; hasImage: boolean;
 };
 type Log = { id: number; at: string; action: string; count: number; detail: string };
-type Saved = ImportResult & { saved?: { inserted: number; updated: number } };
+type Mode = "offers" | "prices" | "report";
+type Saved = { items: Record<string, unknown>[]; errors: ImportResult["errors"]; warnings: ImportResult["warnings"]; duplicates: string[]; rowsRead: number;
+  saved?: { inserted?: number; updated?: number; not_found?: string[] } };
+const MODES: Record<Mode, { label: string; help: string; placeholder: string }> = {
+  offers: { label: "מוצרים חדשים או עדכון פרטים", help: "השורה הראשונה היא כותרות. נתמכות כותרות בעברית ובאנגלית: שם, מותג, דגם, מק״ט, UIN, קטגוריה, מחיר, מחיר מבצע, אחוז עמלה, עמלה, קישור שותפים, תמונה, תיאור. מוצר קיים מתעדכן; שדה ריק לא מוחק ערך.",
+    placeholder: "uin\tname\tprice\tsale_price\turl\n511966\tXiaomi Robot Vacuum 6 Max\t\t\thttps://ksp.co.il/appkey/22461/item/511966" },
+  prices: { label: "עדכון מחירים מרוכז", help: "רק UIN ומחיר (ומחיר מבצע אם יש). מעדכן מוצרים קיימים בלבד, בלי להזין אותם מחדש. UIN שלא קיים מדווח ולא נוצר.",
+    placeholder: "uin\tprice\tsale_price\n511966\t4999\t4679\n403356\t58" },
+  report: { label: "דוח הזמנות ועמלות (KSP)", help: "ייצוא או העתקה של דוח ההזמנות הרשמי מממשק השותפים. עמודות: מספר הזמנה, תאריך, סטטוס (ממתין / שולם / בוטל), עמלה, סכום, פרמטר, פריט. הזמנה קיימת מתעדכנת לפי מספרה.",
+    placeholder: "מספר הזמנה\tתאריך\tסטטוס\tעמלה\tסכום\n123456\t01/12/2026 14:20\tממתין\t45.30\t2479" },
+};
 
 const STATUS: Record<Row["status"], string> = { draft: "טיוטה", published: "פעיל", disabled: "מושבת" };
 const PRICE: Record<Row["priceStatus"], string> = { current: "מאומת", stale: "אימות פג", unverified: "לא אומת" };
@@ -25,6 +35,7 @@ async function post(body: unknown) {
 
 export default function ProvidersManager({ offers, log, enabled }: { offers: Row[]; log: Log[]; enabled: boolean }) {
   const router = useRouter();
+  const [mode, setMode] = useState<Mode>("offers");
   const [text, setText] = useState("");
   const [format, setFormat] = useState<"paste" | "csv" | "json">("paste");
   const [verifiedNow, setVerifiedNow] = useState(false);
@@ -34,13 +45,19 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
   const [selected, setSelected] = useState<string[]>([]);
   const [single, setSingle] = useState({ uin: "", name: "", brand: "", model: "", category: "", price: "", sale_price: "", url: "", description: "" });
 
-  async function run(action: "preview" | "import", input = text, fmt: string = format) {
+  async function run(step: "preview" | "import", input = text, fmt: string = format, m: Mode = mode) {
     setBusy(true); setMessage("");
+    const action = m === "offers" ? step : m === "prices" ? "prices_" + step : "report_" + step;
     try {
       const data = (await post({ action, text: input, format: fmt, verifiedNow })) as Saved;
       setResult(data);
-      if (action === "import") {
-        setMessage(`נשמרו ${data.saved?.inserted ?? 0} חדשים ו־${data.saved?.updated ?? 0} עדכונים כטיוטות או בסטטוס הקיים. ${data.errors.length} שורות נפסלו.`);
+      if (step === "import") {
+        const s = data.saved ?? {};
+        setMessage(m === "prices"
+          ? `עודכנו מחירים ל־${s.updated ?? 0} מוצרים.${s.not_found?.length ? ` לא נמצאו: ${s.not_found.join(", ")}.` : ""} ${data.errors.length} שורות נפסלו.`
+          : m === "report"
+            ? `נשמרו ${s.inserted ?? 0} הזמנות חדשות ו־${s.updated ?? 0} עדכונים. ${data.errors.length} שורות נפסלו.`
+            : `נשמרו ${s.inserted ?? 0} חדשים ו־${s.updated ?? 0} עדכונים (חדשים נשמרים כטיוטה). ${data.errors.length} שורות נפסלו.`);
         router.refresh();
       }
     } catch (e) {
@@ -56,7 +73,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
     try {
       const r = await post({ action: "status", ids: selected, status: next });
       const skipped = r.requested - r.changed;
-      setMessage(`עודכנו ${r.changed} מוצרים.` + (next === "published" && skipped ? ` ${skipped} לא פורסמו: חסר מחיר מאומת.` : ""));
+      setMessage(`עודכנו ${r.changed} מוצרים.` + (next === "published" && skipped ? ` ${skipped} לא פורסמו: אין מחיר מאומת בתוקף. עדכנו מחיר וסמנו "בדקתי עכשיו".` : ""));
       setSelected([]);
       router.refresh();
     } catch (e) {
@@ -99,8 +116,13 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
   return (
     <>
       <section className="dp-panel" aria-labelledby="ksp-import">
-        <h2 id="ksp-import">ייבוא מוצרי KSP</h2>
-        <p>העתיקו את הטבלה ממשק השותפים של KSP (או מ־Excel) והדביקו כאן, או העלו CSV או JSON. השורה הראשונה היא כותרות. נתמכות כותרות בעברית ובאנגלית: שם, מותג, דגם, מק״ט, UIN, קטגוריה, מחיר, מחיר מבצע, אחוז עמלה, עמלה, קישור שותפים, תמונה, תיאור.</p>
+        <h2 id="ksp-import">ייבוא מ־KSP</h2>
+        <div role="radiogroup" aria-label="סוג ייבוא" style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+          {(Object.keys(MODES) as Mode[]).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} className={"btn " + (mode === m ? "btn-primary" : "btn-light")} onClick={() => { setMode(m); setResult(null); setMessage(""); }}>{MODES[m].label}</button>
+          ))}
+        </div>
+        <p>העתיקו את הטבלה מממשק השותפים של KSP (או מ־Excel) והדביקו כאן, או העלו CSV או JSON. {MODES[mode].help}</p>
         <div className="dp-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 10 }}>
           <label>מקור:{" "}
             <select value={format} onChange={(e) => setFormat(e.target.value as typeof format)}>
@@ -110,10 +132,10 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
           <label>קובץ: <input type="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls" onChange={(e) => onFile(e.target.files?.[0])} /></label>
           <button type="button" className="btn btn-light" onClick={downloadTemplate}>הורדת תבנית CSV</button>
         </div>
-        <textarea aria-label="נתוני ייבוא" value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} rows={8} dir="auto" style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }} placeholder={"uin\tname\tprice\tsale_price\turl\n511966\tXiaomi Robot Vacuum 6 Max\t\t\thttps://ksp.co.il/appkey/22461/item/511966"} />
-        <label className="checkbox-field" style={{ display: "block", margin: "8px 0" }}>
+        <textarea aria-label="נתוני ייבוא" value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} rows={8} dir="auto" style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }} placeholder={MODES[mode].placeholder} />
+        {mode !== "report" && <label className="checkbox-field" style={{ display: "block", margin: "8px 0" }}>
           <input type="checkbox" checked={verifiedNow} onChange={(e) => setVerifiedNow(e.target.checked)} /> בדקתי עכשיו את המחירים באתר KSP והם נכונים לרגע זה (יסומנו כמאומתים)
-        </label>
+        </label>}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <button type="button" className="btn btn-light" disabled={busy || !text.trim()} onClick={() => run("preview")}>תצוגה מקדימה</button>
           <button type="button" className="btn btn-primary" disabled={busy || !enabled || !result || result.items.length === 0} onClick={() => run("import")}>שמירה ({result?.items.length ?? 0})</button>
@@ -124,9 +146,13 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
             <p>נקראו {result.rowsRead} שורות · תקינות {result.items.length} · נפסלו {result.errors.length} · כפולות {result.duplicates.length} · אזהרות {result.warnings.length}</p>
             {result.errors.length > 0 && <details open><summary>שגיאות</summary><ul>{result.errors.slice(0, 100).map((e, i) => <li key={i}>שורה {e.row} · {e.field}: {e.message}</li>)}</ul></details>}
             {result.warnings.length > 0 && <details><summary>אזהרות</summary><ul>{result.warnings.slice(0, 100).map((e, i) => <li key={i}>שורה {e.row} · {e.field}: {e.message}</li>)}</ul></details>}
-            {result.items.length > 0 && (
+            {result.items.length > 0 && mode !== "offers" && (
+              <div className="dp-table-wrap"><table className="dp-table"><thead><tr>{Object.keys(result.items[0]).map((k) => <th key={k} dir="ltr">{k}</th>)}</tr></thead>
+                <tbody>{result.items.slice(0, 100).map((it, i) => <tr key={i}>{Object.values(it).map((v, j) => <td key={j} dir="auto">{v === null ? "—" : String(v)}</td>)}</tr>)}</tbody></table></div>
+            )}
+            {result.items.length > 0 && mode === "offers" && (
               <div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>UIN</th><th>שם</th><th>מותג</th><th>מחיר</th><th>מחיר קודם</th><th>עמלה משוערת</th><th>תמונה</th><th>מאומת</th></tr></thead>
-                <tbody>{result.items.slice(0, 100).map((it) => <tr key={it.external_id}><td dir="ltr">{it.external_id}</td><td dir="auto">{it.name}</td><td>{it.brand ?? "—"}</td><td>{ils(it.price)}</td><td>{ils(it.list_price)}</td><td>{ils(it.commission_amount)}</td><td>{it.image_url ? "כן" : "—"}</td><td>{it.verified_at ? "כן" : "לא"}</td></tr>)}</tbody></table></div>
+                <tbody>{(result.items as unknown as ImportResult["items"]).slice(0, 100).map((it) => <tr key={it.external_id}><td dir="ltr">{it.external_id}</td><td dir="auto">{it.name}</td><td>{it.brand ?? "—"}</td><td>{ils(it.price)}</td><td>{ils(it.list_price)}</td><td>{ils(it.commission_amount)}</td><td>{it.image_url ? "כן" : "—"}</td><td>{it.verified_at ? "כן" : "לא"}</td></tr>)}</tbody></table></div>
             )}
           </div>
         )}
@@ -140,8 +166,8 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
           ))}
         </div>
         <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
-          <button type="button" className="btn btn-light" disabled={busy} onClick={() => run("preview", singleToJson(), "manual")}>בדיקה</button>
-          <button type="button" className="btn btn-primary" disabled={busy || !enabled} onClick={() => run("import", singleToJson(), "manual")}>שמירה כטיוטה</button>
+          <button type="button" className="btn btn-light" disabled={busy} onClick={() => run("preview", singleToJson(), "manual", "offers")}>בדיקה</button>
+          <button type="button" className="btn btn-primary" disabled={busy || !enabled} onClick={() => run("import", singleToJson(), "manual", "offers")}>שמירה כטיוטה</button>
         </div>
       </section>
 

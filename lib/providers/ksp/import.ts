@@ -288,3 +288,92 @@ export function kspTemplateCsv(): string {
   const example = ["511966", "", "Xiaomi Robot Vacuum 6 Max", "Xiaomi", "6 Max", "שואבים רובוטיים", "", "", "", "", "https://ksp.co.il/appkey/22461/item/511966", "", "", "", ""];
   return [KSP_TEMPLATE_HEADERS.join(","), example.map(csvCell).join(",")].join("\n") + "\n";
 }
+
+// ---- Bulk price update: UIN + price (+ sale price). Nothing else is read or changed. ----
+export type KspPriceUpdate = { external_id: string; price: number; list_price: number | null; observed_at: string; verified_at: string | null };
+
+function recordsOf(text: string) {
+  return toRecords(text);
+}
+function pick(rec: Record<string, unknown>) {
+  const v: Partial<Record<Field, unknown>> = {};
+  for (const [k, val] of Object.entries(rec)) {
+    const f = ALIASES[headerKey(k)];
+    if (f && f !== "ignore" && v[f] === undefined) v[f] = typeof val === "string" ? val.trim() : val;
+  }
+  return v;
+}
+
+export function parseKspPriceUpdate(text: string, options: { now?: Date; verifiedNow?: boolean } = {}) {
+  const out = { items: [] as KspPriceUpdate[], errors: [] as ImportIssue[], warnings: [] as ImportIssue[], duplicates: [] as string[], rowsRead: 0 };
+  if (new TextEncoder().encode(text).length > KSP_MAX_INPUT_BYTES) { out.errors.push({ row: 0, field: "file", message: "הקובץ גדול מ־1MB." }); return out; }
+  const { records, error } = recordsOf(text);
+  if (error) { out.errors.push({ row: 0, field: "file", message: error }); return out; }
+  if (records.length > KSP_MAX_ROWS) { out.errors.push({ row: 0, field: "file", message: `עד ${KSP_MAX_ROWS} שורות בעדכון אחד.` }); return out; }
+  const now = (options.now ?? new Date()).toISOString();
+  const seen = new Set<string>();
+  records.forEach((rec, i) => {
+    const row = i + 2; out.rowsRead++;
+    const v = pick(rec);
+    const link = validateAffiliateUrl(v.affiliate_url);
+    const uin = v.uin !== undefined && v.uin !== "" ? String(v.uin).trim() : link?.uin ?? "";
+    if (!/^\d{4,12}$/.test(uin)) return out.errors.push({ row, field: "uin", message: "חסר UIN תקין (4–12 ספרות)." });
+    if (v.affiliate_url && (!link || link.uin !== uin)) return out.errors.push({ row, field: "affiliate_url", message: "הקישור אינו קישור השותפים של אותו UIN." });
+    if (seen.has(uin)) { out.duplicates.push(uin); return out.warnings.push({ row, field: "uin", message: "UIN כפול; נשמרה השורה הראשונה." }); }
+    const regular = parsePrice(v.regular_price), sale = parsePrice(v.sale_price);
+    const price = sale ?? regular;
+    if (price === null) return out.errors.push({ row, field: "price", message: "חסר מחיר תקין." });
+    seen.add(uin);
+    out.items.push({ external_id: uin, price, list_price: sale !== null && regular !== null && regular > sale ? regular : null,
+      observed_at: parseDate(v.observed_at) ?? now, verified_at: parseDate(v.verified_at) ?? (options.verifiedNow ? now : null) });
+  });
+  return out;
+}
+
+// ---- Official KSP order/commission report (CSV export or pasted table). ----
+export type KspReportRow = { order_id: string; ordered_at: string | null; status: "pending" | "paid" | "canceled"; commission: number | null; order_amount: number | null; tracking_param: string | null; item_name: string | null };
+
+const REPORT_ALIASES: Record<string, keyof KspReportRow | "ignore"> = {};
+const ralias = (f: keyof KspReportRow, ...names: string[]) => names.forEach((n) => (REPORT_ALIASES[headerKey(n)] = f));
+ralias("order_id", "order_id", "order id", "order", "id", "מספר הזמנה", "הזמנה", "מזהה הזמנה");
+ralias("ordered_at", "date", "ordered_at", "purchase_time", "purchase time", "timestamp", "created_at", "תאריך", "תאריך הזמנה", "זמן רכישה", "מועד רכישה");
+ralias("status", "status", "payment_status", "payment status", "סטטוס", "סטטוס תשלום", "מצב");
+ralias("commission", "commission", "commission_amount", "עמלה", "סכום עמלה", "עמלה בש\"ח");
+ralias("order_amount", "amount", "total", "order_amount", "sum", "סכום", "סכום הזמנה", "סה\"כ");
+ralias("tracking_param", "param", "tracking", "tracking_param", "פרמטר", "פרמטר מעקב");
+ralias("item_name", "item", "item_name", "items", "product", "name", "פריט", "מוצר", "שם מוצר");
+
+const STATUS_MAP: Record<string, KspReportRow["status"]> = {
+  pending: "pending", "ממתין": "pending", "ממתינה": "pending", "בהמתנה": "pending", "ממתין לתשלום": "pending",
+  paid: "paid", "שולם": "paid", "שולמה": "paid", "שולם לשותף": "paid",
+  canceled: "canceled", cancelled: "canceled", "בוטל": "canceled", "בוטלה": "canceled", "מבוטל": "canceled",
+};
+
+export function parseKspReport(text: string) {
+  const out = { items: [] as KspReportRow[], errors: [] as ImportIssue[], warnings: [] as ImportIssue[], duplicates: [] as string[], rowsRead: 0 };
+  if (new TextEncoder().encode(text).length > KSP_MAX_INPUT_BYTES) { out.errors.push({ row: 0, field: "file", message: "הקובץ גדול מ־1MB." }); return out; }
+  const { records, error } = recordsOf(text);
+  if (error) { out.errors.push({ row: 0, field: "file", message: error }); return out; }
+  if (records.length > 2000) { out.errors.push({ row: 0, field: "file", message: "עד 2000 הזמנות בייבוא אחד." }); return out; }
+  const seen = new Set<string>();
+  records.forEach((rec, i) => {
+    const row = i + 2; out.rowsRead++;
+    const v: Partial<Record<keyof KspReportRow, unknown>> = {};
+    for (const [k, val] of Object.entries(rec)) {
+      const f = REPORT_ALIASES[headerKey(k)];
+      if (f && f !== "ignore" && v[f] === undefined) v[f] = typeof val === "string" ? val.trim() : val;
+    }
+    const id = String(v.order_id ?? "").trim();
+    if (!/^[A-Za-z0-9._-]{1,40}$/.test(id)) return out.errors.push({ row, field: "order_id", message: "חסר מספר הזמנה תקין." });
+    const status = STATUS_MAP[String(v.status ?? "").trim().toLowerCase()];
+    if (!status) return out.errors.push({ row, field: "status", message: "סטטוס לא מזוהה (pending / paid / canceled, או ממתין / שולם / בוטל)." });
+    if (seen.has(id)) { out.duplicates.push(id); return out.warnings.push({ row, field: "order_id", message: "הזמנה כפולה בקובץ; נשמרה הראשונה." }); }
+    const commission = v.commission === undefined || v.commission === "" ? null : parsePrice(v.commission) ?? (String(v.commission).trim() === "0" ? 0 : null);
+    if (v.commission !== undefined && v.commission !== "" && commission === null) out.warnings.push({ row, field: "commission", message: "סכום עמלה לא מזוהה; לא נשמר." });
+    seen.add(id);
+    out.items.push({ order_id: id, ordered_at: parseDate(v.ordered_at), status, commission,
+      order_amount: v.order_amount === undefined || v.order_amount === "" ? null : parsePrice(v.order_amount),
+      tracking_param: cleanText(v.tracking_param, 120).value, item_name: cleanText(v.item_name, 200).value });
+  });
+  return out;
+}

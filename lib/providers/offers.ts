@@ -75,11 +75,20 @@ export function offerPriceView(o: Pick<Offer, "price" | "list_price" | "verified
   };
 }
 
-/** Outbound link for an offer: always the stored provider link, and only for its own provider host. */
-export function safeOfferUrl(o: Pick<Offer, "provider" | "affiliate_url">): string | null {
+export const KSP_AFFILIATE_ID = "22461";
+
+/** Outbound link for an offer: the stored link only when it is exactly the provider's affiliate link
+ * for this affiliate id and this very product. Anything else (other host, other UIN, other affiliate,
+ * extra path, query, credentials or port) is refused. */
+export function safeOfferUrl(o: Pick<Offer, "provider" | "affiliate_url" | "external_id">, affiliateId = KSP_AFFILIATE_ID): string | null {
+  if (o.provider !== "ksp" || !/^\d{4,12}$/.test(o.external_id)) return null;
   try {
     const u = new URL(o.affiliate_url);
-    if (o.provider === "ksp" && u.protocol === "https:" && /^(www\.)?ksp\.co\.il$/.test(u.hostname)) return u.href;
-  } catch {}
-  return null;
+    const m = u.pathname.match(/^\/appkey\/(\d+)\/item\/(\d{4,12})\/?$/);
+    if (u.protocol !== "https:" || !/^(www\.)?ksp\.co\.il$/.test(u.hostname) || u.username || u.password || u.port || u.search || u.hash) return null;
+    if (!m || m[1] !== affiliateId || m[2] !== o.external_id) return null;
+    return `https://ksp.co.il/appkey/${affiliateId}/item/${o.external_id}`;
+  } catch {
+    return null;
+  }
 }

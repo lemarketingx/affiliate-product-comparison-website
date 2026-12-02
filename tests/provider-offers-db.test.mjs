@@ -13,8 +13,9 @@ async function freshDb() {
   return { db, rpc };
 }
 const link = (uin) => `https://ksp.co.il/appkey/22461/item/${uin}`;
+const hoursAgo = (h) => new Date(Date.now() - h * 3600_000).toISOString();
 const item = (uin, over = {}) => ({ external_id: String(uin), name: "Xiaomi Robot Vacuum 6 Max", brand: "Xiaomi", price: 4679, list_price: 4999,
-  commission_percent: 3.72, commission_amount: 174.06, affiliate_url: link(uin), observed_at: "2026-12-02T08:00:00Z", verified_at: "2026-12-02T08:00:00Z", ...over });
+  commission_percent: 3.72, commission_amount: 174.06, affiliate_url: link(uin), observed_at: hoursAgo(1), verified_at: hoursAgo(1), ...over });
 
 test("offers are drafts, a missing field never overwrites, publishing needs a verified price", async () => {
   const { db, rpc } = await freshDb();
@@ -67,4 +68,45 @@ test("AliExpress catalog table and readers are untouched by the migration", asyn
   assert.ok(check.some((c) => c.d.includes("aliexpress")), "dp_products still only accepts aliexpress");
   const cols = (await db.query("select column_name from information_schema.columns where table_name='dp_products'")).rows.map((r) => r.column_name);
   assert.ok(!cols.includes("provider"));
+});
+
+test("publishing and showing require a verification that has not expired", async () => {
+  const { rpc } = await freshDb();
+  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "paste", items: [item(1001), item(1002, { verified_at: hoursAgo(100) }), item(1003, { verified_at: hoursAgo(10) })] });
+  assert.deepEqual(await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1001", "1002", "1003"], status: "published", max_age_hours: 72 }), { changed: 2, requested: 3 }, "expired 1002 is refused");
+  assert.deepEqual((await rpc("dp_offers_public", { max_age_hours: 72 })).map((o) => o.external_id).sort(), ["1001", "1003"]);
+  assert.deepEqual((await rpc("dp_offers_public", { max_age_hours: 5 })).map((o) => o.external_id), ["1001"], "a published offer disappears once its verification expires");
+  assert.equal((await rpc("dp_offer_summary", { max_age_hours: 5 })).providers[0].verification_expired, 1);
+});
+
+test("the stored link must be exactly the affiliate link of the same UIN", async () => {
+  const { rpc } = await freshDb();
+  for (const url of ["https://ksp.co.il/appkey/22461/item/9999", "https://ksp.co.il/appkey/11111/item/1001", "https://www.ksp.co.il/appkey/22461/item/1001", "https://ksp.co.il/appkey/22461/item/1001?x=1"]) {
+    await assert.rejects(rpc("dp_offer_upsert", { provider: "ksp", data_source: "csv", items: [item(1001, { affiliate_url: url })] }), undefined, url);
+  }
+  assert.deepEqual(await rpc("dp_offer_upsert", { provider: "ksp", data_source: "csv", items: [item(1001)] }), { inserted: 1, updated: 0 });
+});
+
+test("bulk price update changes only prices of existing offers and reports unknown UINs", async () => {
+  const { db, rpc } = await freshDb();
+  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "paste", items: [item(1001)] });
+  const r = await rpc("dp_offer_update_prices", { provider: "ksp", items: [
+    { external_id: "1001", price: 4499, list_price: 4999, observed_at: hoursAgo(0), verified_at: hoursAgo(0) },
+    { external_id: "7777", price: 10, list_price: null, observed_at: hoursAgo(0), verified_at: null }] });
+  assert.deepEqual(r, { updated: 1, not_found: ["7777"] });
+  const row = (await db.query("select name, price, list_price, commission_amount, status from dp_provider_offers where external_id='1001'")).rows[0];
+  assert.deepEqual([row.name, Number(row.price), Number(row.list_price), Number(row.commission_amount), row.status], ["Xiaomi Robot Vacuum 6 Max", 4499, 4999, 174.06, "draft"]);
+  assert.equal((await db.query("select count(*)::int n from dp_provider_offers")).rows[0].n, 1, "unknown UIN was not created");
+});
+
+test("order reports upsert by order id and feed the verified revenue summary", async () => {
+  const { rpc } = await freshDb();
+  await rpc("dp_report_upsert", { provider: "ksp", items: [
+    { order_id: "A1", ordered_at: hoursAgo(30), status: "pending", commission: 45.3, order_amount: 2479 },
+    { order_id: "A2", ordered_at: hoursAgo(20), status: "paid", commission: 10, order_amount: 300 },
+    { order_id: "A3", ordered_at: hoursAgo(10), status: "canceled", commission: 5, order_amount: 100 }] });
+  assert.deepEqual(await rpc("dp_report_upsert", { provider: "ksp", items: [{ order_id: "A1", status: "paid" }] }), { inserted: 0, updated: 1 });
+  const rev = (await rpc("dp_offer_summary", {})).revenue[0];
+  assert.deepEqual([rev.orders, rev.pending_orders, rev.paid_orders, rev.canceled_orders, Number(rev.commission_paid), Number(rev.commission_pending), Number(rev.commission_canceled)], [3, 0, 2, 1, 55.3, 0, 5]);
+  await assert.rejects(rpc("dp_report_upsert", { provider: "ksp", items: [{ order_id: "B1", status: "refunded" }] }));
 });

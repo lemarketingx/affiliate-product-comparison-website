@@ -46,6 +46,22 @@ export default async function ProvidersPage() {
         <p className="dp-muted">הצגה לגולשים: {kspPublic() ? "פעילה בסביבה זו" : "כבויה בייצור (DEALPILOT_KSP_PUBLIC)"} · עמלה משוערת מוצגת כאן בלבד ואינה הכנסה. הכנסה מאומתת תגיע מדוחות KSP.</p>
         {dbError && <div className="dp-notice">טבלת ההצעות לא נגישה. ייתכן שה־migration ‏<code>20261202120000_provider_offers.sql</code> עוד לא הוחל על Supabase.</div>}
       </section>
+      <section className="dp-panel" aria-labelledby="prov-revenue">
+        <h2 id="prov-revenue">הכנסות מאומתות מ־KSP</h2>
+        {(() => {
+          const r = summary?.revenue?.find((x) => x.provider === "ksp");
+          const clicks = summary?.clicks_30d?.ksp ?? 0;
+          if (!r) return <p className="dp-muted">אין עדיין דוח הזמנות. ייבאו את דוח ההזמנות הרשמי מממשק השותפים (למטה, &quot;דוח הזמנות ועמלות&quot;). הקלקות אינן הזמנות, ועמלה משוערת אינה הכנסה.</p>;
+          const n = (v: number | string) => "₪" + Number(v).toLocaleString("he-IL", { maximumFractionDigits: 2 });
+          return (
+            <div className="dp-table-wrap"><table className="dp-table">
+              <thead><tr><th>הזמנות</th><th>ממתינות</th><th>שולמו</th><th>בוטלו</th><th>עמלה ממתינה</th><th>עמלה ששולמה</th><th>עמלה שבוטלה</th><th>הזמנה אחרונה</th></tr></thead>
+              <tbody><tr><td>{r.orders}</td><td>{r.pending_orders}</td><td>{r.paid_orders}</td><td>{r.canceled_orders}</td><td>{n(r.commission_pending)}</td><td>{n(r.commission_paid)}</td><td>{n(r.commission_canceled)}</td><td>{fmt(r.last_order)}</td></tr></tbody>
+            </table>
+            <p className="dp-muted">הקלקות ל־KSP ב־30 יום: {clicks}. סכומי העמלה כאן הם מכל הדוחות שיובאו; הכנסה לקליק תוצג רק כשיהיו הזמנות ששולמו ואותו חלון זמן להקלקות ולהזמנות.</p></div>
+          );
+        })()}
+      </section>
       <ProvidersManager
         offers={rows.map((o) => ({ id: o.external_id, name: o.name, brand: o.brand, model: o.model, status: o.status, price: o.price === null ? null : Number(o.price), listPrice: o.list_price === null ? null : Number(o.list_price), priceStatus: o.view.status, verifiedAt: fmt(o.verified_at), commission: o.commission_amount === null ? null : Number(o.commission_amount), commissionPercent: o.commission_percent === null ? null : Number(o.commission_percent), url: o.affiliate_url, hasImage: !!o.image_url }))}
         log={(summary?.recent ?? []).map((l) => ({ id: l.id, at: fmt(l.created_at), action: l.action, count: l.count, detail: JSON.stringify(l.detail ?? {}).slice(0, 160) }))}

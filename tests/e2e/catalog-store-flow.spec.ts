@@ -184,7 +184,10 @@ test("admin dashboard shows totals, price gaps with explanations, runs and click
     // Search quotes are ILS-only and detail quotes USD: no same-currency comparison is possible, so none is invented.
     await expect(page.getByRole("cell", { name: "לא ניתן להשוואה (מטבע שונה)" }).first()).toBeVisible();
     await expect(page.getByText(/הווריאציה \(sku_id\) שונה/)).toHaveCount(0);
-    await expect(page.locator("table").last().locator("tbody tr")).toHaveCount(7); // 2×(discover+prices) + prices + discover + links
+    // The runs table, found by its heading: React's streamed Suspense rows leave empty hidden
+    // <table> wrappers at the end of <body>, so "the last table" was not this table.
+    const runs = page.locator("section").filter({ has: page.getByRole("heading", { name: "הרצות אחרונות" }) }).locator("table tbody tr");
+    await expect(runs).toHaveCount(7); // 2×(discover+prices) + prices + discover + links
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await page.screenshot({ path: `test-results/admin-catalog-populated-${width}.png`, fullPage: true });

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseKspImport, parsePrice, parseDelimited, validateAffiliateUrl, validateImageUrl, detectBrand, cleanText, csvCell, kspTemplateCsv, KSP_MAX_ROWS } from "../lib/providers/ksp/import.ts";
+import { parseKspPriceUpdate, parseKspReport, parseKspImport, parsePrice, parseDelimited, validateAffiliateUrl, validateImageUrl, detectBrand, cleanText, csvCell, kspTemplateCsv, KSP_MAX_ROWS } from "../lib/providers/ksp/import.ts";
 import { offerPriceView, safeOfferUrl } from "../lib/providers/offers.ts";
 
 const NOW = new Date("2026-12-02T10:00:00Z");
@@ -105,6 +105,25 @@ test("offer price policy: verified and recent, discount only with a higher previ
   assert.deepEqual([v.status, v.price, v.listPrice, v.discountPercent, v.mayHaveChanged], ["current", 100, 125, 20, false]);
   assert.equal(offerPriceView({ price: 100, list_price: 100, verified_at: h(2) }, NOW).discountPercent, null);
   assert.equal(offerPriceView({ price: 100, list_price: null, verified_at: h(30) }, NOW, 72).mayHaveChanged, true);
-  assert.equal(safeOfferUrl({ provider: "ksp", affiliate_url: link(1) }), link(1));
-  assert.equal(safeOfferUrl({ provider: "ksp", affiliate_url: "https://evil.com/x" }), null);
+  assert.equal(safeOfferUrl({ provider: "ksp", external_id: "1001", affiliate_url: link(1001) }), link(1001));
+  for (const bad of ["https://evil.com/x", link(1002), link(1001, "11111"), link(1001) + "?u=https://evil.com", link(1001) + "#x",
+    "https://ksp.co.il.evil.com/appkey/22461/item/1001", "https://ksp.co.il/appkey/22461/item/1001/../../evil", "http://ksp.co.il/appkey/22461/item/1001"])
+    assert.equal(safeOfferUrl({ provider: "ksp", external_id: "1001", affiliate_url: bad }), null, bad);
+  assert.equal(safeOfferUrl({ provider: "ksp", external_id: "12", affiliate_url: link(12) }), null);
+});
+
+test("bulk price update: UIN and price only, links checked when present", () => {
+  const r = parseKspPriceUpdate(`uin\tprice\tsale_price\n511966\t4999\t4679\n403356\t58\t\n12\t5\t\n511966\t1\t\n`, { now: NOW, verifiedNow: true });
+  assert.deepEqual(r.items.map((i) => [i.external_id, i.price, i.list_price, i.verified_at]), [["511966", 4679, 4999, NOW.toISOString()], ["403356", 58, null, NOW.toISOString()]]);
+  assert.deepEqual([r.errors.length, r.duplicates], [1, ["511966"]]);
+  assert.equal(parseKspPriceUpdate(`uin,price,url\n1001,10,${link(1002)}\n`).errors[0].field, "affiliate_url");
+  assert.equal(parseKspPriceUpdate(`uin,price\n1001,10\n`, { now: NOW }).items[0].verified_at, null, "not verified unless confirmed");
+});
+
+test("KSP order report: Hebrew headers and statuses, duplicates, unknown statuses rejected", () => {
+  const r = parseKspReport(["מספר הזמנה\tתאריך\tסטטוס\tעמלה\tסכום\tפרמטר", "123456\t01/12/2026 14:20\tממתין\t45.30\t2,479\thome", "123457\t01/12/2026\tשולם\t0\t\t", "123456\t\tבוטל\t\t\t", "123458\t\tהוחזר\t5\t\t"].join("\n"));
+  assert.deepEqual(r.items.map((i) => [i.order_id, i.status, i.commission, i.order_amount, i.tracking_param]), [["123456", "pending", 45.3, 2479, "home"], ["123457", "paid", 0, null, null]]);
+  assert.equal(r.items[0].ordered_at, "2026-12-01T12:20:00.000Z");
+  assert.deepEqual([r.duplicates, r.errors.map((e) => e.field)], [["123456"], ["status"]]);
+  assert.equal(parseKspReport("order_id,status,commission\nX9,paid,12.5\n").items[0].commission, 12.5);
 });

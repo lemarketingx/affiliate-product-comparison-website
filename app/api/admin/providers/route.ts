@@ -2,8 +2,8 @@ import { adminSession } from "../../../../lib/dealpilot/auth";
 import { allowRequest } from "../../../../lib/dealpilot/rate-limit";
 import { sameRequestOrigin } from "../../../../lib/dealpilot/request-origin";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
-import { KSP_MAX_INPUT_BYTES, parseKspImport } from "../../../../lib/providers/ksp/import";
-import { logOfferErrors, saveOffers, setOfferStatus } from "../../../../lib/providers/server";
+import { KSP_MAX_INPUT_BYTES, parseKspImport, parseKspPriceUpdate, parseKspReport } from "../../../../lib/providers/ksp/import";
+import { logOfferErrors, saveOffers, saveReports, setOfferStatus, updateOfferPrices } from "../../../../lib/providers/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -32,6 +32,22 @@ export async function POST(request: Request) {
       if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
       if (result.errors.length) await logOfferErrors(result.errors.length, result.errors.slice(0, 20));
       const saved = result.items.length ? await saveOffers(result.items, format) : { inserted: 0, updated: 0 };
+      return Response.json({ ...result, saved }, { headers });
+    }
+    if (body.action === "prices_preview" || body.action === "prices_import") {
+      if (typeof body.text !== "string" || !body.text.trim()) return fail("EMPTY_INPUT", 400);
+      const result = parseKspPriceUpdate(body.text, { verifiedNow: body.verifiedNow === true });
+      if (body.action === "prices_preview") return Response.json(result, { headers });
+      if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
+      const saved = result.items.length ? await updateOfferPrices(result.items) : { updated: 0, not_found: [] };
+      return Response.json({ ...result, saved }, { headers });
+    }
+    if (body.action === "report_preview" || body.action === "report_import") {
+      if (typeof body.text !== "string" || !body.text.trim()) return fail("EMPTY_INPUT", 400);
+      const result = parseKspReport(body.text);
+      if (body.action === "report_preview") return Response.json(result, { headers });
+      if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
+      const saved = result.items.length ? await saveReports(result.items) : { inserted: 0, updated: 0 };
       return Response.json({ ...result, saved }, { headers });
     }
     if (body.action === "status") {
