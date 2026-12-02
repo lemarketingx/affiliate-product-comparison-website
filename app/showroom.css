@@ -542,3 +542,19 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
   /* The brand chips repeat the brand wall right below; on phones they pushed the CTAs past the first screen. */
   .sr-hero .sr-quick { display: none; }
 }
+
+/* Hero brand wall, balanced logos (owner request 2026-12-02):
+   wordmarks share one optical size, brands without a logo file show their name
+   as type in the brand colour (no letter badge), and nothing is truncated. */
+.sr-wall-tile .dp-brand-lockup.is-wordmark { width: auto; max-width: 84%; }
+.sr-wall-tile .dp-brand-lockup.is-wordmark img.dp-brand-wordmark { width: auto; max-width: 100%; height: var(--dp-wordmark-h, 24px); }
+.sr-wall-tile .dp-brand-lockup.is-type { max-width: 92%; }
+.sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name { color: var(--dp-brand-accent); font-size: clamp(15px, 1.45vw, 19px); font-weight: 800; letter-spacing: .01em; overflow: visible; }
+.sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-name { font-size: clamp(14px, 1.35vw, 18px); }
+@media (min-width: 901px) and (max-width: 1180px) {
+  .sr-wall-tile .dp-brand-lockup:not(.is-wordmark):not(.is-type) .dp-brand-mark { display: none; }
+}
+@media (max-width: 720px) {
+  .sr-wall-tile .dp-brand-lockup.is-wordmark img.dp-brand-wordmark { height: calc(var(--dp-wordmark-h, 24px) * .72); }
+  .sr-wall-tile .dp-brand-lockup.is-type .dp-brand-name { font-size: 14px; }
+}

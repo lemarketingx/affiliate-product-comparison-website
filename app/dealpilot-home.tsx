@@ -166,7 +166,7 @@ async function HeroBrandWall({ data }: { data: HomeCatalogData }) {
   if (!byCount.length) return null;
   return <nav className="sr-wall" aria-label="המותגים עם הכי הרבה מוצרים בקטלוג">
     {byCount.slice(0, 9).map((b) => <Link key={b.slug} href={"/brands/" + b.slug} className="sr-wall-tile" aria-label={b.name + " - " + productsCount(brandCounts.get(b.slug) ?? 0)}>
-      <BrandLogo slug={b.slug} name={b.name}/>
+      <BrandLogo slug={b.slug} name={b.name} balanced/>
       <small>{productsCount(brandCounts.get(b.slug) ?? 0)}</small>
     </Link>)}
   </nav>;
