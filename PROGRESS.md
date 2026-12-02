@@ -588,3 +588,10 @@ Second pass on the same audit (CSS only, `app/showroom.css` end block). Measured
 - **Phone hero:** the brand chips duplicated the brand wall below; hidden ≤720px. Hero CTA bottom at 390px 874 → 789 (visible in the first screen once the consent choice is made).
 - **Tests:** typecheck OK · unit 176/176 · build OK · e2e 53 passed, 1 failed (same pre-existing admin-clicks failure), 3 did not run. A first run caught the topline growing 4px (first product 0.3px past the 320x568 line); fixed by trimming the bar padding, not the test.
 - **Open:** campaign banner still precedes the value proposition on phones (needs an owner decision); six layered global stylesheets.
+
+## 2026-12-02 — FIT pilot hardening (branch feature/tachles-fit-pilot)
+- Reviews bound to product id + SKU + exact model + accessory kind; verified offers only; variant name shown with the price.
+- `B106GL` (Xiaomi S10 device code) removed as a mop "part number"; device codes are never part evidence.
+- Catalog read limit 1200 → 2000 (1,242 published; 42 were silently dropped); truncation is logged and marked partial.
+- `/fit` gated in `proxy.ts` (real 404 in production for non-admins; the page-level notFound streamed with 200).
+- e2e consent test updated for the no-unsolicited-prompt decision. Runbook: `docs/FIT-PILOT.md`.

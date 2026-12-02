@@ -109,7 +109,8 @@ export function ConsentBasedAnalytics() {
   }, []);
 
   if (!ready || isAdmin) return null;
-  const showBanner = choice === null || open;
+  // No unsolicited prompt. New visitors remain untracked until they explicitly opt in via the footer.
+  const showBanner = open;
 
   return (
     <>
