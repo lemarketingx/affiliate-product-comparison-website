@@ -15,6 +15,14 @@ const [calc, knesset] = IMPORT_TAX.sources;
 
 const usbPd = { url: "https://www.usb.org/usb-charger-pd", title: "USB-IF: USB Power Delivery", checkedAt: "2026-11-30" };
 const ugreen = { url: "https://eu.ugreen.com/fr/products/chargeur-nexode-air-usb-c-65w-gan", title: "UGREEN: מפרט Nexode Air 65W", checkedAt: "2026-11-30" };
+const usbLogos = { url: "https://www.tomshardware.com/news/usb-if-reveals-new-usb-type-c-power-rating-logos", title: "Tom's Hardware: לוגו הספק חדש של USB-IF (60W/240W)", checkedAt: "2026-12-02" };
+const appleFast = { url: "https://support.apple.com/en-us/102574", title: "Apple: טעינה מהירה של iPhone", checkedAt: "2026-12-02" };
+const apple20w = { url: "https://www.apple.com/shop/product/mwvv3am/a/20w-usb-c-power-adapter", title: "Apple: מתאם USB-C של 20W", checkedAt: "2026-12-02" };
+const faaBatteries = { url: "https://www.faa.gov/hazmat/packsafe/lithium-batteries", title: "FAA PackSafe: סוללות ליתיום", checkedAt: "2026-12-02" };
+const iataPowerBanks = { url: "https://www.iata.org/contentassets/90f8038b0eea42069554b2f4530f49ea/guidance-to-operators---power-banks.pdf", title: "IATA: הנחיה לחברות תעופה על פאוור בנק", checkedAt: "2026-12-02" };
+const elalBatteries = { url: "https://www.elal.com/media/d3shhvoe/batteries-en.pdf", title: "אל על: טבלת סוללות לנוסעים", checkedAt: "2026-12-02" };
+const maarivElal = { url: "https://www.maariv.co.il/economy/tech/article-1282334", title: "מעריב: הנחיית אל על על סוללות", checkedAt: "2026-12-02" };
+const iceElal = { url: "https://www.ice.co.il/tourism/news/article/1102320", title: "ice: סימון קיבולת על פאוור בנק בטיסות", checkedAt: "2026-12-02" };
 const localCharger = { url: "https://www.bug.co.il/brand/ugreen/black/nexode/air/65w", title: "באג: Nexode Air 65W בישראל", checkedAt: "2026-11-30" };
 
 export const GUIDES: Guide[] = [
@@ -61,6 +69,89 @@ export const GUIDES: Guide[] = [
       { heading: "משווים עלות בפועל", claims: [
         { text: "הזינו את מחיר המוצר והמשלוח מהקופה, והוסיפו כבל או מתאם אם צריך. סמנו מה מגיע באותה החבילה ומה משולם בנפרד, והזינו את מחיר ההצעה המקומית שבדקתם.", general: true },
         { text: "בדקו זמינות, תאריך אספקה, מי נותן אחריות וכמה עולה החזרה. מחיר מקומי ותנאי שילוח עשויים להשתנות בין מוכרים וגרסאות.", general: true },
+      ] },
+    ],
+  },
+  {
+    slug: "usb-c-cable-fast-charging",
+    code: "GDE-09",
+    title: "איזה כבל USB-C לקנות לטעינה מהירה: 60W, 100W או 240W?",
+    summary: "איך יודעים אם כבל USB-C יעביר את ההספק שהמטען נותן, מה זה E-Marker, ולמה כתוב 100W על כבלים שהתקן כבר לא מכיר.",
+    updatedAt: "2026-12-02",
+    sections: [
+      { heading: "התשובה הקצרה", claims: [
+        { text: "לטלפון ולרוב האוזניות והשעונים מספיק כבל USB-C של 60W (3A). למחשב נייד שנטען ביותר מ־60W צריך כבל עם שבב E-Marker שמדורג ל־5A, שמסומן בדרך כלל 100W או 240W.", general: true },
+        { text: "הכבל לא מעלה את מהירות הטעינה. הוא רק לא מגביל אותה. ההספק בפועל נקבע לפי מה שהמטען והמכשיר מסכימים עליו, והכבל צריך לעמוד בו.", source: usbPd },
+      ] },
+      { heading: "60W, 100W ו־240W: מה ההבדל", claims: [
+        { text: "בתקן USB-C כבלים מדורגים ל־60W או ל־240W. כבל 240W תומך ב־EPR (עד 48V ו־5A), וצריך שבב E-Marker שמודיע למטען שהוא עומד בזה. בלי השבב, המטען מתייחס לכבל כאל כבל 60W.", needsVerification: true, source: usbLogos },
+        { text: "\"100W\" הוא הדירוג הישן של כבל 5A (עד 20V). USB-IF הפסיקה לאשר כבלי 100W חדשים ב־2021, ולכן כבל שנמכר היום כ־100W לא עבר הסמכה כזו. בפועל הוא עדיין יכול לעבוד היטב עם מחשב של עד 100W, אם יש בו E-Marker אמיתי.", needsVerification: true, source: usbLogos },
+        { text: "כבל USB-C ל־USB-A (עם תקע מלבני בצד אחד) לא מעביר Power Delivery מלא. למחשב נייד צריך כבל עם USB-C בשני הצדדים.", general: true },
+      ] },
+      { heading: "מה לבדוק בעמוד המוצר באליאקספרס", claims: [
+        { text: "חפשו בכותרת או במפרט את המילים 5A ו־E-Marker. כבל שכתוב עליו 100W או 240W בלי 5A ובלי E-Marker מעורר חשד.", general: true },
+        { text: "ודאו שהגרסה שבוחרים בקופה היא הגרסה עם ההספק הגבוה. אצל מוכרים רבים אותו עמוד מוכר כמה אורכים והספקים במחירים שונים.", general: true },
+        { text: "בכבלים מוסמכים של 240W הלוגו של USB-IF מופיע על הכבל עצמו, במדבקה או על הראש. לוגו בתמונת המוצר בלבד אינו הוכחה, וייתכן שאי אפשר לאמת את ההסמכה מחו״ל.", needsVerification: true, source: usbLogos },
+        { text: "הספק ומהירות נתונים הם שני דברים נפרדים. כבלי טעינה רבים של 100W ו־240W הם USB 2.0, כלומר 480Mbps. אם צריך גם חיבור למסך או לכונן מהיר, חפשו USB 3.2, USB4 או Thunderbolt במפרט.", general: true },
+      ] },
+      { heading: "מתי עדיף לא לחסוך", claims: [
+        { text: "כבל ללא E-Marker שמשמש מחשב שנטען ב־5A עלול להתחמם או להגביל את הטעינה. כשהכבל מחבר מטען יקר למחשב יקר, הפער של כמה שקלים מול מותג מוכר בדרך כלל לא מצדיק סיכון.", general: true },
+        { text: "אם לא בטוחים, השוו את סך העלות של מטען וכבל באותה הזמנה. במדריך על מטענים של 65W מוסבר איך לבדוק מה כבר מגיע באריזה.", general: true },
+      ] },
+    ],
+  },
+  {
+    slug: "iphone-charger-watts",
+    code: "GDE-10",
+    title: "איזה מטען מתאים לאייפון ובכמה וואט?",
+    summary: "לרוב הדגמים מספיק מטען USB-C של 20W. בסדרת iPhone 17 אפל מציינת 40W ומעלה לטעינה המהירה ביותר. כך בוחרים בלי לשלם על וואטים שהטלפון לא ינצל.",
+    updatedAt: "2026-12-02",
+    sections: [
+      { heading: "התשובה לפי דגם", claims: [
+        { text: "לפי אפל, iPhone 17, ‏iPhone 17 Pro ו־iPhone 17 Pro Max מגיעים ל־50% בכ־20 דקות עם מתאם של 40W ומעלה.", source: appleFast },
+        { text: "באותו עמוד אפל מציינת ש־iPhone 17e ו־iPhone Air מגיעים ל־50% בכ־30 דקות עם מתאם של 20W. מטען חזק יותר לא מבטיח טעינה מהירה יותר בדגמים האלה.", source: appleFast },
+        { text: "בדגמים קודמים, מ־iPhone 8 והלאה, אפל מציינת טעינה מהירה עם המתאם שלה של 20W: עד 50% בכ־35 דקות.", source: apple20w },
+        { text: "הזמנים של אפל נמדדו על טלפון ריק ובתנאי בדיקה. בפועל הטעינה משתנה לפי ההגדרות והטמפרטורה.", source: appleFast },
+      ] },
+      { heading: "מה לבדוק במטען באליאקספרס", claims: [
+        { text: "חפשו USB-C עם USB Power Delivery ‏(PD) במפרט. מטען שמציין רק וואט גבוה בלי PD, או שיש לו רק יציאת USB-A, לא מתאים לטעינה מהירה של אייפון.", general: true },
+        { text: "במטען עם כמה יציאות, בדקו בטבלת היצרן כמה וואט יציאת ה־USB-C נותנת כשמחברים עוד מכשיר. המספר הגדול על האריזה הוא בדרך כלל הסכום של כל היציאות.", general: true },
+        { text: "ודאו שהגרסה שבוחרים בקופה מגיעה עם תקע שמתאים לשקע הישראלי, או הוסיפו מתאם להזמנה.", source: SOURCES.plugs },
+      ] },
+      { heading: "הכבל", claims: [
+        { text: "מ־iPhone 15 והלאה הטלפון נטען ב־USB-C, ודגמים קודמים נטענים ב־Lightning. בדקו שהכבל שבסל מתאים לחיבור של הטלפון שלכם.", general: true },
+        { text: "לטעינה של 20W–40W מספיק כבל USB-C של 60W. כבל 100W או 240W לא יטעין את הטלפון מהר יותר.", general: true },
+      ] },
+      { heading: "כשמטען זול במיוחד", claims: [
+        { text: "מטען ממוכר לא מוכר במחיר נמוך מאוד הוא סיכון שלא רואים בתמונה. לטלפון יקר עדיף מותג מוכר עם דגם ומפרט מפורטים.", general: true },
+      ] },
+    ],
+  },
+  {
+    slug: "power-bank-flight",
+    code: "GDE-11",
+    title: "פאוור בנק לטיסה: מה מותר לעלות איתו למטוס",
+    summary: "סוללת גיבוי עולה רק בתיק היד, לא במזוודה. עד 100Wh בלי אישור מיוחד. כך מחשבים Wh מ־mAh, וכך בודקים אם חברת התעופה מחמירה.",
+    updatedAt: "2026-12-02",
+    sections: [
+      { heading: "הכלל הבסיסי", claims: [
+        { text: "סוללות ליתיום רזרביות, כולל פאוור בנק, מותרות רק בכבודת יד ולא במזוודה שנשלחת לבטן המטוס. צריך להגן על המגעים מקצר, למשל בכיסוי או בשקית נפרדת.", source: faaBatteries },
+        { text: "סוללה של עד 100Wh מותרת בלי אישור מיוחד. מעל 160Wh אסור להעלות למטוס נוסעים.", source: faaBatteries },
+        { text: "בטווח 101–160Wh הכללים מתחלקים: ה־FAA מתיר עד שתיים באישור חברת התעופה, אבל ההנחיה של IATA מחמירה לגבי פאוור בנק בגודל הזה. בפועל, לטיסה מישראל כדאי לבחור פאוור בנק של עד 100Wh.", needsVerification: true, source: iataPowerBanks },
+      ] },
+      { heading: "איך יודעים כמה Wh יש בפאוור בנק", claims: [
+        { text: "Wh = מתח (V) × אמפר־שעה (Ah). אם רשום רק mAh, מחלקים ב־1,000 ומכפילים במתח.", source: faaBatteries },
+        { text: "רוב הסוללות מסומנות לפי מתח התא, בדרך כלל 3.6V או 3.7V. לפי 3.7V: ‏10,000mAh הם כ־37Wh, ‏20,000mAh הם כ־74Wh, ו־27,000mAh הם כמעט 100Wh. המספר הקובע הוא מה שכתוב על הסוללה עצמה.", general: true },
+        { text: "בפאוור בנק מאליאקספרס, בדקו בתמונות המוצר שהקיבולת ב־Wh מודפסת על גוף הסוללה. דיווחים בתקשורת הישראלית מציינים שאל על עשויה לסרב לסוללה בלי סימון קריא.", needsVerification: true, source: iceElal },
+      ] },
+      { heading: "אל על וחברות אחרות", claims: [
+        { text: "חברות תעופה רשאיות להחמיר מעבר לכללים הכלליים, למשל בכמות הסוללות לנוסע.", source: faaBatteries },
+        { text: "טבלת הסוללות של אל על מתירה פאוור בנק בכבודת יד בלבד, עד 100Wh לסוללה.", source: elalBatteries },
+        { text: "לפי דיווח במעריב, אל על מתירה פאוור בנק אחד לנוסע ואוסרת להשתמש בו בזמן הטיסה. לא מצאנו את זה במסמך הרשמי, אז בדקו באתר אל על לפני הטיסה.", needsVerification: true, source: maarivElal },
+      ] },
+      { heading: "לפני שקונים", claims: [
+        { text: "אם הפאוור בנק מיועד גם לטיסות, 20,000mAh הם בדרך כלל הגודל המעשי: מספיק לכמה טעינות של טלפון ונשאר מתחת ל־100Wh.", general: true },
+        { text: "בחרו דגם שהקיבולת ב־mAh וב־Wh מופיעה במפרט ועל הגוף. קיבולת שמופיעה רק בכותרת המודעה היא לא הוכחה.", general: true },
       ] },
     ],
   },
