@@ -7,6 +7,7 @@ import { unknownQuality } from "../aliexpress/quality";
 import { safeUrl } from "../aliexpress/normalize";
 import { categories } from "../dealpilot/categories";
 import { identifyListedBrand } from "../dealpilot/brands";
+import { isReviewedCompatibleListing } from "../preflight/accessory-fit";
 import { cleanListingTitle, resolveCategory } from "../dealpilot/listing-rules";
 import { queryAffiliateProductsPage, queryProductDetails } from "../aliexpress/affiliate";
 import { newProfileState, rejectedProfiles } from "../aliexpress/detail-profiles";
@@ -110,7 +111,7 @@ export const getStoredSnapshot = cache(async (): Promise<CatalogSnapshot> => {
   const rows = decodeCatalogCache<Row[]>(await cachedRows());
   // Rules tightened after a row was published still apply: a row whose brand
   // no longer verifies (e.g. a multi-brand parts store) is not listed.
-  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null);
+  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null || isReviewedCompatibleListing(i.id, i.title));
   const seen = rows.map((r) => r.last_seen_at).sort();
   return { items, fetchedAt: seen[0] ?? null, available: true, partial: false, qualityFiltered: false, source: "store" };
 });
