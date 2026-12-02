@@ -15,7 +15,8 @@ const [calc, knesset] = IMPORT_TAX.sources;
 
 const usbPd = { url: "https://www.usb.org/usb-charger-pd", title: "USB-IF: USB Power Delivery", checkedAt: "2026-11-30" };
 const ugreen = { url: "https://eu.ugreen.com/fr/products/chargeur-nexode-air-usb-c-65w-gan", title: "UGREEN: מפרט Nexode Air 65W", checkedAt: "2026-11-30" };
-const localCharger = { url: "https://www.bug.co.il/brand/ugreen/black/nexode/air/65w", title: "באג: Nexode Air 65W בישראל", checkedAt: "2026-11-30" };
+const usbLogos = { url: "https://www.tomshardware.com/news/usb-if-reveals-new-usb-type-c-power-rating-logos", title: "Tom's Hardware: לוגו הספק חדש של USB-IF (60W/240W)", checkedAt: "2026-12-02" };
+const localCharger ={ url: "https://www.bug.co.il/brand/ugreen/black/nexode/air/65w", title: "באג: Nexode Air 65W בישראל", checkedAt: "2026-11-30" };
 
 export const GUIDES: Guide[] = [
   {
@@ -61,6 +62,34 @@ export const GUIDES: Guide[] = [
       { heading: "משווים עלות בפועל", claims: [
         { text: "הזינו את מחיר המוצר והמשלוח מהקופה, והוסיפו כבל או מתאם אם צריך. סמנו מה מגיע באותה החבילה ומה משולם בנפרד, והזינו את מחיר ההצעה המקומית שבדקתם.", general: true },
         { text: "בדקו זמינות, תאריך אספקה, מי נותן אחריות וכמה עולה החזרה. מחיר מקומי ותנאי שילוח עשויים להשתנות בין מוכרים וגרסאות.", general: true },
+      ] },
+    ],
+  },
+  {
+    slug: "usb-c-cable-fast-charging",
+    code: "GDE-09",
+    title: "איזה כבל USB-C לקנות לטעינה מהירה: 60W, 100W או 240W?",
+    summary: "איך יודעים אם כבל USB-C יעביר את ההספק שהמטען נותן, מה זה E-Marker, ולמה כתוב 100W על כבלים שהתקן כבר לא מכיר.",
+    updatedAt: "2026-12-02",
+    sections: [
+      { heading: "התשובה הקצרה", claims: [
+        { text: "לטלפון ולרוב האוזניות והשעונים מספיק כבל USB-C של 60W (3A). למחשב נייד שנטען ביותר מ־60W צריך כבל עם שבב E-Marker שמדורג ל־5A, שמסומן בדרך כלל 100W או 240W.", general: true },
+        { text: "הכבל לא מעלה את מהירות הטעינה. הוא רק לא מגביל אותה. ההספק בפועל נקבע לפי מה שהמטען והמכשיר מסכימים עליו, והכבל צריך לעמוד בו.", source: usbPd },
+      ] },
+      { heading: "60W, 100W ו־240W: מה ההבדל", claims: [
+        { text: "בתקן USB-C כבלים מדורגים ל־60W או ל־240W. כבל 240W תומך ב־EPR (עד 48V ו־5A), וצריך שבב E-Marker שמודיע למטען שהוא עומד בזה. בלי השבב, המטען מתייחס לכבל כאל כבל 60W.", needsVerification: true, source: usbLogos },
+        { text: "\"100W\" הוא הדירוג הישן של כבל 5A (עד 20V). USB-IF הפסיקה לאשר כבלי 100W חדשים ב־2021, ולכן כבל שנמכר היום כ־100W לא עבר הסמכה כזו. בפועל הוא עדיין יכול לעבוד היטב עם מחשב של עד 100W, אם יש בו E-Marker אמיתי.", needsVerification: true, source: usbLogos },
+        { text: "כבל USB-C ל־USB-A (עם תקע מלבני בצד אחד) לא מעביר Power Delivery מלא. למחשב נייד צריך כבל עם USB-C בשני הצדדים.", general: true },
+      ] },
+      { heading: "מה לבדוק בעמוד המוצר באליאקספרס", claims: [
+        { text: "חפשו בכותרת או במפרט את המילים 5A ו־E-Marker. כבל שכתוב עליו 100W או 240W בלי 5A ובלי E-Marker מעורר חשד.", general: true },
+        { text: "ודאו שהגרסה שבוחרים בקופה היא הגרסה עם ההספק הגבוה. אצל מוכרים רבים אותו עמוד מוכר כמה אורכים והספקים במחירים שונים.", general: true },
+        { text: "בכבלים מוסמכים של 240W הלוגו של USB-IF מופיע על הכבל עצמו, במדבקה או על הראש. לוגו בתמונת המוצר בלבד אינו הוכחה, וייתכן שאי אפשר לאמת את ההסמכה מחו״ל.", needsVerification: true, source: usbLogos },
+        { text: "הספק ומהירות נתונים הם שני דברים נפרדים. כבלי טעינה רבים של 100W ו־240W הם USB 2.0, כלומר 480Mbps. אם צריך גם חיבור למסך או לכונן מהיר, חפשו USB 3.2, USB4 או Thunderbolt במפרט.", general: true },
+      ] },
+      { heading: "מתי עדיף לא לחסוך", claims: [
+        { text: "כבל ללא E-Marker שמשמש מחשב שנטען ב־5A עלול להתחמם או להגביל את הטעינה. כשהכבל מחבר מטען יקר למחשב יקר, הפער של כמה שקלים מול מותג מוכר בדרך כלל לא מצדיק סיכון.", general: true },
+        { text: "אם לא בטוחים, השוו את סך העלות של מטען וכבל באותה הזמנה. במדריך על מטענים של 65W מוסבר איך לבדוק מה כבר מגיע באריזה.", general: true },
       ] },
     ],
   },

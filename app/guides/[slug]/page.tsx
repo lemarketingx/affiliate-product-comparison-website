@@ -44,7 +44,7 @@ export default async function GuidePage({ params }: { params: Promise<{ slug: st
               <ClaimList claims={s.claims} />
             </section>
           ))}
-          {g.slug.startsWith("charger-65w-") && <p><Link className="fp-btn" href="/compare/chargers-65w">להשוואת מטעני 65W ומחשבון עלות</Link></p>}
+          {(g.slug.startsWith("charger-65w-") || g.slug === "usb-c-cable-fast-charging") && <p><Link className="fp-btn" href="/compare/chargers-65w">להשוואת מטעני 65W ומחשבון עלות</Link></p>}
           <h2>מקורות</h2>
           {sources.size ? (
             <ul>
