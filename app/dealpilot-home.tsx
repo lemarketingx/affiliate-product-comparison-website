@@ -1,3 +1,4 @@
+import { IsraelOffers } from "./israel-offers";
 import { liveCategorySlugs } from "../lib/dealpilot/categories";
 import { Suspense } from "react";
 import Link from "next/link";
@@ -202,6 +203,9 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
         </Suspense>
       </div>
     </section>
+    <Suspense fallback={null}>
+      <IsraelOffers limit={8} placement="home"/>
+    </Suspense>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען קטלוג מוצרים…</p>}>
       <HomeCatalog data={data} usdRate={usdRate}/>
     </Suspense>

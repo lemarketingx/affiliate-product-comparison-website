@@ -1,0 +1,177 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { kspTemplateCsv, KSP_MAX_INPUT_BYTES, type ImportResult } from "../../../../lib/providers/ksp/import";
+
+type Row = {
+  id: string; name: string; brand: string | null; model: string | null; status: "draft" | "published" | "disabled";
+  price: number | null; listPrice: number | null; priceStatus: "current" | "stale" | "unverified"; verifiedAt: string;
+  commission: number | null; commissionPercent: number | null; url: string; hasImage: boolean;
+};
+type Log = { id: number; at: string; action: string; count: number; detail: string };
+type Saved = ImportResult & { saved?: { inserted: number; updated: number } };
+
+const STATUS: Record<Row["status"], string> = { draft: "טיוטה", published: "פעיל", disabled: "מושבת" };
+const PRICE: Record<Row["priceStatus"], string> = { current: "מאומת", stale: "אימות פג", unverified: "לא אומת" };
+const ils = (n: number | null) => (n === null ? "—" : "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 }));
+
+async function post(body: unknown) {
+  const r = await fetch("/api/admin/providers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(typeof data.code === "string" ? data.code : "ACTION_FAILED");
+  return data;
+}
+
+export default function ProvidersManager({ offers, log, enabled }: { offers: Row[]; log: Log[]; enabled: boolean }) {
+  const router = useRouter();
+  const [text, setText] = useState("");
+  const [format, setFormat] = useState<"paste" | "csv" | "json">("paste");
+  const [verifiedNow, setVerifiedNow] = useState(false);
+  const [result, setResult] = useState<Saved | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [single, setSingle] = useState({ uin: "", name: "", brand: "", model: "", category: "", price: "", sale_price: "", url: "", description: "" });
+
+  async function run(action: "preview" | "import", input = text, fmt: string = format) {
+    setBusy(true); setMessage("");
+    try {
+      const data = (await post({ action, text: input, format: fmt, verifiedNow })) as Saved;
+      setResult(data);
+      if (action === "import") {
+        setMessage(`נשמרו ${data.saved?.inserted ?? 0} חדשים ו־${data.saved?.updated ?? 0} עדכונים כטיוטות או בסטטוס הקיים. ${data.errors.length} שורות נפסלו.`);
+        router.refresh();
+      }
+    } catch (e) {
+      setMessage("הפעולה נכשלה: " + (e instanceof Error ? e.message : "שגיאה"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function status(next: Row["status"]) {
+    if (!selected.length) return;
+    setBusy(true); setMessage("");
+    try {
+      const r = await post({ action: "status", ids: selected, status: next });
+      const skipped = r.requested - r.changed;
+      setMessage(`עודכנו ${r.changed} מוצרים.` + (next === "published" && skipped ? ` ${skipped} לא פורסמו: חסר מחיר מאומת.` : ""));
+      setSelected([]);
+      router.refresh();
+    } catch (e) {
+      setMessage("העדכון נכשל: " + (e instanceof Error ? e.message : "שגיאה"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onFile(file: File | undefined) {
+    if (!file) return;
+    if (/\.xlsx?$/i.test(file.name)) {
+      setMessage("קובץ Excel: סמנו את הטבלה ב־Excel, העתיקו (Ctrl+C) והדביקו בתיבה. ניתוח xlsx ישיר לא נתמך כדי לא להוסיף ספרייה חיצונית.");
+      return;
+    }
+    if (file.size > KSP_MAX_INPUT_BYTES) {
+      setMessage("הקובץ גדול מ־1MB. פצלו אותו.");
+      return;
+    }
+    setText(await file.text());
+    setFormat(/\.json$/i.test(file.name) ? "json" : "csv");
+    setResult(null);
+  }
+
+  function downloadTemplate() {
+    const blob = new Blob(["﻿" + kspTemplateCsv()], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tachles-ksp-import-template.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function singleToJson() {
+    const s = single;
+    return JSON.stringify([{ uin: s.uin.trim(), name: s.name, brand: s.brand, model: s.model, category: s.category, price: s.price, sale_price: s.sale_price, url: s.url.trim(), description: s.description }]);
+  }
+
+  const all = offers.length > 0 && selected.length === offers.length;
+  return (
+    <>
+      <section className="dp-panel" aria-labelledby="ksp-import">
+        <h2 id="ksp-import">ייבוא מוצרי KSP</h2>
+        <p>העתיקו את הטבלה ממשק השותפים של KSP (או מ־Excel) והדביקו כאן, או העלו CSV או JSON. השורה הראשונה היא כותרות. נתמכות כותרות בעברית ובאנגלית: שם, מותג, דגם, מק״ט, UIN, קטגוריה, מחיר, מחיר מבצע, אחוז עמלה, עמלה, קישור שותפים, תמונה, תיאור.</p>
+        <div className="dp-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 10 }}>
+          <label>מקור:{" "}
+            <select value={format} onChange={(e) => setFormat(e.target.value as typeof format)}>
+              <option value="paste">הדבקה מהממשק</option><option value="csv">CSV</option><option value="json">JSON</option>
+            </select>
+          </label>
+          <label>קובץ: <input type="file" accept=".csv,.tsv,.txt,.json,.xlsx,.xls" onChange={(e) => onFile(e.target.files?.[0])} /></label>
+          <button type="button" className="btn btn-light" onClick={downloadTemplate}>הורדת תבנית CSV</button>
+        </div>
+        <textarea aria-label="נתוני ייבוא" value={text} onChange={(e) => { setText(e.target.value); setResult(null); }} rows={8} dir="auto" style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }} placeholder={"uin\tname\tprice\tsale_price\turl\n511966\tXiaomi Robot Vacuum 6 Max\t\t\thttps://ksp.co.il/appkey/22461/item/511966"} />
+        <label className="checkbox-field" style={{ display: "block", margin: "8px 0" }}>
+          <input type="checkbox" checked={verifiedNow} onChange={(e) => setVerifiedNow(e.target.checked)} /> בדקתי עכשיו את המחירים באתר KSP והם נכונים לרגע זה (יסומנו כמאומתים)
+        </label>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-light" disabled={busy || !text.trim()} onClick={() => run("preview")}>תצוגה מקדימה</button>
+          <button type="button" className="btn btn-primary" disabled={busy || !enabled || !result || result.items.length === 0} onClick={() => run("import")}>שמירה ({result?.items.length ?? 0})</button>
+        </div>
+        {message && <p role="status">{message}</p>}
+        {result && (
+          <div>
+            <p>נקראו {result.rowsRead} שורות · תקינות {result.items.length} · נפסלו {result.errors.length} · כפולות {result.duplicates.length} · אזהרות {result.warnings.length}</p>
+            {result.errors.length > 0 && <details open><summary>שגיאות</summary><ul>{result.errors.slice(0, 100).map((e, i) => <li key={i}>שורה {e.row} · {e.field}: {e.message}</li>)}</ul></details>}
+            {result.warnings.length > 0 && <details><summary>אזהרות</summary><ul>{result.warnings.slice(0, 100).map((e, i) => <li key={i}>שורה {e.row} · {e.field}: {e.message}</li>)}</ul></details>}
+            {result.items.length > 0 && (
+              <div className="dp-table-wrap"><table className="dp-table"><thead><tr><th>UIN</th><th>שם</th><th>מותג</th><th>מחיר</th><th>מחיר קודם</th><th>עמלה משוערת</th><th>תמונה</th><th>מאומת</th></tr></thead>
+                <tbody>{result.items.slice(0, 100).map((it) => <tr key={it.external_id}><td dir="ltr">{it.external_id}</td><td dir="auto">{it.name}</td><td>{it.brand ?? "—"}</td><td>{ils(it.price)}</td><td>{ils(it.list_price)}</td><td>{ils(it.commission_amount)}</td><td>{it.image_url ? "כן" : "—"}</td><td>{it.verified_at ? "כן" : "לא"}</td></tr>)}</tbody></table></div>
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="dp-panel" aria-labelledby="ksp-single">
+        <h2 id="ksp-single">הוספת מוצר בודד</h2>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 10 }}>
+          {([["uin", "UIN"], ["name", "שם מוצר"], ["brand", "מותג"], ["model", "דגם"], ["category", "קטגוריה"], ["price", "מחיר רגיל"], ["sale_price", "מחיר מבצע"], ["url", "קישור שותפים"], ["description", "תיאור"]] as const).map(([k, label]) => (
+            <label key={k} className="form-field">{label}<input dir={k === "url" || k === "uin" ? "ltr" : "auto"} value={single[k]} onChange={(e) => setSingle({ ...single, [k]: e.target.value })} /></label>
+          ))}
+        </div>
+        <div style={{ display: "flex", gap: 10, marginTop: 10, flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-light" disabled={busy} onClick={() => run("preview", singleToJson(), "manual")}>בדיקה</button>
+          <button type="button" className="btn btn-primary" disabled={busy || !enabled} onClick={() => run("import", singleToJson(), "manual")}>שמירה כטיוטה</button>
+        </div>
+      </section>
+
+      <section className="dp-panel" aria-labelledby="ksp-offers">
+        <h2 id="ksp-offers">מוצרי KSP ({offers.length})</h2>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
+          <button type="button" className="btn btn-primary" disabled={busy || !selected.length} onClick={() => status("published")}>פרסום ({selected.length})</button>
+          <button type="button" className="btn btn-light" disabled={busy || !selected.length} onClick={() => status("disabled")}>השבתה</button>
+          <button type="button" className="btn btn-light" disabled={busy || !selected.length} onClick={() => status("draft")}>החזרה לטיוטה</button>
+        </div>
+        <p className="dp-muted">עדכון מחיר: ייבאו שוב את אותו UIN עם המחיר החדש וסמנו &quot;בדקתי עכשיו&quot;. שדה ריק לא מוחק ערך קיים.</p>
+        {offers.length === 0 ? <p>אין עדיין מוצרים.</p> : (
+          <div className="dp-table-wrap"><table className="dp-table">
+            <thead><tr><th><input type="checkbox" aria-label="בחירת הכל" checked={all} onChange={(e) => setSelected(e.target.checked ? offers.map((o) => o.id) : [])} /></th><th>UIN</th><th>מוצר</th><th>סטטוס</th><th>מחיר</th><th>מחיר קודם</th><th>אימות מחיר</th><th>עמלה (מנהל)</th><th>קישור</th></tr></thead>
+            <tbody>{offers.map((o) => (
+              <tr key={o.id}>
+                <td><input type="checkbox" aria-label={"בחירת " + o.name} checked={selected.includes(o.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, o.id] : selected.filter((x) => x !== o.id))} /></td>
+                <td dir="ltr">{o.id}</td><td dir="auto">{o.name}{o.brand ? ` · ${o.brand}` : ""}{o.hasImage ? "" : " · ללא תמונה"}</td>
+                <td>{STATUS[o.status]}</td><td>{ils(o.price)}</td><td>{ils(o.listPrice)}</td><td>{PRICE[o.priceStatus]} · {o.verifiedAt}</td>
+                <td>{ils(o.commission)}{o.commissionPercent !== null ? ` (${o.commissionPercent}%)` : ""}</td>
+                <td><a href={o.url} target="_blank" rel="noopener noreferrer nofollow sponsored">פתיחה ב־KSP</a></td>
+              </tr>))}</tbody>
+          </table></div>
+        )}
+      </section>
+
+      <section className="dp-panel" aria-labelledby="ksp-log">
+        <h2 id="ksp-log">יומן פעולות</h2>
+        {log.length === 0 ? <p>אין פעולות עדיין.</p> : <ul>{log.map((l) => <li key={l.id}>{l.at} · {l.action} · {l.count} · <code dir="ltr">{l.detail}</code></li>)}</ul>}
+      </section>
+    </>
+  );
+}

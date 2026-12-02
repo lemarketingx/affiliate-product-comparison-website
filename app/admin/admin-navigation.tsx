@@ -16,11 +16,13 @@ import {
   Menu,
   Megaphone,
   Database,
+  Store,
 } from "lucide-react";
 
 const navigation = [
   ["dashboard", "סקירה כללית", LayoutDashboard],
   ["catalog", "קטלוג, ייבוא ומחירים", Database],
+  ["providers", "ספקים ו־KSP", Store],
   ["products", "בדיקת מוצרים", PackageSearch],
   ["discovery", "Product Scout", Radar],
   ["content", "סטודיו תוכן", FileText],
