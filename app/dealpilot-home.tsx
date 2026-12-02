@@ -21,6 +21,7 @@ import { ProductCard } from "./product-card";
 import HomeMarquee, { type MarqueeItem } from "./home-marquee";
 import { thumbUrl } from "../lib/dealpilot/thumb";
 import { BRAND } from "../lib/brand";
+import { BrandSymbol } from "./public-shell";
 import ProductImage from "./product-image";
 import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
@@ -103,24 +104,23 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
     .filter((s) => s.items.length >= 2)
     .slice(0, 4);
   return <>
-    <section className="bl-wrap sr-cats-wrap" aria-labelledby="sr-cats-title">
-      <div className="bl-section-head"><div><h2 id="sr-cats-title">מה מחפשים היום?</h2></div></div>
-      <div className="dpb-categories" role="list">
+    <section className="bl-wrap tc-cats" aria-labelledby="sr-cats-title">
+      <h2 id="sr-cats-title">מה בא לכם לקנות?</h2>
+      <ul className="tc-cat-row">
       {groups.map((g)=>{
-        const picks = ranked.filter(p => {const b=brandOf(p); return b && (g.brands as readonly string[]).includes(b.slug) && p.image;});
+        const picks = ranked.filter(p => {const b=brandOf(p); return b && (g.brands as readonly string[]).includes(b.slug);});
         if (!picks.length) return null;
         const viaCategory = !(g.key === "audio" || g.key === "charging" || g.key === "vacuum");
         if (viaCategory && !live.has(g.key)) return null;
-        const product = picks[0];
         const Icon = g.icon;
-        const href = g.key === "audio" || g.key === "charging" || g.key === "vacuum" ? "/deals?q="+encodeURIComponent(g.brands[0]) : "/categories/" + g.key;
-        return <Link className="dpb-category" href={href} key={g.key} role="listitem">
-          <span className="dpb-category-copy"><Icon size={19} aria-hidden="true"/><strong>{g.label}</strong><small>{g.sub}</small><span className="dpb-category-button">למוצרים <ArrowUpLeft size={15} aria-hidden="true"/></span></span>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={product.image ?? undefined} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"/>
-        </Link>;
+        const href = viaCategory ? "/categories/" + g.key : "/deals?q="+encodeURIComponent(g.brands[0]);
+        return <li key={g.key}><Link className="tc-cat dpb-category" href={href}>
+          <span className="tc-cat-icon" aria-hidden="true"><Icon size={24} strokeWidth={1.9}/></span>
+          <span className="tc-cat-label">{g.label}</span>
+        </Link></li>;
       })}
-      </div>
+        <li><Link className="tc-cat dpb-category" href="/categories"><span className="tc-cat-icon" aria-hidden="true"><ArrowLeft size={24} strokeWidth={1.9}/></span><span className="tc-cat-label">כל הקטגוריות</span></Link></li>
+      </ul>
     </section>
     {middle}
     <section className="bl-wrap bl-featured" id="products" aria-labelledby="bl-featured-title">
@@ -160,38 +160,52 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
   </>;
 }
 
-async function QuickBrandLinks({ data }: { data: HomeCatalogData }) {
-  const { byCount } = await data;
-  if (!byCount.length) return null;
-  return <div className="sr-quick" aria-label="מותגים מבוקשים">
-    <span>מבוקשים:</span>
-    {byCount.slice(0, 5).map((b) => <Link key={b.slug} href={"/brands/" + b.slug} dir="ltr">{b.name}</Link>)}
+
+/** Real catalog photos for the hero panel: top sellers with images, one per brand. Never stock art. */
+function heroPicks(items: CatalogItem[], n: number, skip = 0) {
+  const seen = new Set<string>(); const out: CatalogItem[] = [];
+  for (const p of [...items].sort((x, y) => (y.orders ?? 0) - (x.orders ?? 0))) {
+    const b = brandOf(p)?.slug ?? p.id;
+    if (!p.image || seen.has(b)) continue;
+    seen.add(b); out.push(p);
+  }
+  return out.slice(skip, skip + n);
+}
+
+async function HeroCollage({ data }: { data: HomeCatalogData }) {
+  const { items } = await data;
+  const picks = heroPicks(items, 5);
+  if (!picks.length) return <div className="tc-collage is-empty" aria-hidden="true"><span className="tc-collage-mark"><BrandSymbol size={88}/></span></div>;
+  return <div className="tc-collage" data-count={picks.length}>
+    {picks.map((p, i) => <Link key={p.id} href={"/products/" + p.id} className={"tc-collage-item is-" + i} aria-label={productDisplayTitle(p.title, brandOf(p)?.name ?? null)}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={thumbUrl(p.image!, i === 0 ? 640 : 350)} alt="" loading={i === 0 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer"/>
+    </Link>)}
   </div>;
 }
 
-/** The two ways to buy, with honest counts. The Israel path never promises products it does not have. */
+/** The two ways to buy. Pictures are real products from each market; the Israel path never promises stock. */
 async function HeroPaths({ data }: { data: HomeCatalogData }) {
   const [{ items }, offers] = await Promise.all([data, getPublicOffers()]);
-  const il = offers.length;
-  return <nav className="tc-paths" aria-label="איפה קונים">
-    <Link href="/deals?market=il" className="tc-path is-il">
-      <span className="tc-path-icon" aria-hidden="true"><MapPin size={22} strokeWidth={2.2}/></span>
-      <span className="tc-path-copy">
-        <strong>קונים בישראל</strong>
-        <span>{il ? `${il.toLocaleString("he-IL")} מוצרים מחנויות בישראל, במחיר שבדקנו` : "חנויות בישראל יופיעו כאן אחרי שנבדוק את המחירים שלהן"}</span>
-        <small>בלי מסי יבוא · אחריות ומשלוח לפי החנות</small>
+  const abroadImgs = heroPicks(items, 3, 5).map((p) => p.image!);
+  const ilImgs = offers.filter((o) => o.image_url).slice(0, 3).map((o) => o.image_url!);
+  const card = (m: "il" | "abroad", provider: string, sub: string, imgs: string[], count: string | null) => {
+    const Icon = m === "il" ? MapPin : Globe;
+    return <Link href={"/deals?market=" + m} className={"tc-path2 is-" + m}>
+      <span className="tc-path2-title"><Icon size={18} strokeWidth={2.4} aria-hidden="true"/>{m === "il" ? "קונים בישראל" : "קונים מחו״ל"}</span>
+      <span className="tc-path2-media" aria-hidden="true">
+        {imgs.length
+          ? imgs.map((src, i) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={i} src={m === "abroad" ? thumbUrl(src) : src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"/>)
+          : <span className="tc-path2-placeholder"><Icon size={44} strokeWidth={1.6}/></span>}
       </span>
-      <ArrowLeft className="tc-path-go" size={20} aria-hidden="true"/>
-    </Link>
-    <Link href="/deals?market=abroad" className="tc-path is-abroad">
-      <span className="tc-path-icon" aria-hidden="true"><Globe size={22} strokeWidth={2.2}/></span>
-      <span className="tc-path-copy">
-        <strong>קונים מחו״ל</strong>
-        <span>{items.length ? `${items.length.toLocaleString("he-IL")} מוצרים מ־AliExpress, מסוננים לפי מותג` : "מוצרי מותגים מ־AliExpress"}</span>
-        <small>הערכת מסי יבוא לכל מוצר · מחיר סופי בקופה</small>
-      </span>
-      <ArrowLeft className="tc-path-go" size={20} aria-hidden="true"/>
-    </Link>
+      <strong dir="ltr">{provider}</strong>
+      <span className="tc-path2-sub">{sub}</span>
+      {count && <small>{count}</small>}
+    </Link>;
+  };
+  return <nav className="bl-wrap tc-paths2" aria-label="איפה קונים">
+    {card("il", "KSP", "מחירים ומוצרים מקומיים", ilImgs, offers.length ? `${offers.length.toLocaleString("he-IL")} מוצרים במחיר שבדקנו` : "מוצרים יופיעו אחרי בדיקת מחיר")}
+    {card("abroad", "AliExpress", "מבצעים ומציאות מחו״ל", abroadImgs, items.length ? `${items.length.toLocaleString("he-IL")} מוצרי מותגים · מחיר סופי בקופה` : "מחיר סופי בקופה")}
   </nav>;
 }
 
@@ -241,25 +255,17 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
     <Suspense fallback={null}><IsraelOffers limit={8} placement="home" title="נבחרים בישראל"/></Suspense>
   </>;
   return <PublicShell><main id="main" className="dpb-main bl-home sr-home">
-    <section className="sr-hero tc-hero" aria-labelledby="bl-hero-title">
-      <div className="bl-wrap sr-hero-grid">
-        <div className="sr-hero-copy">
-          <h1 id="bl-hero-title">בארץ או בחו״ל? <mark>{BRAND.name},</mark> איפה משתלם.</h1>
-          <p className="sr-hero-lead">מוצרים של מותגים מוכרים, עם המחיר שבדקנו ומתי בדקנו אותו, והערכת מסי יבוא כשקונים מחו״ל.</p>
-          <form action="/search" className="sr-hero-search" role="search" aria-label="חיפוש מוצרים">
-            <Search size={20} aria-hidden="true"/>
-            <input name="q" maxLength={80} placeholder="איזה מוצר או מותג מחפשים?" aria-label="חיפוש מוצר או מותג"/>
-            <button type="submit">חיפוש</button>
-          </form>
-          <Suspense fallback={<div className="sr-quick sr-quick-loading" aria-hidden="true"/>}>
-            <QuickBrandLinks data={data}/>
-          </Suspense>
+    <section className="bl-wrap tc-hero2" aria-labelledby="bl-hero-title">
+      <div className="tc-hero-card">
+        <div className="tc-hero-copy">
+          <p className="tc-hero-kicker">קונים חכם. בודקים לפני.</p>
+          <h1 id="bl-hero-title"><span>בארץ או בחו״ל?</span> <span className="tc-hero-hl">{BRAND.name}, איפה משתלם?</span></h1>
+          <p className="tc-hero-lead">מוצרים, מבצעים וכלים לקבלת החלטות קנייה חכמות. לכל מחיר כתוב מתי בדקנו אותו, ולקנייה מחו״ל מצורפת הערכת מסי יבוא.</p>
         </div>
-        <Suspense fallback={<div className="tc-paths" aria-hidden="true"/>}>
-          <HeroPaths data={data}/>
-        </Suspense>
+        <Suspense fallback={<div className="tc-collage is-empty" aria-hidden="true"/>}><HeroCollage data={data}/></Suspense>
       </div>
     </section>
+    <Suspense fallback={<div className="bl-wrap tc-paths2" aria-hidden="true"/>}><HeroPaths data={data}/></Suspense>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען מוצרים…</p>}>
       <HomeCatalog data={data} usdRate={usdRate} middle={middle}/>
     </Suspense>
