@@ -76,7 +76,9 @@ export const accessoryGroups: AccessoryGroup[] = [
   {
     "brand": "Xiaomi",
     "models": [
-      "S10"
+      "S10",
+      "S12",
+      "T12"
     ],
     "accessory": "מטלית שטיפה",
     "query": "mop pad",
