@@ -1,5 +1,5 @@
 import "./offers.css";
-import { type Offer, offerPriceView, PROVIDERS } from "../lib/providers/offers";
+import { type Offer, offerPriceView, observedOfferPrice, PROVIDERS } from "../lib/providers/offers";
 
 const ils = (n: number) => "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 });
 const when = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -10,6 +10,9 @@ const when = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: 
 export function OfferCard({ offer, placement }: { offer: Offer; placement: "home" | "israel" | "deals" | "fit" }) {
   const provider = PROVIDERS[offer.provider];
   const view = offerPriceView(offer);
+  const observed = view.price === null ? observedOfferPrice(offer) : null;
+  const shownPrice = view.price ?? observed;
+  if (shownPrice === null) return null;
   const href = `/go/ksp/${offer.external_id}?placement=${placement}`;
   return (
     <article className="dp-product bl-card dp-offer-card">
@@ -28,8 +31,8 @@ export function OfferCard({ offer, placement }: { offer: Offer; placement: "home
         {offer.model && <p className="bl-card-orders" dir="auto">דגם: {offer.model}</p>}
         <div className="dp-product-price">
           <span>מחיר ב־{provider.name}</span>
-          {view.price !== null ? (
-            <strong dir="ltr">{ils(view.price)}</strong>
+          {shownPrice !== null ? (
+            <strong dir="ltr">{ils(shownPrice)}</strong>
           ) : (
             <strong className="is-none">בדקו מחיר עדכני באתר</strong>
           )}
@@ -37,10 +40,10 @@ export function OfferCard({ offer, placement }: { offer: Offer; placement: "home
         {view.listPrice !== null && view.discountPercent !== null && (
           <p className="dp-offer-was">במקום <s dir="ltr">{ils(view.listPrice)}</s> · {view.discountPercent}% הנחה לפי {provider.name}</p>
         )}
-        <small className={"bl-card-fresh" + (view.price === null ? " is-unknown" : "") + (view.mayHaveChanged ? " is-old" : "")}>
+        <small className={"bl-card-fresh" + (observed !== null ? " is-old" : "") + (view.mayHaveChanged ? " is-old" : "")}>
           {view.price !== null && view.checkedAt
             ? `המחיר נבדק ${when(view.checkedAt)}${view.mayHaveChanged ? " · ייתכן שהשתנה" : ""} · סופי בקופה`
-            : "המחיר האחרון לא נבדק לאחרונה ולכן אינו מוצג"}
+            : `מחיר מממשק השותפים של KSP, נצפה ${when(offer.observed_at!)} · לא אומת בדף המוצר · ייתכן שהשתנה`}
         </small>
         <div className="bl-card-foot">
           <a className="bl-card-action" href={href} rel="sponsored nofollow noopener" target="_blank">לרכישה ב־{provider.name} ←</a>

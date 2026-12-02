@@ -45,7 +45,7 @@ export default async function Deals({ searchParams }: { searchParams: Promise<Re
         {market === "il" ? (
           <section className="bl-wrap bl-featured" aria-label="קטלוג KSP">
             <h1>קונים בישראל</h1>
-            <p>מחירים מוצגים רק לאחר אימות. בדקו מחיר סופי, מלאי ומשלוח אצל KSP.</p>
+            <p>מחירים מממשק השותפים מסומנים בנפרד ממחירים שאומתו בדף המוצר. בדקו מחיר סופי, מלאי ומשלוח אצל KSP.</p>
             <form action="/deals" method="get" className="dp-market-tabs" aria-label="חיפוש מוצרים בישראל">
               <input type="hidden" name="market" value="il" />
               <label>חיפוש מוצר <input name="kspQ" defaultValue={q} maxLength={100} /></label>

@@ -134,11 +134,11 @@ test("public pages and exact UIN lookup go beyond the former 200-product limit",
   const admin=await rpc("dp_offers_admin_page",{limit:100,offset:200,status:"published"});
   assert.equal(admin.total,220); assert.equal(admin.items.length,20);
   assert.equal((await rpc("dp_offers_admin_page",{q:"3219"})).total,1);
-  for(const role of ["anon","authenticated"]) for(const fn of ["dp_offers_public_page","dp_offers_admin_page","dp_offer_publish_catalog_only"])
+  for(const role of ["anon","authenticated"]) for(const fn of ["dp_offers_public_page","dp_offers_admin_page","dp_offer_publish_observed_price_allowed"])
     assert.equal((await db.query("select has_function_privilege($1,$2,'execute') ok",[role,"public."+fn+"(jsonb)"])).rows[0].ok,false);
 });
 
-test("explicit catalog-only publication never exposes an unverified price", async () => {
+test("explicit observed-price publication labels recent provider observations without claiming verification", async () => {
   const {rpc}=await freshDb();
   await rpc("dp_offer_upsert",{provider:"ksp",data_source:"csv",items:[
     item(1001,{verified_at:null,category:"בית חכם",image_url:"https://ksp.co.il/images/1001.jpg"}),
@@ -146,14 +146,16 @@ test("explicit catalog-only publication never exposes an unverified price", asyn
   ]});
   assert.equal((await rpc("dp_offers_public_page",{})).total,0);
   assert.equal((await rpc("dp_offer_set_status",{provider:"ksp",status:"published",ids:["1001"]})).changed,0);
-  assert.deepEqual(await rpc("dp_offer_publish_catalog_only",{provider:"ksp",ids:["1001","1002"]}),{changed:1,requested:2});
+  assert.deepEqual(await rpc("dp_offer_publish_observed_price_allowed",{provider:"ksp",ids:["1001","1002"]}),{changed:1,requested:2});
   const shown=await rpc("dp_offers_public_page",{external_id:"1001"});
   assert.equal(shown.total,1);
-  assert.equal(shown.items[0].price,null); assert.equal(shown.items[0].list_price,null); assert.equal(shown.items[0].verified_at,null);
+  assert.equal(Number(shown.items[0].price),4679); assert.equal(shown.items[0].observed_price_allowed,true); assert.equal(shown.items[0].list_price,null); assert.equal(shown.items[0].verified_at,null);
   assert.equal("commission_amount" in shown.items[0],false);
   assert.equal((await rpc("dp_offers_public",{})).length,0,"verified-price shelves stay unchanged");
+  await rpc("dp_offer_update_prices",{provider:"ksp",items:[{external_id:"1001",price:4679,observed_at:hoursAgo(31),verified_at:null}]});
+  assert.equal((await rpc("dp_offers_public_page",{})).total,0,"expired observed prices disappear");
   await rpc("dp_record_offer_click",{provider:"ksp",external_id:"1001",source:"catalog",page:"/go/ksp"});
   await rpc("dp_offer_set_status",{provider:"ksp",status:"disabled",ids:["1001"]});
   assert.equal((await rpc("dp_offers_public_page",{})).total,0);
-  assert.equal((await rpc("dp_offer_publish_catalog_only",{provider:"ksp",ids:["1001"]})).changed,0);
+  assert.equal((await rpc("dp_offer_publish_observed_price_allowed",{provider:"ksp",ids:["1001"]})).changed,0);
 });

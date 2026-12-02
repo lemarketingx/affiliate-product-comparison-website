@@ -6,7 +6,7 @@ import { kspTemplateCsv, KSP_MAX_INPUT_BYTES, type ImportResult } from "../../..
 
 type Row = {
   id: string; name: string; brand: string | null; model: string | null; status: "draft" | "published" | "disabled";
-  catalogOnly?: boolean;
+  observedPriceAllowed?: boolean;
   price: number | null; listPrice: number | null; priceStatus: "current" | "stale" | "unverified"; verifiedAt: string;
   commission: number | null; commissionPercent: number | null; url: string; hasImage: boolean;
 };
@@ -84,11 +84,11 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
     }
   }
 
-  async function publishWithoutPrice() {
-    if (!selected.length || !window.confirm("לפרסם את המוצרים שנבחרו גם אם אין מחיר מאומת? מחיר לא מאומת לא יוצג. יש לוודא שהפרסום מותר לפי תנאי KSP.")) return;
+  async function publishWithObservedPrice() {
+    if (!selected.length || !window.confirm("לפרסם את המוצרים שנבחרו עם מחיר שנצפה ב-30 השעות האחרונות בממשק השותפים? המחיר יסומן כלא מאומת בדף המוצר. יש לוודא שהפרסום מותר לפי תנאי KSP.")) return;
     setBusy(true); setMessage("");
     try {
-      const r = await post({ action: "catalog_only", ids: selected });
+      const r = await post({ action: "observed_price_allowed", ids: selected });
       setMessage(`אושרו להצגה ${r.changed} מוצרים. ${r.requested-r.changed} לא עמדו בתנאים (קטגוריה, תמונה, קישור או סטטוס).`);
       setSelected([]);
       router.refresh();
@@ -189,7 +189,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
         <h2 id="ksp-offers">מוצרי KSP בעמוד ({offers.length})</h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
           <button type="button" className="btn btn-primary" disabled={busy || !selected.length} onClick={() => status("published")}>פרסום ({selected.length})</button>
-          <button type="button" className="btn btn-light" disabled={busy || !enabled || !selected.length} onClick={publishWithoutPrice}>פרסום ללא מחיר מאומת</button>
+          <button type="button" className="btn btn-light" disabled={busy || !enabled || !selected.length} onClick={publishWithObservedPrice}>פרסום במחיר מממשק השותפים</button>
           <button type="button" className="btn btn-light" disabled={busy || !selected.length} onClick={() => status("disabled")}>השבתה</button>
           <button type="button" className="btn btn-light" disabled={busy || !selected.length} onClick={() => status("draft")}>החזרה לטיוטה</button>
         </div>
@@ -201,7 +201,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
               <tr key={o.id}>
                 <td><input type="checkbox" aria-label={"בחירת " + o.name} checked={selected.includes(o.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, o.id] : selected.filter((x) => x !== o.id))} /></td>
                 <td dir="ltr">{o.id}</td><td dir="auto">{o.name}{o.brand ? ` · ${o.brand}` : ""}{o.hasImage ? "" : " · ללא תמונה"}</td>
-                <td>{STATUS[o.status]}{o.status === "published" && o.catalogOnly ? " · תצוגה גם ללא מחיר" : ""}</td><td>{ils(o.price)}</td><td>{ils(o.listPrice)}</td><td>{PRICE[o.priceStatus]} · {o.verifiedAt}</td>
+                <td>{STATUS[o.status]}{o.status === "published" && o.observedPriceAllowed ? " · מחיר מממשק השותפים" : ""}</td><td>{ils(o.price)}</td><td>{ils(o.listPrice)}</td><td>{PRICE[o.priceStatus]} · {o.verifiedAt}</td>
                 <td>{ils(o.commission)}{o.commissionPercent !== null ? ` (${o.commissionPercent}%)` : ""}</td>
                 <td><a href={o.url} target="_blank" rel="noopener noreferrer nofollow sponsored">פתיחה ב־KSP</a></td>
               </tr>))}</tbody>

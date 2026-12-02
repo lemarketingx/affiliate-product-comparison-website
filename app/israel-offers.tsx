@@ -14,7 +14,7 @@ export async function IsraelOffers({ limit = 8, placement = "home", heading = tr
           <div>
             <p className="sr-eyebrow">קונים בישראל</p>
             <h2 id="dp-israel-title">מוצרים מחנויות בישראל</h2>
-            <p>מוצרים מ־KSP. מחיר מוצג רק לאחר אימות; אחרת בדקו את המחיר בחנות. אחריות, מלאי ומשלוח נבדקים אצל החנות.</p>
+            <p>מוצרים מ־KSP. מחירים מאומתים או מחירים עדכניים שנצפו בממשק השותפים ומסומנים בהתאם. אחריות, מלאי ומשלוח נבדקים אצל החנות.</p>
           </div>
           {placement === "home" && <Link href="/deals?market=il" className="bl-more">לכל המוצרים בישראל</Link>}
         </div>

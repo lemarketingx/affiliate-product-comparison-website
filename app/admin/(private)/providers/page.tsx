@@ -33,7 +33,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
         <div>
           <span className="dp-kicker">PROVIDERS</span>
           <h1>ספקים: AliExpress ו־KSP</h1>
-          <p className="dp-muted">מוצרי KSP נקלטים ידנית מממשק השותפים עד לקבלת מפתח API. כל מוצר נשמר כטיוטה. אפשר לפרסם עם מחיר מאומת, או לאשר במפורש הצגת מוצר ללא מחיר.</p>
+          <p className="dp-muted">מוצרי KSP נקלטים ידנית מממשק השותפים עד לקבלת מפתח API. כל מוצר נשמר כטיוטה. אפשר לפרסם עם מחיר מאומת, או לאשר במפורש הצגת מחיר שנצפה בממשק השותפים.</p>
         </div>
       </header>
       <section className="dp-panel" aria-labelledby="prov-status">
@@ -81,7 +81,7 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
         </nav>
       </section>
       <ProvidersManager key={JSON.stringify([q,status,page])}
-        offers={rows.map((o) => ({ id: o.external_id, name: o.name, brand: o.brand, model: o.model, status: o.status, catalogOnly: o.catalog_only === true, price: o.price === null ? null : Number(o.price), listPrice: o.list_price === null ? null : Number(o.list_price), priceStatus: o.view.status, verifiedAt: fmt(o.verified_at), commission: o.commission_amount === null ? null : Number(o.commission_amount), commissionPercent: o.commission_percent === null ? null : Number(o.commission_percent), url: o.affiliate_url, hasImage: !!o.image_url }))}
+        offers={rows.map((o) => ({ id: o.external_id, name: o.name, brand: o.brand, model: o.model, status: o.status, observedPriceAllowed: o.observed_price_allowed === true, price: o.price === null ? null : Number(o.price), listPrice: o.list_price === null ? null : Number(o.list_price), priceStatus: o.view.status, verifiedAt: fmt(o.verified_at), commission: o.commission_amount === null ? null : Number(o.commission_amount), commissionPercent: o.commission_percent === null ? null : Number(o.commission_percent), url: o.affiliate_url, hasImage: !!o.image_url }))}
         log={(summary?.recent ?? []).map((l) => ({ id: l.id, at: fmt(l.created_at), action: l.action, count: l.count, detail: JSON.stringify(l.detail ?? {}).slice(0, 160) }))}
         enabled={configured && !dbError}
       />

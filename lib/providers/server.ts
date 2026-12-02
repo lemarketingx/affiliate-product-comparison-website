@@ -59,8 +59,8 @@ export async function getPublicOfferById(id: string): Promise<Offer | null> {
 export async function adminOfferPage(input: OfferPageInput & { status?: string } = {}): Promise<OfferPage<AdminOffer>> {
   return (await rpc("dp_offers_admin_page", { ...pageArgs({ ...input, limit: input.limit ?? 100 }), status: input.status ?? "" })) as OfferPage<AdminOffer>;
 }
-export async function publishCatalogOnly(ids: string[]) {
-  const r = (await rpc("dp_offer_publish_catalog_only", { provider: "ksp", ids })) as { changed: number; requested: number };
+export async function publishObservedPrice(ids: string[]) {
+  const r = (await rpc("dp_offer_publish_observed_price_allowed", { provider: "ksp", ids })) as { changed: number; requested: number };
   revalidateTag(OFFERS_TAG, { expire: 0 });
   return r;
 }
