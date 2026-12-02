@@ -19,7 +19,7 @@ export const categories = [
   },
   {
     slug: "home", label: "מותגים לבית", term: "Dreame",
-    terms: ["Dreame", "Roborock", "Yeelight", "Reolink", "Xiaomi home", "Xiaomi Mijia sensor", "Xiaomi smart home hub", "Dreame robot vacuum", "Roborock robot vacuum", "Reolink camera", "Yeelight lamp"],
+    terms: ["Dreame", "Roborock", "Yeelight", "Reolink", "Xiaomi home", "Xiaomi Mijia sensor", "Xiaomi smart home hub", "Dreame robot vacuum", "Roborock robot vacuum", "Xiaomi Robot Vacuum S10 filter B106GL-LW", "Xiaomi Robot Vacuum S10 main brush B106GL-ZX", "Xiaomi Robot Vacuum S10 side brush B106GL-BX", "Xiaomi Robot Vacuum S10 mop pad", "Xiaomi Robot Vacuum S10 brush cover B106GL-ZSZ", "Roborock S7 washable filter", "Roborock S8 washable filter", "Dreame L10s Ultra accessory kit", "Reolink camera", "Yeelight lamp"],
     description: "שואבים, תאורה ומוצרי בית חכם ממותגים מזוהים.",
   },
   {
