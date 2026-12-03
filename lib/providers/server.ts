@@ -154,3 +154,14 @@ export async function recordOfferClick(externalId: string, source: string, page:
     await rpc("dp_record_offer_click", { provider: "ksp", external_id: externalId, source, page });
   } catch {}
 }
+
+export type ClickReport = {
+  days: number; total: number; by_provider: Record<string, number>;
+  by_page: { page: string; clicks: number }[]; by_category: { category: string; clicks: number }[];
+  top_products: { provider: string; product_id: string; name: string | null; category: string | null; clicks: number }[];
+  by_day: { day: string; clicks: number }[];
+};
+/** Outbound clicks by provider, source page, category and product (admin only). A click is not a sale. */
+export async function clickReport(days = 30) {
+  return (await rpc("dp_click_report", { days })) as ClickReport;
+}

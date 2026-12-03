@@ -15,9 +15,14 @@ export const KNOWN_BRANDS = [
   "Godox", "Elgato", "Wacom", "Epson", "Brother", "Intel", "AMD", "Gigabyte", "Cooler Master", "Thermaltake", "NZXT", "Narwal",
   "Deerma", "Kapro", "Wusthof", "Bialetti", "Tramontina", "Keter", "Brita", "Energizer", "Duracell", "Xtreme", "Oppo", "Realme",
   "Motorola", "Nokia", "Honor", "Polar", "Fitbit", "Withings", "Medisana", "Beurer", "Omron", "Gillette", "Wahl", "BaByliss",
+  // Personal care and household brands (added 2026-12-03 with the pharmacy review).
+  "Nivea", "Schwarzkopf", "Garnier", "Neutrogena", "Palmers", "Colgate", "Rexona", "Wella", "Gliss", "Sensodyne", "Elmex", "Pantene",
+  "Head & Shoulders", "Syoss", "TRESemme", "Old Spice", "Vaseline", "Huggies", "Pampers", "Palmolive", "Maybelline", "Revlon",
+  "La Roche-Posay", "Vichy", "Eucerin", "CeraVe", "Indola", "COSRX", "Careline", "Nishman", "Dr. Fischer", "Moraz", "Agiva", "Persil",
+  "Lenor", "Bioderma", "Lancome", "Dove",
 ] as const;
 
-const COMPAT = "תואם|תואמת|תואמים|עבור|ל-|ל־|לסוללת|לסוללות|למצלמת|למצלמות|למכשיר|למכשירי|לטלפון|לשעון|לשעוני|לרובוט|לשואב|לקונסולת|\\bfor|compatible";
+const COMPAT = "תואם|תואמת|תואמים|עבור|(?:^|\\s)ל[-־]|לסוללת|לסוללות|למצלמת|למצלמות|למכשיר|למכשירי|לטלפון|לשעון|לשעוני|לרובוט|לשואב|לקונסולת|\\bfor|compatible";
 const esc = (b: string) => b.replace(/[.+]/g, (c) => "\\" + c);
 
 /** The first known brand in the name (by position, then list order), or null. */

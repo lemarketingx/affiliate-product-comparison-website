@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const b = BRANDS.find(x => x.slug === slug);
-  return { title: (b?.name ?? "מותגים") + " בישראל ומחו״ל | תכל׳ס", description: b ? `מוצרי ${b.name} ב־AliExpress: מחירים בשקלים, זמן בדיקה, נתוני מכירות ספק ומידע לקנייה לישראל.` : "מוצרי מותגים ב־AliExpress", alternates: { canonical: "/brands/" + slug } };
+  return { title: (b?.name ?? "מותגים") + " בישראל ומחו״ל | תכל׳ס", description: b ? `מוצרי ${b.name} בחנויות בישראל ומחו״ל: מחיר בשקלים עם מועד העדכון ומידע לקנייה לישראל.` : "מוצרי מותגים בישראל ומחו״ל", alternates: { canonical: "/brands/" + slug } };
 }
 export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params;
@@ -43,7 +43,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
       <li>מחיר בשקלים עם זמן בדיקה</li>
       <li>אומדן מסי יבוא לכל מוצר</li>
     </ul>}
-    <p className="fp-lead">מוצרי {brand.name} שאותרו ב־AliExpress וסוננו לפי נתוני המוצר והחנות. השוו מחיר בשקלים, בדקו מכירות מדווחות ובחרו את הדגם המתאים. זיהוי מותג אינו אישור מקוריות או מוכר מורשה.</p>
+    <p className="fp-lead">{offers.length > 0 ? <>מוצרי {brand.name} בחנויות בישראל ומחו״ל. </> : null}מוצרי {brand.name} מחו״ל אותרו ב־AliExpress וסוננו לפי נתוני המוצר והחנות. השוו מחיר בשקלים, בדקו מכירות מדווחות ובחרו את הדגם המתאים. זיהוי מותג אינו אישור מקוריות או מוכר מורשה.</p>
     </header>
     <p className="fp-notice is-wait"><ShieldAlert size={18} aria-hidden="true" /> בדקו את שם המוכר, ביקורות הקונים ותנאי משלוח לישראל לפני תשלום.</p>
     {offers.length > 0 && <section className="tc-il-strip" aria-labelledby="tc-brand-il"><div className="bl-section-head"><div><h2 id="tc-brand-il">{brand.name} בחנויות בישראל</h2><p>מוצרי {brand.name} ב־KSP, במחיר שמופיע אצל KSP.</p></div>

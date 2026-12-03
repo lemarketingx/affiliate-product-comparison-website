@@ -6,7 +6,7 @@ import BrandLogo from "../brand-logo";
 import { identifiedProductsCount } from "../../lib/dealpilot/copy";
 import { ArrowUpLeft, ShieldAlert } from "lucide-react";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "מותגים מוכרים ב־AliExpress | תכל׳ס", alternates: { canonical: "/brands" }, description: "מוצרים של מותגים מזוהים ב־AliExpress, עם סינון זהיר ובלי הבטחות לגבי מקוריות או חנויות רשמיות." };
+export const metadata = { title: "מותגים מוכרים בישראל ומחו״ל | תכל׳ס", alternates: { canonical: "/brands" }, description: "מוצרים של מותגים מזוהים בחנויות בישראל (KSP) ומחו״ל (AliExpress), בלי הבטחות לגבי מקוריות או חנויות רשמיות." };
 export default async function BrandsPage() {
   const snapshot = await getCatalog();
   const counts = new Map<string, number>();
@@ -17,7 +17,7 @@ export default async function BrandsPage() {
   const available = BRANDS.filter(b => (counts.get(b.slug) ?? 0) > 0).sort((a, b) => (counts.get(b.slug) ?? 0) - (counts.get(a.slug) ?? 0));
   return <PublicShell><main id="main" className="fp-wrap fp-section fp-brands-page">
     <span className="fp-kicker">מותגים ב־תכל׳ס</span>
-    <h1 className="fp-catalog-title">מותגים ב־AliExpress</h1>
+    <h1 className="fp-catalog-title">מותגים מוכרים</h1>
     <p className="fp-lead">אנחנו מציגים רק מוצרים שמזוהים עם רשימת המותגים שבחרנו, לפי הצלבה של שם המוצר ונתוני הספק. לא בדקנו פיזית מקוריות, ואיננו מתחייבים שמדובר במוכר מורשה.</p>
     <p className="fp-notice is-wait"><ShieldAlert size={18} aria-hidden="true"/> שם מותג או חנות בשם “Official” אינם אישור רשמי. בדקו את זהות המוכר, ביקורות ותנאי משלוח לפני הרכישה.</p>
     {available.length ? <div className="fp-brand-grid">

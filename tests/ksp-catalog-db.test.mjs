@@ -122,13 +122,19 @@ test("an offer whose price was not refreshed for pause_days is paused automatica
 
 test("the TypeScript brand detector matches the SQL one (same list, same decisions)", async () => {
   const { KNOWN_BRANDS, detectBrand } = await import("../lib/providers/brands.ts");
-  const sql = await readFile(new URL("../supabase/migrations/20261203140000_ksp_full_catalog.sql", import.meta.url), "utf8");
+  // The newest migration that defines dp_detect_brand is the one in force.
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  let sql = "";
+  for (const f of (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort()) {
+    const text = await readFile(new URL(f, dir), "utf8");
+    if (text.includes("create or replace function public.dp_detect_brand")) sql = text;
+  }
   const arr = sql.slice(sql.indexOf("unnest(array[") + 13, sql.indexOf("]) with ordinality"));
   assert.deepEqual([...arr.matchAll(/'([^']+)'/g)].map((m) => m[1]), [...KNOWN_BRANDS]);
   const { db } = await freshDb();
   for (const name of ["שואב אבק רובוטי Xiaomi Robot Vacuum 6 Max", "אוזניות Soundcore by Anker", "מגן מסך תואם ל-Samsung Galaxy S24",
     "מטען Jupio לסוללת מצלמה Sony NP-FZ100", "רצועה עבור Apple Watch", "מזגן 1HP", "TP-Link Deco M5", "Oral-B iO 9", "LEGO Technic 42143",
-    "מקרן קול Harman Kardon Aura", "Dreamer Pro Gaming Chair", "case for iPhone by Belkin", "כיסוי ל- Galaxy של Samsung"]) {
+    "מקרן קול Harman Kardon Aura", "Dreamer Pro Gaming Chair", "Nivea - קרם לחות", "שמפו Head & Shoulders", "Dr. Fischer - קרם ידיים", "דאודורנט רול-און Nivea", "כבל ל-Apple Lightning", "case for iPhone by Belkin", "כיסוי ל- Galaxy של Samsung"]) {
     const s = (await db.query("select public.dp_detect_brand($1) b", [name])).rows[0].b;
     assert.equal(detectBrand(name), s, name);
   }

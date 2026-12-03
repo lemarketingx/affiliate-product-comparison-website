@@ -101,12 +101,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="bl-footer-note">
               <strong>השורה התחתונה על השקיפות</strong>
-              <p>חלק מקישורי הקנייה עשויים לזכות אותנו בעמלה. המחיר הסופי ותנאי הרכישה נקבעים ב־AliExpress.</p>
+              <p>חלק מקישורי הקנייה עשויים לזכות אותנו בעמלה. המחיר הסופי ותנאי הרכישה נקבעים בחנות שאליה עוברים (KSP או AliExpress).</p>
             </div>
           </div>
           <div className="bl-footer-bottom">
             <span>© {new Date().getFullYear()} {BRAND.name}</span>
-            <span>אתר ישראלי עצמאי. איננו קשורים ל־AliExpress או למותגים המוצגים.</span>
+            <span>אתר ישראלי עצמאי. איננו קשורים ל־KSP, ל־AliExpress או למותגים המוצגים.</span>
           </div>
         </div>
       </footer>
