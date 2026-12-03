@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useCallback, useState, type CSSProperties } from "react";
+import { balancedWordmarkHeight } from "../lib/brand-wordmark";
 
 /** Real logo files, self-hosted under /public/brands, used only to identify the
  * brand of a listed product (no affiliation implied). Sources and licences:
@@ -64,13 +65,23 @@ const palettes: Record<string, { accent: string; tint: string }> = {
   nothing: { accent: "#111827", tint: "#eef0f3" },
 };
 
-export default function BrandLogo({ slug, name, compact = false, directory = false }: {
+export default function BrandLogo({ slug, name, compact = false, directory = false, balanced = false }: {
   slug: string;
   name: string;
   compact?: boolean;
   directory?: boolean;
+  /** Logo walls: equal optical size for wordmarks, and a plain typographic name (no letter badge) for brands without a logo file. */
+  balanced?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
+  const [wordmarkHeight, setWordmarkHeight] = useState<number | null>(null);
+  // A callback ref also catches images that finished loading before hydration.
+  const measure = useCallback((img: HTMLImageElement | null) => {
+    if (!img || !balanced) return;
+    const apply = () => img.naturalWidth && setWordmarkHeight(balancedWordmarkHeight(img.naturalWidth, img.naturalHeight));
+    if (img.complete) apply();
+    else img.addEventListener("load", apply, { once: true });
+  }, [balanced]);
   const logo = broken ? null : logos[slug];
   const palette = palettes[slug] ?? { accent: "#334155", tint: "#edf2f7" };
   const style = {
@@ -85,9 +96,16 @@ export default function BrandLogo({ slug, name, compact = false, directory = fal
 
   if (logo?.kind === "wordmark")
     return (
-      <span className={"dpb-logo dp-brand-lockup is-wordmark" + (compact ? " is-compact" : "")} style={style} dir="ltr">
+      <span className={"dpb-logo dp-brand-lockup is-wordmark" + (compact ? " is-compact" : "")} style={wordmarkHeight ? { ...style, "--dp-wordmark-h": wordmarkHeight + "px" } as CSSProperties : style} dir="ltr">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="dp-brand-wordmark" src={logo.file} alt={name} height={compact ? 14 : 30} decoding="async" onError={() => setBroken(true)} />
+        <img ref={measure} className="dp-brand-wordmark" src={logo.file} alt={name} height={compact ? 14 : 30} decoding="async" onError={() => setBroken(true)} />
+      </span>
+    );
+
+  if (balanced && !logo)
+    return (
+      <span className="dpb-logo dp-brand-lockup is-type" style={style} dir="ltr">
+        <strong className="dp-brand-name">{name}</strong>
       </span>
     );
 
