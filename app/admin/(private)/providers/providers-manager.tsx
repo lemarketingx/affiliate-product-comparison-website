@@ -6,7 +6,7 @@ import { kspTemplateCsv, KSP_MAX_INPUT_BYTES, type ImportResult } from "../../..
 
 type Row = {
   id: string; name: string; brand: string | null; model: string | null; status: "draft" | "published" | "disabled";
-  price: number | null; listPrice: number | null; priceStatus: "current" | "stale" | "unverified"; verifiedAt: string;
+  price: number | null; listPrice: number | null; priceStatus: "current" | "listed" | "none"; verifiedAt: string;
   commission: number | null; commissionPercent: number | null; url: string; hasImage: boolean;
 };
 type Log = { id: number; at: string; action: string; count: number; detail: string };
@@ -23,7 +23,7 @@ const MODES: Record<Mode, { label: string; help: string; placeholder: string }> 
 };
 
 const STATUS: Record<Row["status"], string> = { draft: "טיוטה", published: "פעיל", disabled: "מושבת" };
-const PRICE: Record<Row["priceStatus"], string> = { current: "מאומת", stale: "אימות פג", unverified: "לא אומת" };
+const PRICE: Record<Row["priceStatus"], string> = { current: "נבדק ב־24 ש׳", listed: "מוצג · לא נבדק לאחרונה", none: "אין מחיר" };
 const ils = (n: number | null) => (n === null ? "—" : "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 }));
 
 async function post(body: unknown) {

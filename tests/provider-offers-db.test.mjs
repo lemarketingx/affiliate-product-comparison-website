@@ -70,13 +70,16 @@ test("AliExpress catalog table and readers are untouched by the migration", asyn
   assert.ok(!cols.includes("provider"));
 });
 
-test("publishing and showing require a verification that has not expired", async () => {
+test("publishing needs a stored price; an old check no longer hides a published offer (owner decision 2026-12-03)", async () => {
   const { rpc } = await freshDb();
-  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "paste", items: [item(1001), item(1002, { verified_at: hoursAgo(100) }), item(1003, { verified_at: hoursAgo(10) })] });
-  assert.deepEqual(await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1001", "1002", "1003"], status: "published", max_age_hours: 72 }), { changed: 2, requested: 3 }, "expired 1002 is refused");
-  assert.deepEqual((await rpc("dp_offers_public", { max_age_hours: 72 })).map((o) => o.external_id).sort(), ["1001", "1003"]);
-  assert.deepEqual((await rpc("dp_offers_public", { max_age_hours: 5 })).map((o) => o.external_id), ["1001"], "a published offer disappears once its verification expires");
-  assert.equal((await rpc("dp_offer_summary", { max_age_hours: 5 })).providers[0].verification_expired, 1);
+  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "paste", items: [item(1001), item(1002, { verified_at: hoursAgo(100) }), item(1003, { verified_at: null }), item(1004, { price: null, list_price: null, verified_at: null })] });
+  assert.deepEqual(await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1001", "1002", "1003", "1004"], status: "published", max_age_hours: 72 }), { changed: 3, requested: 4 }, "1004 has no price and is refused");
+  const pub = await rpc("dp_offers_public", { max_age_hours: 5 });
+  assert.deepEqual(pub.map((o) => o.external_id).sort(), ["1001", "1002", "1003"]);
+  assert.ok(pub.every((o) => !("commission_amount" in o) && !("commission_percent" in o)), "commission never public");
+  assert.equal((await rpc("dp_offer_summary", { max_age_hours: 5 })).providers[0].verification_expired, 1, "admin still sees which checks are old");
+  await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1002"], status: "disabled" });
+  assert.deepEqual((await rpc("dp_offers_public", {})).map((o) => o.external_id).sort(), ["1001", "1003"], "disabled offers are hidden");
 });
 
 test("the stored link must be exactly the affiliate link of the same UIN", async () => {

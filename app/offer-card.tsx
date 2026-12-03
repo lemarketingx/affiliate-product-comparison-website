@@ -5,9 +5,9 @@ import { MarketTag } from "./market-tag";
 const ils = (n: number) => "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 });
 const when = (iso: string) => new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" });
 
-/* A curated offer from an Israeli retailer. Price only when verified recently; a previous price and
-   discount only from the same verified observation. No stock, shipping or warranty claims, and the
-   affiliate commission is never shown to shoppers. */
+/* A curated offer from an Israeli retailer. The provider's stored price is always shown with the time it
+   was last updated (owner decision 2026-12-03); the final price is at the retailer's checkout. No stock,
+   shipping or warranty claims, and the affiliate commission is never shown to shoppers. */
 export function OfferCard({ offer, placement }: { offer: Offer; placement: "home" | "israel" | "deals" | "fit" }) {
   const provider = PROVIDERS[offer.provider];
   const view = offerPriceView(offer);
@@ -40,9 +40,9 @@ export function OfferCard({ offer, placement }: { offer: Offer; placement: "home
           <p className="dp-offer-was">במקום <s dir="ltr">{ils(view.listPrice)}</s> · {view.discountPercent}% הנחה לפי {provider.name}</p>
         )}
         <small className={"bl-card-fresh" + (view.price === null ? " is-unknown" : "") + (view.mayHaveChanged ? " is-old" : "")}>
-          {view.price !== null && view.checkedAt
-            ? `המחיר נבדק ${when(view.checkedAt)}${view.mayHaveChanged ? " · ייתכן שהשתנה" : ""} · סופי בקופה`
-            : "המחיר האחרון לא נבדק לאחרונה ולכן אינו מוצג"}
+          {view.price === null
+            ? `אין מחיר שמור · המחיר באתר ${provider.name}`
+            : `${view.checkedAt ? `מחיר מעודכן ל־${when(view.checkedAt)}` : "מועד העדכון לא ידוע"}${view.mayHaveChanged ? " · ייתכן שהשתנה" : ""} · המחיר הסופי בקופה ב־${provider.name}`}
         </small>
         <div className="bl-card-foot">
           <a className="bl-card-action" href={href} rel="sponsored nofollow noopener" target="_blank">לרכישה ב־{provider.name} ←</a>

@@ -39,6 +39,7 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Never invent prices, discounts, availability, warranty, ratings, sales, savings or official-store status.
 - Never label a USD amount as ILS. Never convert a positive-feedback % into stars.
 - Price refresh is a scheduled, budgeted job — never a provider call per page view.
+- KSP offers (`dp_provider_offers`, owner decision 2026-12-03): the stored KSP price is always shown with its update time and "final price at KSP checkout"; it is not withheld when old. Publishing needs a stored price. The rules above stay for AliExpress.
 
 ## Data policy
 - A product is identified by (source, product_id); upserts only, no duplicates.

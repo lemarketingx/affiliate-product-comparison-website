@@ -97,14 +97,18 @@ test("size and row limits", () => {
   assert.equal(parseDelimited('a;b\n"1;2";3')[1][0], "1;2");
 });
 
-test("offer price policy: verified and recent, discount only with a higher previous price", () => {
+test("offer price policy: stored price always shown with its time, discount only with a higher previous price", () => {
   const h = (n) => new Date(NOW.getTime() - n * 3600_000).toISOString();
-  assert.equal(offerPriceView({ price: 100, list_price: null, verified_at: null }, NOW).status, "unverified");
-  assert.equal(offerPriceView({ price: 100, list_price: 120, verified_at: h(80) }, NOW, 72).price, null, "stale price withheld");
-  const v = offerPriceView({ price: "100", list_price: "125", verified_at: h(2) }, NOW, 72);
+  assert.deepEqual(offerPriceView({ price: null, list_price: 120, verified_at: h(1) }, NOW), { status: "none", price: null, listPrice: null, discountPercent: null, checkedAt: null, mayHaveChanged: false }, "no stored price, no price");
+  const old = offerPriceView({ price: 100, list_price: 120, verified_at: h(80) }, NOW);
+  assert.deepEqual([old.status, old.price, old.mayHaveChanged, old.checkedAt], ["listed", 100, true, h(80)], "old price shown, marked as possibly changed");
+  const imp = offerPriceView({ price: 100, list_price: null, verified_at: null, observed_at: h(20) }, NOW);
+  assert.deepEqual([imp.status, imp.price, imp.checkedAt, imp.mayHaveChanged], ["listed", 100, h(20), true], "never re-checked: import time shown");
+  assert.equal(offerPriceView({ price: 100, list_price: null, verified_at: null }, NOW).checkedAt, null);
+  const v = offerPriceView({ price: "100", list_price: "125", verified_at: h(2) }, NOW);
   assert.deepEqual([v.status, v.price, v.listPrice, v.discountPercent, v.mayHaveChanged], ["current", 100, 125, 20, false]);
   assert.equal(offerPriceView({ price: 100, list_price: 100, verified_at: h(2) }, NOW).discountPercent, null);
-  assert.equal(offerPriceView({ price: 100, list_price: null, verified_at: h(30) }, NOW, 72).mayHaveChanged, true);
+  assert.equal(offerPriceView({ price: 100, list_price: null, verified_at: h(30) }, NOW).mayHaveChanged, true);
   assert.equal(safeOfferUrl({ provider: "ksp", external_id: "1001", affiliate_url: link(1001) }), link(1001));
   for (const bad of ["https://evil.com/x", link(1002), link(1001, "11111"), link(1001) + "?u=https://evil.com", link(1001) + "#x",
     "https://ksp.co.il.evil.com/appkey/22461/item/1001", "https://ksp.co.il/appkey/22461/item/1001/../../evil", "http://ksp.co.il/appkey/22461/item/1001"])
