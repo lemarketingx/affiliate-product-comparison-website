@@ -1,3 +1,4 @@
+import { detectBrand as detectFromName, normalizeBrand } from "../brands.ts";
 // KSP manual import: pure, framework-free (unit tested). Turns a pasted table from the KSP
 // affiliate panel, a CSV export or a JSON array into validated offer drafts. Nothing here
 // fetches anything: no scraping, no undocumented endpoints, no image URLs built from file names.
@@ -33,7 +34,7 @@ export type ImportResult = {
 };
 
 /** Brands the pilot prefers; detection is a whole-word match, so "Dreamer" is not Dreame. */
-export const PREFERRED_BRANDS = ["Xiaomi", "Dreame", "Roborock", "Dyson", "Samsung", "Apple", "Anker", "JBL", "Lenovo", "Bosch", "Makita", "DeWalt"] as const;
+export { KNOWN_BRANDS as PREFERRED_BRANDS } from "../brands.ts";
 
 type Field = keyof KspOfferInput | "regular_price" | "sale_price" | "uin" | "ignore";
 const ALIASES: Record<string, Field> = {};
@@ -132,13 +133,9 @@ export function validateImageUrl(raw: unknown): string | null {
   }
 }
 
+/** The provider's brand when given (spelled as in the curated list), else detected from the name. */
 export function detectBrand(name: string, given: string | null): string | null {
-  if (given) {
-    const hit = PREFERRED_BRANDS.find((b) => b.toLowerCase() === given.toLowerCase());
-    return hit ?? given;
-  }
-  for (const b of PREFERRED_BRANDS) if (new RegExp(`(^|[^A-Za-z])${b}(?![A-Za-z])`, "i").test(name)) return b;
-  return null;
+  return normalizeBrand(given) ?? detectFromName(name);
 }
 
 /** RFC 4180-style parser; delimiter is tab (pasted table), semicolon or comma, read from the header line. */

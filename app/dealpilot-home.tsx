@@ -1,6 +1,5 @@
 import { IsraelOffers } from "./israel-offers";
-import { getPublicOffers } from "../lib/providers/server";
-import { offerPriceView } from "../lib/providers/offers";
+import { getOfferPage } from "../lib/providers/server";
 import { OfferCard } from "./offer-card";
 import { GUIDES } from "../lib/preflight/guides";
 import { visibility } from "../lib/preflight/approvals";
@@ -186,7 +185,8 @@ async function HeroCollage({ data }: { data: HomeCatalogData }) {
 
 /** The two ways to buy. Pictures are real products from each market; the Israel path never promises stock. */
 async function HeroPaths({ data }: { data: HomeCatalogData }) {
-  const [{ items }, offers] = await Promise.all([data, getPublicOffers()]);
+  const [{ items }, il] = await Promise.all([data, getOfferPage({}, 3)]);
+  const offers = il.items;
   const abroadImgs = heroPicks(items, 3, 5).map((p) => p.image!);
   const ilImgs = offers.filter((o) => o.image_url).slice(0, 3).map((o) => o.image_url!);
   const card = (m: "il" | "abroad", provider: string, sub: string, imgs: string[], count: string | null) => {
@@ -204,16 +204,16 @@ async function HeroPaths({ data }: { data: HomeCatalogData }) {
     </Link>;
   };
   return <nav className="bl-wrap tc-paths2" aria-label="איפה קונים">
-    {card("il", "KSP", "מחירים ומוצרים מקומיים", ilImgs, offers.length ? `${offers.length.toLocaleString("he-IL")} מוצרים במחיר שבדקנו` : "מוצרים יופיעו אחרי בדיקת מחיר")}
+    {card("il", "KSP", "מחירים ומוצרים מקומיים", ilImgs, il.total ? `${il.total.toLocaleString("he-IL")} מוצרים מ־KSP` : "מוצרים מחנויות בישראל")}
     {card("abroad", "AliExpress", "מבצעים ומציאות מחו״ל", abroadImgs, items.length ? `${items.length.toLocaleString("he-IL")} מוצרי מותגים · מחיר סופי בקופה` : "מחיר סופי בקופה")}
   </nav>;
 }
 
-/** Discounts from Israeli stores, only when the previous price came from the same verified check. */
+/** Discounts from Israeli stores: only where KSP itself listed a higher previous price. */
 async function IsraelDiscounts() {
-  const offers = (await getPublicOffers()).filter((o) => offerPriceView(o).discountPercent !== null);
-  if (!offers.length) return null;
-  return <div className="bl-grid tc-deals-grid">{offers.slice(0, 4).map((o) => <OfferCard key={o.provider + ":" + o.external_id} offer={o} placement="home"/>)}</div>;
+  const { items } = await getOfferPage({ sale: true, sort: "discount" }, 4);
+  if (!items.length) return null;
+  return <div className="bl-grid tc-offer-grid tc-deals-grid">{items.map((o) => <OfferCard key={o.provider + ":" + o.external_id} offer={o} placement="home"/>)}</div>;
 }
 
 const TOOLS = [
@@ -245,7 +245,7 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
   const data = catalog.then(({ items }) => summarizeCatalog(items));
   const middle = <>
     <section className="bl-wrap tc-hot" aria-labelledby="tc-hot-title">
-      <div className="bl-section-head"><div><h2 id="tc-hot-title">מבצעים חמים</h2><p>הנחות מחנויות בישראל שבדקנו, ומבצעי AliExpress לקונים בישראל.</p></div><Link href="/promotions" className="bl-more">לכל המבצעים</Link></div>
+      <div className="bl-section-head"><div><h2 id="tc-hot-title">מבצעים חמים</h2><p>הנחות שמופיעות ב־KSP לפי המחיר הקודם שלה, ומבצעי AliExpress לקונים בישראל.</p></div><Link href="/promotions" className="bl-more">לכל המבצעים</Link></div>
       <Suspense fallback={null}><IsraelDiscounts/></Suspense>
       <div className="dp-promotion-home">
         {/* Below the fold now: no placeholder banner, so a streamed fallback never duplicates the real one. */}
@@ -258,7 +258,6 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
     <section className="bl-wrap tc-hero2" aria-labelledby="bl-hero-title">
       <div className="tc-hero-card">
         <div className="tc-hero-copy">
-          <p className="tc-hero-kicker">קונים חכם. בודקים לפני.</p>
           <h1 id="bl-hero-title"><span>בארץ או בחו״ל?</span> <span className="tc-hero-hl">{BRAND.name}, איפה משתלם?</span></h1>
           <p className="tc-hero-lead">מוצרים, מבצעים וכלים לקבלת החלטות קנייה חכמות. לכל מחיר כתוב מתי בדקנו אותו, ולקנייה מחו״ל מצורפת הערכת מסי יבוא.</p>
         </div>

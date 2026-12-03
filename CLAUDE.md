@@ -39,7 +39,7 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Never invent prices, discounts, availability, warranty, ratings, sales, savings or official-store status.
 - Never label a USD amount as ILS. Never convert a positive-feedback % into stars.
 - Price refresh is a scheduled, budgeted job — never a provider call per page view.
-- KSP offers (`dp_provider_offers`, owner decision 2026-12-03): the stored KSP price is always shown with its update time and "final price at KSP checkout"; it is not withheld when old. Publishing needs a stored price. The rules above stay for AliExpress.
+- KSP offers (`dp_provider_offers`, owner decisions 2026-12-03): the stored KSP price is always shown (never as "verified"); source, update time and the affiliate disclosure appear once per listing (`OfferListingNote`), not on every card. Previous price and discount only when KSP gave a higher list price. An offer whose price was not refreshed for `DEALPILOT_OFFER_PAUSE_DAYS` (default 14) leaves the storefront automatically; admin is alerted from 7 days. Publishing needs price, KSP image, valid name, category and a non-restricted product (`dp_offer_publish_eligible`; pharmacy, tobacco, vape, adult, weapons, alcohol are held). The catalog is paged in the DB (48/page, `dp_offers_public_page`); never load the whole catalog into a page. The rules above stay for AliExpress.
 
 ## Data policy
 - A product is identified by (source, product_id); upserts only, no duplicates.

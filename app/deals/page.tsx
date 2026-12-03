@@ -6,19 +6,28 @@ import { BRANDS } from "../../lib/dealpilot/brands";
 import { parseViewParams } from "../../lib/aliexpress/catalog-view";
 import { PublicShell } from "../public-shell";
 import { MarketListing } from "../market-listing";
-export const metadata: Metadata = {
-  title: "מוצרי מותגים בישראל ומחו״ל | מחירים שנבדקו | תכל׳ס",
-  description: "מוצרים של מותגים מוכרים מחנויות בישראל ומ־AliExpress: מחיר שנבדק ומועד הבדיקה, והערכת מסי יבוא כשקונים מחו״ל.",
-  alternates: { canonical: "/deals" },
+const BASE_META: Metadata = {
+  title: "מוצרי מותגים בישראל ומחו״ל | תכל׳ס",
+  description: "מוצרים מחנויות בישראל (KSP) ומ־AliExpress: מחיר מהחנות, מועד העדכון, והערכת מסי יבוא כשקונים מחו״ל.",
 };
+/* Only the unfiltered lists are indexed. Filtered, sorted and paged views stay crawlable (follow) but out
+   of the index, so tens of thousands of thin combinations never compete with the real pages. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const raw = await searchParams;
+  const market = typeof raw.market === "string" ? raw.market : "";
+  const extra = Object.keys(raw).filter((k) => k !== "market");
+  if (market === "il") return { ...BASE_META, title: "קונים בישראל: מוצרים מ־KSP | תכל׳ס", alternates: { canonical: "/deals?market=il" }, ...(extra.length ? { robots: { index: false, follow: true } } : {}) };
+  return { ...BASE_META, alternates: { canonical: "/deals" }, ...(extra.length || market === "abroad" ? { robots: { index: false, follow: true } } : {}) };
+}
 export const dynamic = "force-dynamic";
 export default async function Deals({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [catalog, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
-  const params = parseViewParams(await searchParams, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));
+  const raw = await searchParams;
+  const params = parseViewParams(raw, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));
   return (
     <PublicShell>
       <main id="main">
-        <MarketListing base="/deals" params={params} catalog={catalog} usdRate={usdRate} />
+        <MarketListing base="/deals" params={params} raw={raw} catalog={catalog} usdRate={usdRate} />
       </main>
     </PublicShell>
   );

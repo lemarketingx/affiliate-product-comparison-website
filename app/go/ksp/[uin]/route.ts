@@ -17,7 +17,7 @@ export async function GET(request: Request, context: { params: Promise<{ uin: st
   const params = new URL(request.url).searchParams;
   const source = safeSource(params.get("source"));
   const placement = params.get("placement");
-  const page = placement && ["home", "israel", "fit", "deals"].includes(placement) ? "/go/ksp/" + placement : "/go/ksp";
+  const page = placement && ["home", "israel", "fit", "deals", "search", "brand"].includes(placement) ? "/go/ksp/" + placement : "/go/ksp";
   try { after(() => recordOfferClick(uin, source, page)); } catch { void recordOfferClick(uin, source, page); }
   const response = NextResponse.redirect(url, 307);
   response.headers.set("Cache-Control", "no-store, max-age=0");

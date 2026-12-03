@@ -44,7 +44,6 @@ export function ProductCard({ item, eager = false, usdRate = null }: { item: Cat
           </Link>
         </h3>
         <div className="dp-product-price">
-          <span>מחיר שדווח מ־AliExpress</span>
           {item.price ? (
             <strong dir="ltr">{formatMoney(item.price, item.currency)}</strong>
           ) : (
@@ -62,7 +61,7 @@ export function ProductCard({ item, eager = false, usdRate = null }: { item: Cat
         {item.priceStatus !== undefined && (
           <small className={"bl-card-fresh" + (fresh && item.price ? "" : " is-unknown") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " is-old" : "")}>
             {item.price
-              ? (fresh ?? "זמן הבדיקה אינו ידוע") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " · ייתכן שהשתנה" : "") + " · סופי בקופה"
+              ? (fresh ?? "זמן הבדיקה אינו ידוע") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " · ייתכן שהשתנה" : "")
               : "המחיר האחרון לא עדכני ולכן אינו מוצג"}
           </small>
         )}

@@ -25,7 +25,6 @@ export type Offer = {
   observed_at: string | null;
   verified_at: string | null;
   published_at?: string | null;
-  observed_price_allowed?: boolean;
 };
 export type AdminOffer = Offer & {
   commission_percent: number | string | null;
@@ -98,10 +97,3 @@ export function safeOfferUrl(o: Pick<Offer, "provider" | "affiliate_url" | "exte
   }
 }
 
-/** Separately approved price observed in the affiliate panel; never equated with verification. */
-export function observedOfferPrice(o: Offer, now = new Date()): number | null {
-  if (!o.observed_price_allowed || !o.observed_at) return null;
-  const age = (now.getTime() - new Date(o.observed_at).getTime()) / 3600000;
-  const price = Number(o.price);
-  return Number.isFinite(age) && age >= -1 && age <= 30 && Number.isFinite(price) && price > 0 ? price : null;
-}

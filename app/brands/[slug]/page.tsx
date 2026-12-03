@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { getPublicOffers } from "../../../lib/providers/server";
-import { filterOffers } from "../../../lib/providers/market";
+import { getOfferPage } from "../../../lib/providers/server";
 import { OfferCard } from "../../offer-card";
 import { notFound } from "next/navigation";
 import { BRANDS, identifyListedBrand } from "../../../lib/dealpilot/brands";
@@ -19,15 +18,15 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const b = BRANDS.find(x => x.slug === slug);
-  return { title: (b?.name ?? "מותגים") + " ב־AliExpress | תכל׳ס", description: b ? `מוצרי ${b.name} ב־AliExpress: מחירים בשקלים, זמן בדיקה, נתוני מכירות ספק ומידע לקנייה לישראל.` : "מוצרי מותגים ב־AliExpress", alternates: { canonical: "/brands/" + slug } };
+  return { title: (b?.name ?? "מותגים") + " בישראל ומחו״ל | תכל׳ס", description: b ? `מוצרי ${b.name} ב־AliExpress: מחירים בשקלים, זמן בדיקה, נתוני מכירות ספק ומידע לקנייה לישראל.` : "מוצרי מותגים ב־AliExpress", alternates: { canonical: "/brands/" + slug } };
 }
 export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { slug } = await params;
   const view = parseViewParams(await searchParams, categories.map((c) => c.slug));
   const brand = BRANDS.find(x => x.slug === slug);
   if (!brand) notFound();
-  const [snap, rate, allOffers] = await Promise.all([getCatalog(), getUsdRate(), getPublicOffers()]);
-  const offers = filterOffers(allOffers, { brandName: brand.name });
+  const [snap, rate, ilPage] = await Promise.all([getCatalog(), getUsdRate(), getOfferPage({ brand: brand.name }, 8)]);
+  const offers = ilPage.items;
   const items = snap.items.filter(x => identifyListedBrand(x)?.slug === slug);
   const origin = siteOrigin();
   const ld = [breadcrumbJsonLd(origin, [{ name: "בית", path: "/" }, { name: "מותגים", path: "/brands" }, { name: brand.name, path: "/brands/" + slug }]),
@@ -47,8 +46,9 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     <p className="fp-lead">מוצרי {brand.name} שאותרו ב־AliExpress וסוננו לפי נתוני המוצר והחנות. השוו מחיר בשקלים, בדקו מכירות מדווחות ובחרו את הדגם המתאים. זיהוי מותג אינו אישור מקוריות או מוכר מורשה.</p>
     </header>
     <p className="fp-notice is-wait"><ShieldAlert size={18} aria-hidden="true" /> בדקו את שם המוכר, ביקורות הקונים ותנאי משלוח לישראל לפני תשלום.</p>
-    {offers.length > 0 && <section className="tc-il-strip" aria-labelledby="tc-brand-il"><div className="bl-section-head"><div><h2 id="tc-brand-il">{brand.name} בחנויות בישראל</h2><p>מחיר שבדקנו ומועד הבדיקה. אחריות ומשלוח נבדקים אצל החנות.</p></div></div>
-      <div className="bl-grid">{offers.map((o) => <OfferCard key={o.provider + ":" + o.external_id} offer={o} placement="deals" />)}</div></section>}
+    {offers.length > 0 && <section className="tc-il-strip" aria-labelledby="tc-brand-il"><div className="bl-section-head"><div><h2 id="tc-brand-il">{brand.name} בחנויות בישראל</h2><p>מוצרי {brand.name} ב־KSP, במחיר שמופיע אצל KSP.</p></div>
+      {ilPage.total > offers.length && <Link className="bl-more" href={"/deals?market=il&brand=" + encodeURIComponent(brand.name)}>לכל {ilPage.total.toLocaleString("he-IL")} המוצרים בישראל</Link>}</div>
+      <div className="bl-grid tc-offer-grid">{offers.map((o) => <OfferCard key={o.provider + ":" + o.external_id} offer={o} placement="brand" />)}</div></section>}
     {items.length > 0 && offers.length > 0 && <h2 className="tc-abroad-title">{brand.name} מחו״ל (AliExpress)</h2>}
     {items.length ? <CatalogBrowser snapshot={snap} usdRate={rate} params={view} base={"/brands/" + slug} lockedBrand={slug} hideHead />
       : <div className="fp-empty"><h2>לא נמצאו כרגע מוצרים שעברו את בדיקת המותג</h2><p>לא נציג מוצרים ממוכרים לא מזוהים רק כדי למלא את העמוד.</p><Link href="/brands">לכל המותגים</Link></div>}
