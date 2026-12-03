@@ -29,7 +29,7 @@ const navigation = [
   ["content", "סטודיו תוכן", FileText],
   ["banners", "באנרים וקמפיינים", Megaphone],
   ["channels", "ערוצי הפצה", Radio],
-  ["clicks", "קליקים יוצאים", MousePointerClick],
+  ["clicks", "ביצועים וקליקים", MousePointerClick],
   ["orders", "הזמנות ועמלות", ReceiptText],
   ["automations", "אוטומציות", Workflow],
   ["settings", "הגדרות", Settings2],

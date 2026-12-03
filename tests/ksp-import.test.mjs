@@ -131,3 +131,17 @@ test("KSP order report: Hebrew headers and statuses, duplicates, unknown statuse
   assert.deepEqual([r.duplicates, r.errors.map((e) => e.field)], [["123456"], ["status"]]);
   assert.equal(parseKspReport("order_id,status,commission\nX9,paid,12.5\n").items[0].commission, 12.5);
 });
+
+test("Hebrew quote marks never cut a product name (מ\"ל, ס''מ, stray quotes in a quoted field)", () => {
+  // A non-escaping export: a quoted field with a bare quote inside it.
+  const csv = `uin,name,price,url\n436066,"משקפת 10x42 מ"מ Bushnell",199,${link(436066)}\n500694,מועך תפו”א 33 ס''מ Naaman,7,${link(500694)}\n`;
+  const r = parseKspImport(csv, { now: NOW });
+  assert.deepEqual(r.items.map((i) => i.name), ["משקפת 10x42 מ״מ Bushnell", "מועך תפו״א 33 ס״מ Naaman"]);
+  // Excel-style escaping still works, and a quote at the end of a quoted field still closes it.
+  assert.equal(parseDelimited('a\tb\n1\t"בושם 10 מ""ל"\t')[1][1], 'בושם 10 מ"ל');
+  assert.equal(parseDelimited('a,b\n"x, y",2')[1][0], "x, y");
+  // A name already cut at the source is flagged, not silently imported as complete.
+  const cut = parseKspImport(`uin,name,price,url\n349526,משטח החתלה 58X80 ס,99,${link(349526)}\n`, { now: NOW });
+  assert.equal(cut.items.length, 1);
+  assert.ok(cut.warnings.some((w) => w.field === "name"));
+});

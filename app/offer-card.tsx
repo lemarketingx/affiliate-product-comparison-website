@@ -2,6 +2,7 @@ import "./offers.css";
 import { type Offer, offerPriceView, PROVIDERS } from "../lib/providers/offers";
 import { MarketTag } from "./market-tag";
 import ProductImage from "./product-image";
+import { hebrewGershayim } from "../lib/providers/text";
 
 const ils = (n: number) => "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 });
 
@@ -15,6 +16,7 @@ export function OfferCard({ offer, placement, eager = false }: { offer: Offer; p
   const view = offerPriceView(offer);
   if (view.price === null) return null;
   const href = `/go/ksp/${offer.external_id}?placement=${placement}`;
+  const name = hebrewGershayim(offer.name);
   const discount = view.discountPercent;
   return (
     <article className="dp-product bl-card dp-offer-card">
@@ -30,7 +32,7 @@ export function OfferCard({ offer, placement, eager = false }: { offer: Offer; p
           <MarketTag market={provider.market} provider={provider.name} />
         </div>
         <h3 dir="auto">
-          <a href={href} rel="sponsored noopener" target="_blank" aria-label={`${offer.name}, ${ils(view.price)} ב־${provider.name} (נפתח בחלון חדש)`}>{offer.name}</a>
+          <a href={href} rel="sponsored noopener" target="_blank" aria-label={`${name}, ${ils(view.price)} ב־${provider.name} (נפתח בחלון חדש)`}>{name}</a>
         </h3>
         <div className="tc-offer-price">
           <strong dir="ltr">{ils(view.price)}</strong>

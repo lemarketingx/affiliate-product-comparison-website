@@ -39,12 +39,13 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Never invent prices, discounts, availability, warranty, ratings, sales, savings or official-store status.
 - Never label a USD amount as ILS. Never convert a positive-feedback % into stars.
 - Price refresh is a scheduled, budgeted job — never a provider call per page view.
-- KSP offers (`dp_provider_offers`, owner decisions 2026-12-03): the stored KSP price is always shown (never as "verified"); source, update time and the affiliate disclosure appear once per listing (`OfferListingNote`), not on every card. Previous price and discount only when KSP gave a higher list price. An offer whose price was not refreshed for `DEALPILOT_OFFER_PAUSE_DAYS` (default 14) leaves the storefront automatically; admin is alerted from 7 days. Publishing needs price, KSP image, valid name, category and a non-restricted product (`dp_offer_publish_eligible`; pharmacy, tobacco, vape, adult, weapons, alcohol are held). The catalog is paged in the DB (48/page, `dp_offers_public_page`); never load the whole catalog into a page. The rules above stay for AliExpress.
+- KSP offers (`dp_provider_offers`, owner decisions 2026-12-03): the stored KSP price is always shown (never as "verified"); source, update time and the affiliate disclosure appear once per listing (`OfferListingNote`), not on every card. Previous price and discount only when KSP gave a higher list price. An offer whose price was not refreshed for `DEALPILOT_OFFER_PAUSE_DAYS` (default 14) leaves the storefront automatically; admin is alerted from 7 days. Publishing needs price, KSP image, valid name, category and a non-restricted product (`dp_offer_publish_eligible`; pharmacy, tobacco, vape, adult, weapons, alcohol are held). The catalog is paged in the DB (48/page, `dp_offers_public_page`); never load the whole catalog into a page. Owner decisions 2026-12-03: a previous price above 4× the price (discount > 75%) is never shown (stored, not displayed; `discount_pct` is null). Pharmacy offers publish only for known care brands without medical terms (`dp_offer_care_brand`, `dp_offer_medical`). KSP links are `rel="sponsored noopener"` (KSP requires follow links: never add nofollow). KSP images are not stored locally without KSP's written approval. Never scrape KSP or bypass its geo-block. The rules above stay for AliExpress.
 
 ## Data policy
 - A product is identified by (source, product_id); upserts only, no duplicates.
 - Quality before quantity: never relax `publicRejections` to hit the 50/day target; report the shortfall.
 - Clicks ≠ conversions ≠ commissions. Only provider-verified reports may be shown as revenue.
+- Views for CTR (`dp_page_views` via `POST /api/view`) are anonymous daily counts: no IP, cookie, user agent or visitor id.
 
 ## Testing requirements
 - Every change: typecheck + unit tests + build. UI changes: Playwright/browser screenshots at 320–1920px.

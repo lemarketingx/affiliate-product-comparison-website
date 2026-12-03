@@ -1,4 +1,5 @@
 import { detectBrand as detectFromName, normalizeBrand } from "../brands.ts";
+import { hebrewGershayim, looksTruncated } from "../text.ts";
 // KSP manual import: pure, framework-free (unit tested). Turns a pasted table from the KSP
 // affiliate panel, a CSV export or a JSON array into validated offer drafts. Nothing here
 // fetches anything: no scraping, no undocumented endpoints, no image URLs built from file names.
@@ -148,6 +149,8 @@ export function parseDelimited(text: string): string[][] {
     const c = text[i];
     if (quoted) {
       if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      // A quote that does not end the field (מ"ל inside a quoted name from a non-escaping export) is kept as text.
+      else if (c === '"' && !(i + 1 >= text.length || text[i + 1] === delim || text[i + 1] === "\n" || text[i + 1] === "\r")) cell += c;
       else if (c === '"') quoted = false;
       else cell += c;
     } else if (c === '"' && cell === "") quoted = true;
@@ -224,8 +227,10 @@ export function parseKspImport(text: string, options: { now?: Date; verifiedNow?
       out.duplicates.push(uinRaw);
       return warn("uin", "UIN כפול בקובץ; נשמרה השורה הראשונה.");
     }
-    const name = text("name", 200);
+    const rawName = text("name", 200);
+    const name = rawName ? hebrewGershayim(rawName) : rawName;
     if (!name || name.length < 2) return issue("name", "חסר שם מוצר.");
+    if (looksTruncated(name)) warn("name", "השם נראה קטוע אחרי מספר ויחידה (למשל \"50 מ\"), כנראה בגלל גרשיים בקובץ המקור. המוצר יישמר כטיוטה עד ייבוא עם שם מלא.");
 
     const regular = parsePrice(v.regular_price);
     const sale = parsePrice(v.sale_price);

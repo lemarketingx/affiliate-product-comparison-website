@@ -28,6 +28,7 @@ import BrandLogo from "../../brand-logo";
 import { BrandCompare, brandCompareRows } from "../../brand-compare";
 import { listingProductType, productDisplayTitle } from "../../../lib/dealpilot/product-titles";
 import { reviewedVariantLabel } from "../../../lib/preflight/accessory-fit";
+import { ViewBeacon } from "../../view-beacon";
 export const dynamic = "force-dynamic";
 const MAIN_PURCHASE_ID = "product-purchase-link";
 export async function generateMetadata({
@@ -138,6 +139,7 @@ export default async function Product({
   return (
     <PublicShell>
       <main id="main" className="bl-page bl-product">
+        {hasLink && <ViewBeacon page="/go" product={p.id} />}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
