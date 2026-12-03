@@ -138,6 +138,12 @@ test("a KSP image that fails to load (blocked outside Israel, removed, 403) fall
     const box = await cards.first().locator(".bl-card-media").boundingBox();
     expect(box!.height).toBeGreaterThan(100);
     await expect(cards.first().locator(".bl-img-fallback b")).toHaveText("Anker");
+    // The home page "buy in Israel" path card drops failed thumbnails and keeps its placeholder.
+    await page.goto(BASE + "/");
+    const path = page.locator(".tc-path2.is-il .tc-path2-media");
+    await expect(path).toBeVisible();
+    await expect(path.locator(".tc-path2-placeholder")).toBeVisible();
+    expect(await path.locator("img").count()).toBe(0);
     await context.close();
   }
 });

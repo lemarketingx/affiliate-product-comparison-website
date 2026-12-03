@@ -27,6 +27,7 @@ import { freshnessLabel } from "../lib/catalog-store/price-view";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
 import { HomePromotions } from "./promotion-products";
+import { PathThumbs } from "./path-thumbs";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
@@ -194,9 +195,8 @@ async function HeroPaths({ data }: { data: HomeCatalogData }) {
     return <Link href={"/deals?market=" + m} className={"tc-path2 is-" + m}>
       <span className="tc-path2-title"><Icon size={18} strokeWidth={2.4} aria-hidden="true"/>{m === "il" ? "קונים בישראל" : "קונים מחו״ל"}</span>
       <span className="tc-path2-media" aria-hidden="true">
-        {imgs.length
-          ? imgs.map((src, i) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={i} src={m === "abroad" ? thumbUrl(src) : src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"/>)
-          : <span className="tc-path2-placeholder"><Icon size={44} strokeWidth={1.6}/></span>}
+        <PathThumbs srcs={imgs.map((src) => (m === "abroad" ? thumbUrl(src) : src))}
+          placeholder={<span className="tc-path2-placeholder"><Icon size={44} strokeWidth={1.6}/></span>}/>
       </span>
       <strong dir="ltr">{provider}</strong>
       <span className="tc-path2-sub">{sub}</span>
