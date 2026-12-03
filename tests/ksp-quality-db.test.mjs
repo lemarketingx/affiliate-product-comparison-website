@@ -59,11 +59,11 @@ test("a name cut off after a number and unit (\"100 מ\") is held as bad_name", 
   assert.deepEqual(pub, ["7002"]);
 });
 
-test("a stale price hides the offer but never deletes it; a fresh price shows it again", async () => {
+test("a stale price keeps the offer visible; a fresh price updates it", async () => {
   const { db, rpc } = await freshDb();
   await seed(rpc, [row(8001, "Gliss - שמפו - נפח 400 מ''ל", { observed_at: daysAgo(30), price: 25 })]);
   await rpc("dp_offer_set_status", { provider: "ksp", ids: ["8001"], status: "published" });
-  assert.equal((await rpc("dp_offers_public_page", {})).total, 0, "hidden after 14 days without a price update");
+  assert.equal((await rpc("dp_offers_public_page", {})).total, 1, "visible after 30 days without a price update");
   const kept = (await db.query("select status, price::text, name from public.dp_provider_offers where external_id = '8001'")).rows[0];
   assert.deepEqual(kept, { status: "published", price: "25.00", name: "Gliss - שמפו - נפח 400 מ''ל" }, "row, price and status are kept");
   await seed(rpc, [row(8001, "Gliss - שמפו - נפח 400 מ''ל", { observed_at: daysAgo(0), price: 22 })]);
