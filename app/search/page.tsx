@@ -8,8 +8,10 @@ import { MarketListing } from "../market-listing";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "חיפוש | תכל׳ס", robots: { index: false, follow: true } };
 export default async function Search({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [catalog, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
   const raw = await searchParams;
+  const [catalog, usdRate] = raw.market === "il"
+    ? [{ items: [], fetchedAt: null, available: false, partial: false }, null] as const
+    : await Promise.all([getCatalog(), getUsdRate()]);
   const params = parseViewParams(raw, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));
   return (
     <PublicShell>
