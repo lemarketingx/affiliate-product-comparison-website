@@ -5,8 +5,110 @@
 .dp-offer-was{font-size:13px;color:var(--bl-ink-2,#44474d);margin:2px 0}
 .dp-offer-was s{color:var(--bl-muted,#6b6e73)}
 .dp-offer-disclosure{font-size:12.5px;color:var(--bl-muted,#6b6e73);margin-top:6px}
-.dp-market-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 6px}
-.dp-market-tabs a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--bl-line,#d9d9d2);font-weight:700;font-size:15px;color:var(--bl-ink,#121417);text-decoration:none;background:#fff}
-.dp-market-tabs a[aria-current="page"]{background:var(--bl-ink,#121417);color:#fff;border-color:var(--bl-ink,#121417)}
-.dp-market-tabs a:focus-visible{outline:3px solid #997300;outline-offset:2px}
 .dp-market-empty{border:1px dashed #c5c5bd;border-radius:16px;padding:24px;text-align:center;margin:16px 0}
+.dp-offer-brand{font-size:13px;font-weight:800;letter-spacing:.01em;color:var(--bl-ink,#121417)}
+
+/* V2 market switch + empty state */
+.tc-market-switch{display:flex;flex-wrap:wrap;gap:8px;margin-block:18px 4px}
+.tc-market-switch a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--bl-line,#d9d9d2);font-weight:700;font-size:15px;color:var(--bl-ink,#121417);text-decoration:none;background:#fff}
+.tc-market-switch a:hover{border-color:var(--bl-ink,#121417)}
+.tc-market-switch a[aria-current="page"]{background:var(--bl-ink,#121417);color:#fff;border-color:var(--bl-ink,#121417)}
+.tc-market-switch a.is-il:not([aria-current]){color:var(--tc-il)}
+.tc-market-switch a.is-abroad:not([aria-current]){color:var(--tc-abroad)}
+.tc-market-switch a:focus-visible{outline:3px solid #997300;outline-offset:2px}
+.tc-empty{border:1px dashed #c5c5bd;border-radius:16px;padding:clamp(20px,4vw,36px);display:grid;gap:10px;max-width:720px}
+.tc-empty h2{font-size:clamp(20px,2.4vw,24px);line-height:1.25}
+.tc-empty p{color:var(--bl-ink-2,#44474d);max-width:62ch}
+.tc-empty-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.tc-il-strip{margin-top:18px}
+.tc-empty .fp-btn{min-height:44px;display:inline-flex;align-items:center}
+.bl-catalog .tc-empty .fp-btn-ghost{background:#fff;color:var(--bl-ink,#121417) !important;border:1px solid var(--bl-ink,#121417)}
+.tc-abroad-title{font-size:clamp(20px,2.4vw,26px);margin-top:28px}
+@media (max-width:720px){
+  .tc-market-switch{flex-wrap:nowrap;overflow-x:auto;gap:6px;margin-block:10px 0;scrollbar-width:none}
+  .tc-market-switch::-webkit-scrollbar{display:none}
+  .tc-market-switch a{flex:none;min-height:40px;padding:6px 14px;font-size:14.5px}
+}
+
+/* ---------- Clean commercial offer card (brief 2026-12-03) ---------- */
+.dp-offer-card .bl-card-media{position:relative}
+.dp-offer-card .bl-card-body{display:flex;flex-direction:column;gap:8px}
+.dp-offer-card h3{min-height:2.8em}
+.tc-off{position:absolute;inset-block-start:10px;inset-inline-start:10px;background:var(--bl-hl);color:var(--bl-ink);font:700 13px/1 var(--bl-mono);padding:6px 8px;border-radius:8px;letter-spacing:-.01em}
+.tc-offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;border-top:1px dashed var(--bl-line);padding-top:10px;margin-top:auto}
+.tc-offer-price strong{font:700 22px/1 var(--bl-mono);letter-spacing:-.02em;color:var(--bl-ink);font-variant-numeric:tabular-nums}
+.tc-offer-price s{font:500 14px/1 var(--bl-mono);color:var(--bl-muted);font-variant-numeric:tabular-nums}
+.dp-offer-card .bl-card-foot{margin-top:2px}
+.tc-buy{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:10px;font:700 15px/1 var(--bl-sans);text-decoration:none;color:#fff;background:var(--tc-il,#1e4fb8);transition:background-color .15s ease}
+.tc-buy.is-abroad{background:var(--tc-abroad,#a2420f)}
+.bl-card:hover .tc-buy.is-il{background:#173f94}
+.bl-card:hover .tc-buy.is-abroad{background:#86360c}
+.dp-offer-card .tc-market{flex:none}
+.tc-listing-note{font-size:13px;color:var(--bl-muted);margin:0 0 12px;line-height:1.5}
+.tc-listing-note a{color:var(--bl-ink-2);text-underline-offset:3px}
+@media (max-width:420px){
+  .tc-offer-price strong{font-size:19px}
+  .tc-buy{font-size:14px;min-height:42px}
+  .dp-offer-card .bl-card-body{padding:10px 10px 12px}
+}
+
+/* ---------- Israel catalog: chips, filters, results, pager ---------- */
+.tc-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-block:4px 12px;margin-inline:-2px}
+.tc-chips::-webkit-scrollbar{display:none}
+.tc-chips a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--bl-line);background:#fff;color:var(--bl-ink);font:600 14px/1 var(--bl-sans);text-decoration:none;white-space:nowrap}
+.tc-chips a:hover{border-color:var(--bl-ink)}
+.tc-chips a[aria-current="page"]{background:var(--bl-ink);color:#fff;border-color:var(--bl-ink)}
+.tc-chip-n{font:500 12px/1 var(--bl-mono);color:var(--bl-muted)}
+.tc-chips a[aria-current="page"] .tc-chip-n{color:#d6d6d0}
+.tc-filters{display:grid;gap:10px;margin-bottom:14px}
+.tc-f-row{display:flex;gap:8px}
+.tc-f-q{flex:1;min-width:0}
+.tc-filters input[type=search],.tc-filters input[type=number],.tc-filters select{width:100%;min-height:46px;border:1px solid #cfcfc6;border-radius:10px;padding:8px 12px;font:400 16px var(--bl-sans);background:#fff;color:var(--bl-ink)}
+.tc-filters input:focus-visible,.tc-filters select:focus-visible,.tc-filters button:focus-visible,.tc-filters summary:focus-visible,.tc-chips a:focus-visible,.tc-pager a:focus-visible{outline:3px solid var(--tc-il,#1e4fb8);outline-offset:2px}
+.tc-f-go,.tc-f-apply{min-height:46px;padding:0 20px;border:0;border-radius:10px;background:var(--bl-ink);color:#fff;font:700 15px var(--bl-sans);cursor:pointer;white-space:nowrap}
+.tc-f-go:hover,.tc-f-apply:hover{background:#000}
+.tc-f-more{background:#fff;border:1px solid var(--bl-line);border-radius:var(--bl-r)}
+.tc-f-more summary{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;font:600 15px var(--bl-sans);cursor:pointer;list-style:none}
+.tc-f-more summary::-webkit-details-marker{display:none}
+.tc-f-more summary::after{content:"";width:8px;height:8px;border:solid var(--bl-ink-2);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;transition:transform .15s ease}
+.tc-f-more[open] summary::after{transform:rotate(-135deg)}
+.tc-f-badge{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--bl-hl);font:700 12px var(--bl-mono);color:var(--bl-ink)}
+.tc-f-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:4px 14px 14px;align-items:end}
+.tc-f-grid label,.tc-f-grid fieldset{display:grid;gap:4px;margin:0;min-width:0}
+.tc-f-grid label>span,.tc-f-grid legend{font:600 12.5px/1.2 var(--bl-sans);color:var(--bl-ink-2);padding:0}
+.tc-f-grid fieldset{border:0;padding:0;grid-template-columns:1fr 1fr;column-gap:6px}
+.tc-f-grid fieldset legend{grid-column:1/-1;margin-bottom:4px}
+.tc-f-sale{display:flex !important;align-items:center;gap:8px;min-height:46px;font:600 14px var(--bl-sans)}
+.tc-f-sale input{width:20px;height:20px;accent-color:var(--bl-ink)}
+.tc-f-actions{display:flex;align-items:center;gap:14px;grid-column:span 3}
+.tc-f-clear{font-size:14px;color:var(--bl-ink-2);text-underline-offset:3px;white-space:nowrap}
+.tc-results-head{display:grid;gap:2px;margin-bottom:12px}
+.tc-count{margin:0;font-size:15px;color:var(--bl-ink-2)}
+.tc-count strong{font:700 16px var(--bl-mono);color:var(--bl-ink)}
+.tc-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
+.tc-pager ol{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap;justify-content:center}
+.tc-pager a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--bl-line);background:#fff;color:var(--bl-ink);font:600 15px var(--bl-sans);text-decoration:none}
+.tc-pager ol a{font-family:var(--bl-mono);font-variant-numeric:tabular-nums}
+.tc-pager a:hover{border-color:var(--bl-ink)}
+.tc-pager a[aria-current="page"]{background:var(--bl-ink);color:#fff;border-color:var(--bl-ink)}
+.tc-pager li[aria-hidden]{min-width:20px;text-align:center;color:var(--bl-muted)}
+@media (max-width:1023px){
+  .tc-f-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tc-f-actions{grid-column:1/-1}
+}
+@media (max-width:560px){
+  .tc-f-grid{grid-template-columns:1fr}
+  .tc-f-go{padding:0 14px}
+  .tc-pager ol li:not(:has([aria-current])):not(:first-child):not(:last-child){display:none}
+  .tc-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+/* Shared card and catalog styles set link/button colours with deeper selectors; keep the actions legible. */
+.bl-card .bl-card-foot a.tc-buy,.bl-card .bl-card-foot a.tc-buy:hover,.bl-card .bl-card-foot a.tc-buy:visited{color:#fff}
+.tc-filters button.tc-f-go,.tc-filters button.tc-f-apply{color:#fff;background:var(--bl-ink)}
+.tc-filters button.tc-f-go:hover,.tc-filters button.tc-f-apply:hover{background:#000}
+/* Two-column phone grid: brand and provider tag stack instead of clipping; the tag keeps only "KSP". */
+.dp-offer-card .bl-card-top{flex-wrap:wrap;gap:4px 8px;min-width:0}
+@media (max-width:560px){
+  .dp-offer-card .tc-market > span:not(:nth-of-type(1)){display:none}
+  .dp-offer-card .tc-market{padding-inline:6px}
+}

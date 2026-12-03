@@ -9,16 +9,16 @@ import "./bottomline.css";
 import "./showroom.css";
 
 export const metadata: Metadata = {
-  title: "DealPilot | מותגים מוכרים ומחירים שנבדקו ב־AliExpress",
+  title: "תכל׳ס | מותגים מוכרים ומחירים שנבדקו ב־AliExpress",
   description:
     "מוצרי מותגים ב־AliExpress עם מחיר בשקלים, בדיקות מחיר לאורך זמן והערכת מסי יבוא לישראל. משווים נתונים לפני שקונים. המחיר הסופי נקבע בקופה.",
   metadataBase: new URL(siteOrigin()),
   openGraph: {
-    title: "DealPilot | בודקים מחיר לפני שקונים",
+    title: "תכל׳ס | בודקים מחיר לפני שקונים",
     description: "מחירים בשקלים, בדיקות לאורך זמן והערכת מסי יבוא למוצרי מותגים מ־AliExpress. בדקו את הפרטים לפני קנייה.",
     locale: "he_IL",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "DealPilot: מותגים שאתם מכירים. בודקים לפני שקונים." }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "תכל׳ס: מותגים שאתם מכירים. בודקים לפני שקונים." }],
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   robots: { index: true, follow: true },

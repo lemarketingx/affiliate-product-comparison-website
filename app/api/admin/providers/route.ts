@@ -3,7 +3,7 @@ import { allowRequest } from "../../../../lib/dealpilot/rate-limit";
 import { sameRequestOrigin } from "../../../../lib/dealpilot/request-origin";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
 import { KSP_MAX_INPUT_BYTES, parseKspImport, parseKspPriceUpdate, parseKspReport } from "../../../../lib/providers/ksp/import";
-import { logOfferErrors, saveOffers, saveReports, setOfferStatus, updateOfferPrices } from "../../../../lib/providers/server";
+import { logOfferErrors, publishEligible, saveOffers, saveReports, setOfferStatus, updateOfferPrices } from "../../../../lib/providers/server";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -49,6 +49,10 @@ export async function POST(request: Request) {
       if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
       const saved = result.items.length ? await saveReports(result.items) : { inserted: 0, updated: 0 };
       return Response.json({ ...result, saved }, { headers });
+    }
+    if (body.action === "publish_eligible") {
+      if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);
+      return Response.json(await publishEligible(), { headers });
     }
     if (body.action === "status") {
       if (!storeConfigured()) return fail("STORE_NOT_CONFIGURED", 503);

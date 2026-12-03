@@ -1,0 +1,123 @@
+import { test, expect, type BrowserContext } from "@playwright/test";
+import { encode } from "next-auth/jwt";
+
+// Port 3105: fixture Supabase (pglite running every real migration). A KSP catalog larger than the
+// former 200-product limit is imported through the admin API, published with the eligibility batch and
+// browsed: search, filters, sort, paging beyond page 4, exact price, affiliate redirect and no leak of
+// commission or admin data. TEST FIXTURE data, not live evidence.
+const BASE = "http://127.0.0.1:3105";
+test.describe.configure({ mode: "serial" });
+
+async function asAdmin(context: BrowserContext) {
+  const value = await encode({
+    secret: process.env.DEALPILOT_QA_SECRET!,
+    token: { name: "QA administrator", email: "qa@example.invalid", adminGithubId: "123" },
+    maxAge: 600,
+  });
+  await context.addCookies([{ name: "next-auth.session-token", value, domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax" }]);
+}
+
+const N = 260;
+const uin = (i: number) => String(700000 + i);
+function csv(from: number, to: number) {
+  const rows = ["uin,name,category,price,sale_price,commission_percent,url,image"];
+  for (let i = from; i < to; i++) {
+    const sale = i % 10 === 0;
+    const price = 100 + i;
+    rows.push([uin(i), `TEST FIXTURE מטען קיר מהיר ${i} Anker`, "מחשבים וסלולר", sale ? price + 50 : price, sale ? price : "", 4,
+      `https://ksp.co.il/appkey/22461/item/${uin(i)}`, `https://img.ksp.co.il/item/${uin(i)}/b_1.jpg`].join(","));
+  }
+  return rows.join("\n");
+}
+
+test("admin imports a 260+ product KSP catalog and publishes every eligible draft", async ({ context, request }) => {
+  await asAdmin(context);
+  const post = (data: unknown) => context.request.post(BASE + "/api/admin/providers", { data, headers: { Origin: BASE } });
+  for (const [a, b] of [[0, 200], [200, N]] as const) {
+    const r = await post({ action: "import", format: "csv", text: csv(a, b) });
+    expect(r.ok(), await r.text()).toBeTruthy();
+  }
+  const extra = await post({ action: "import", format: "csv", text: [
+    "uin,name,category,price,url,image",
+    `799001,TEST FIXTURE שואב אבק רובוטי Dreame L10,מוצרי חשמל,2500,https://ksp.co.il/appkey/22461/item/799001,https://img.ksp.co.il/item/799001/b_1.jpg`,
+    `799002,TEST FIXTURE שמפו לשיער,פארם,30,https://ksp.co.il/appkey/22461/item/799002,https://img.ksp.co.il/item/799002/b_1.jpg`,
+    `799003,TEST FIXTURE פריט בלי תמונה,לבית,99,https://ksp.co.il/appkey/22461/item/799003,`,
+  ].join("\n") });
+  expect(extra.ok()).toBeTruthy();
+  const pub = await (await post({ action: "publish_eligible" })).json();
+  expect(pub.published).toBeGreaterThanOrEqual(N + 1);
+  expect(pub.held.restricted).toBeGreaterThanOrEqual(1);
+  expect(pub.held.no_image).toBeGreaterThanOrEqual(1);
+  // The public API never accepts the admin action without a session.
+  expect((await request.post(BASE + "/api/admin/providers", { data: { action: "publish_eligible" }, headers: { Origin: BASE }, maxRedirects: 0 })).status()).not.toBe(200);
+});
+
+test("the Israel catalog shows real totals, pages beyond the first 200 and the stored price", async ({ page }) => {
+  await page.goto(BASE + "/deals?market=il");
+  await expect(page.getByRole("heading", { level: 1, name: "קונים בישראל" })).toBeVisible();
+  const count = page.locator(".tc-count strong");
+  const total = Number((await count.textContent())!.replace(/[^\d]/g, ""));
+  expect(total).toBeGreaterThanOrEqual(N + 1);
+  await expect(page.locator(".tc-offer-grid article")).toHaveCount(48);
+  // No per-card price notes; one listing-level note with the disclosure link.
+  await expect(page.getByText("ייתכן שהמחיר השתנה")).toHaveCount(0);
+  await expect(page.getByText("המחיר לא אומת")).toHaveCount(0);
+  await expect(page.locator(".tc-listing-note").getByRole("link", { name: "גילוי נאות" })).toHaveAttribute("href", "/disclosure");
+  // Page 5 holds products 193–240: beyond the former 200 limit.
+  await page.goto(BASE + "/deals?market=il&sort=price_asc&page=5");
+  await expect(page.locator(".tc-offer-grid article")).toHaveCount(48);
+  const card = page.locator(".tc-offer-grid article").filter({ hasText: "מהיר 231 " });
+  await expect(card).toHaveCount(1);
+  await expect(card.locator(".tc-offer-price strong")).toHaveText("₪331");
+  await expect(card.locator(".tc-offer-price s")).toHaveCount(0);
+  const sale = page.locator(".tc-offer-grid article").filter({ hasText: "מהיר 200 " });
+  await expect(sale.locator(".tc-offer-price strong")).toHaveText("₪300");
+  await expect(sale.locator(".tc-offer-price s")).toHaveText("₪350");
+  await expect(sale.locator(".tc-off")).toHaveText("−14%");
+  await expect(page.locator("a[rel=prev]")).toHaveAttribute("href", /page=4/);
+  // Commission and admin fields never reach the public HTML.
+  const html = await page.content();
+  for (const k of ["commission", "hold_reason", "appkey/22461"]) expect(html, k).not.toContain(k);
+});
+
+test("search, category, brand, price range and sale filters are server-side and live in the URL", async ({ page }) => {
+  await page.goto(BASE + "/deals?market=il&q=" + encodeURIComponent("שואב רובוטי"));
+  await expect(page.locator(".tc-offer-grid article")).toHaveCount(1);
+  await expect(page.locator(".tc-offer-grid article")).toContainText("Dreame");
+  await page.goto(BASE + "/deals?market=il&tc=appliances");
+  await expect(page.locator(".tc-offer-grid article")).toHaveCount(1);
+  await page.goto(BASE + "/deals?market=il&brand=Anker&min=200&max=229");
+  await expect(page.locator(".tc-count strong")).toHaveText("30");
+  await page.goto(BASE + "/deals?market=il&sale=1&sort=discount");
+  await expect(page.locator(".tc-count strong")).toHaveText("26");
+  await expect(page.locator(".tc-offer-grid .tc-off").first()).toBeVisible();
+  // The filter form submits to the same URL state.
+  await page.goto(BASE + "/deals?market=il");
+  await page.getByRole("searchbox", { name: "חיפוש מוצר בישראל" }).fill("Dreame");
+  await page.getByRole("search", { name: "חיפוש וסינון מוצרים בישראל" }).getByRole("button", { name: "חיפוש", exact: true }).click();
+  await expect(page).toHaveURL(/market=il.*q=Dreame/);
+  await expect(page.locator(".tc-offer-grid article")).toHaveCount(1);
+  // Restricted and incomplete products stay drafts.
+  await page.goto(BASE + "/deals?market=il&q=" + encodeURIComponent("שמפו"));
+  await expect(page.locator(".tc-offer-grid article")).toHaveCount(0);
+});
+
+test("a product beyond the first 200 redirects to its stored KSP affiliate link", async ({ request }) => {
+  const r = await request.get(BASE + "/go/ksp/" + uin(250) + "?placement=israel", { maxRedirects: 0 });
+  expect([302, 303, 307, 308]).toContain(r.status());
+  expect(r.headers().location).toBe("https://ksp.co.il/appkey/22461/item/" + uin(250));
+  // A draft (restricted) product never redirects.
+  const held = await request.get(BASE + "/go/ksp/799002", { maxRedirects: 0 });
+  expect(held.status()).toBe(404);
+});
+
+test("admin sees catalog health, filters by issue and pages server-side", async ({ context, page }) => {
+  await asAdmin(context);
+  await page.goto(BASE + "/admin/providers");
+  await expect(page.getByRole("heading", { name: "מצב קטלוג KSP" })).toBeVisible();
+  await expect(page.locator(".dp-kpi").first()).toContainText(/\d/);
+  await page.goto(BASE + "/admin/providers?issue=restricted");
+  await expect(page.getByText(/סה״כ 1 מוצרים בתוצאות/)).toBeVisible();
+  await page.goto(BASE + "/admin/providers?status=published&page=3");
+  await expect(page.getByText(/עמוד 3 מתוך/)).toBeVisible();
+});

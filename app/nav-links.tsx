@@ -1,25 +1,31 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
+// Provider-neutral navigation: where you buy first, then how you browse.
 const LINKS = [
-  { href: "/brands", label: "מותגים", mobile: "מותגים" },
-  { href: "/deals", label: "מוצרי מותגים", mobile: "מוצרי מותגים" },
-  { href: "/promotions", label: "מבצעים", mobile: "מבצעי AliExpress" },
+  { href: "/deals", market: "all", label: "הכל", mobile: "כל המוצרים" },
+  { href: "/deals?market=il", market: "il", label: "קונים בישראל", mobile: "קונים בישראל" },
+  { href: "/deals?market=abroad", market: "abroad", label: "קונים מחו״ל", mobile: "קונים מחו״ל" },
+  { href: "/promotions", label: "מבצעים", mobile: "מבצעים" },
   { href: "/categories", label: "קטגוריות", mobile: "כל הקטגוריות" },
+  { href: "/brands", label: "מותגים", mobile: "מותגים" },
   { href: "/missions", label: "כלי קנייה", mobile: "כלי קנייה ומחשבונים" },
-  { href: "/guides", label: "מדריכים", mobile: "מדריכים" },
 ] as const;
 
 /** Main navigation with the current section marked (aria-current). */
 export default function NavLinks({ mobile = false }: { mobile?: boolean }) {
   const path = usePathname() ?? "/";
+  const market = useSearchParams()?.get("market") ?? "all";
   return (
     <>
       {LINKS.map((l) => {
-        const active = path === l.href || path.startsWith(l.href + "/") || (l.href === "/missions" && (path === "/autopilot" || path.startsWith("/compare/")));
+        const base = l.href.split("?")[0];
+        const active = "market" in l
+          ? path === "/deals" && (market === "il" || market === "abroad" ? market : "all") === l.market
+          : path === base || path.startsWith(base + "/") || (base === "/missions" && (path === "/autopilot" || path.startsWith("/compare/")));
         return (
-          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined}>
+          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={"market" in l && l.market !== "all" ? "is-market is-" + l.market : undefined}>
             {mobile ? l.mobile : l.label}
           </Link>
         );

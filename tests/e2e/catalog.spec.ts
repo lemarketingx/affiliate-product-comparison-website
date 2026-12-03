@@ -42,6 +42,8 @@ test("brand-only products: no generic products, 24 per page, filters, search and
   expect(taxLabels).toHaveLength(24);
   expect(taxLabels.every((t) => /פטור ממסים|קרוב לתקרת הפטור|צפוי מע"מ 18%|מע"מ 18% וייתכן מכס/.test(t))).toBe(true);
   await expect(page.locator(".fp-tax-note")).toContainText("תקרת הפטור הכללית היא 75$");
+  // V2: the tax-exempt filter sits with the price range under "מחיר ומסים" (keeps the first product in the first phone screen).
+  await page.locator(".fp-price-range summary").first().click();
   await page.getByText(/רק מוצרים פטורים ממסים/).click();
   await page.getByRole("button", { name: "סינון", exact: true }).click();
   await expect(page).toHaveURL(/tax=exempt/);

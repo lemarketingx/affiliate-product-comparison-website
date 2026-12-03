@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "תנאי שימוש | DealPilot",
+  title: "תנאי שימוש | תכל׳ס",
   alternates: { canonical: "/terms" },
 };
 import { PublicShell } from "../public-shell";
@@ -10,7 +10,7 @@ export default function Terms() {
         <article className="fp-prose">
           <h1>תנאי שימוש</h1>
           <p>
-            DealPilot הוא אתר גילוי ותוכן בגרסת פיתוח. השימוש במידע מצריך בדיקה
+            תכל׳ס הוא אתר גילוי ותוכן בגרסת פיתוח. השימוש במידע מצריך בדיקה
             עצמאית של פרטי המוצר אצל הספק.
           </p>
           <h2>מידע משתנה</h2>
@@ -21,7 +21,7 @@ export default function Terms() {
           <h2>עסקאות חיצוניות</h2>
           <p>
             כל רכישה נעשית ישירות בפלטפורמה החיצונית וכפופה לתנאיה ולתנאי המוכר.
-            DealPilot אינו צד להזמנה ואינו מספק שירותי סליקה או משלוח.
+            תכל׳ס אינו צד להזמנה ואינו מספק שירותי סליקה או משלוח.
           </p>
           <h2>מצב פיתוח</h2>
           <p>

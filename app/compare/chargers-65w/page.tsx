@@ -13,7 +13,7 @@ import { ComparisonTable } from "./comparison-table";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "השוואת מטעני USB-C 65W לקנייה בישראל | DealPilot",
+  title: "השוואת מטעני USB-C 65W לקנייה בישראל | תכל׳ס",
   description: "השוואת מטעני 65W ממותגים, מחירים בשקלים וזמן הבדיקה, עם מדריך לבחירת תקע וכבל ומחשבון לקנייה מחו״ל.",
   alternates: { canonical: "/compare/chargers-65w" },
 };

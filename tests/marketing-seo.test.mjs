@@ -25,12 +25,14 @@ test("marketing copy avoids promising exact checkout price or universally verifi
   const [home, product, shell] = await Promise.all([
     source("app/dealpilot-home.tsx"), source("app/products/[id]/page.tsx"), source("app/public-shell.tsx"),
   ]);
-  assert.match(home, /קונים עם יותר מידע/);
-  assert.match(home, /מחירים שנבדקו/);
+  // V2 hero: a question, not a promise. The page never claims to be the cheapest.
+  assert.match(home, /בארץ או בחו״ל\?/);
+  assert.match(home, /המחיר שבדקנו/);
+  assert.doesNotMatch(home, /הזול ביותר|המחיר הכי זול|הכי משתלם/);
   assert.match(product, /בדיקת מחיר ב־AliExpress/);
   assert.match(product, /המחיר הסופי והמשלוח מופיעים בקופה של AliExpress/);
   assert.match(product, /productDisplayTitle/);
-  assert.match(home, /המחיר הסופי נקבע בקופה/);
+  assert.match(home, /מחיר סופי בקופה/);
   assert.doesNotMatch(home, /המחיר האמיתי/);
   assert.doesNotMatch(home, /הקישור נבדק ומוביל לאותו מוצר/);
   assert.doesNotMatch(product, /הקישור נבדק ומוביל לאותו מוצר/);

@@ -4,7 +4,7 @@ import { PublicShell } from "../public-shell";
 import { visibleTypes } from "../../lib/preflight";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "מחשבונים ותוכניות קנייה לישראל | DealPilot", description: "מחשבון עלות יבוא, מחשבוני אחסון וסוללות, ותוכניות קנייה לפי הצורך שלכם.", alternates: { canonical: "/missions" } };
+export const metadata = { title: "מחשבונים ותוכניות קנייה לישראל | תכל׳ס", description: "מחשבון עלות יבוא, מחשבוני אחסון וסוללות, ותוכניות קנייה לפי הצורך שלכם.", alternates: { canonical: "/missions" } };
 
 export default function Missions() {
   const types = visibleTypes();

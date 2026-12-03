@@ -38,7 +38,7 @@ export default function CampaignShowcase({ campaigns, banners, now = Date.now() 
               <h3>פסטיבל הקניות הגדול של AliExpress</h3>
               <p>על פי הודעת AliExpress לארה״ב, אירוע 11.11 מתקיים בין 1 ל־18 בנובמבר 2026. ההטבות, המחירים והמשלוח בישראל עשויים להיות שונים.</p>
               <div className="fp-campaign-actions">
-                <Link href="/deals" className="fp-campaign-button">גלו מוצרים ב־DealPilot <ArrowUpLeft size={17} aria-hidden="true" /></Link>
+                <Link href="/deals" className="fp-campaign-button">גלו מוצרים ב־תכל׳ס <ArrowUpLeft size={17} aria-hidden="true" /></Link>
                 <a href="https://www.prnewswire.com/news-releases/aliexpress-celebrates-11-11-global-shopping-festival-november-118-with-mega-deals-as-brand-marks-its-first-anniversary-302923157.html" target="_blank" rel="noopener noreferrer" className="fp-campaign-source">להודעה הרשמית</a>
               </div>
               <span className="fp-campaign-scope">המוצרים באתר אינם בהכרח משתתפים בהנחות האירוע</span>

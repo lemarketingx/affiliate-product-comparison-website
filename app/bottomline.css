@@ -735,3 +735,30 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
   }
   .dp-promotion-banner p { font-size: 13px; }
 }
+
+/* ---------- Markets (V2): where you buy. Subtle: blue = in Israel, orange = abroad. ---------- */
+:root {
+  --tc-il: #1e4fb8; --tc-il-tint: #eef3ff; --tc-il-line: #cfdcfa;
+  --tc-abroad: #a2420f; --tc-abroad-tint: #fff3ea; --tc-abroad-line: #f4d2bc;
+}
+.tc-market { display: inline-flex; align-items: center; gap: 5px; justify-self: start; width: fit-content; max-width: 100%;
+  font-size: 12.5px; font-weight: 700; line-height: 1.2; padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.tc-market > span { white-space: nowrap; }
+.tc-market.is-il { color: var(--tc-il); background: var(--tc-il-tint); border-color: var(--tc-il-line); }
+.tc-market.is-abroad { color: var(--tc-abroad); background: var(--tc-abroad-tint); border-color: var(--tc-abroad-line); }
+.bl-card .tc-market { margin: 2px 0 4px; }
+.fp-price-range { display: inline-block; min-width: 0; }
+.fp-price-range summary { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid var(--bl-line, #d9d9d2); border-radius: 10px; background: #fff; font-size: 15px; font-weight: 600; cursor: pointer; list-style: none; white-space: nowrap; }
+.fp-price-range summary::-webkit-details-marker { display: none; }
+.fp-price-range summary::after { content: "▾"; margin-inline-start: 8px; font-size: 12px; }
+.fp-price-range[open] summary::after { content: "▴"; }
+.fp-price-range summary:focus-visible { outline: 3px solid #997300; outline-offset: 2px; }
+.fp-price-inputs { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+.fp-price-range input { width: 100px; min-height: 44px; font-size: 16px; padding: 8px 10px; border: 1px solid var(--bl-line, #d9d9d2); border-radius: 10px; background: #fff; color: var(--bl-ink, #121417); }
+.fp-price-range input:focus-visible { outline: 3px solid #997300; outline-offset: 1px; }
+.fp-price-range .fp-tax-toggle { display: flex; margin-top: 8px; }
+@media (max-width: 720px) {
+  .bl-catalog .fp-filter-inputs .fp-price-range { grid-column: 1; grid-row: 2; }
+  .bl-catalog .fp-filter-inputs .fp-price-range summary { min-height: 40px; padding: 6px 12px; font-size: 14.5px; }
+  .bl-catalog .fp-filter-inputs .fp-price-range[open] { grid-column: 1 / -1; grid-row: 3; }
+}

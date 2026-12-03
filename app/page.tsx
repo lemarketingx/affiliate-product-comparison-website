@@ -12,7 +12,7 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": origin + "/#website",
-    name: "DealPilot",
+    name: "תכל׳ס",
     url: origin + "/",
     inLanguage: "he-IL",
     description: "השוואת מחירים ומידע על מוצרי מותגים ב-AliExpress לקונים בישראל.",

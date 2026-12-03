@@ -14,7 +14,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const c = categories.find((c) => c.slug === slug);
   return {
-    title: (c?.label ?? "קטגוריה") + " | DealPilot",
+    title: (c?.label ?? "קטגוריה") + " | תכל׳ס",
     alternates: { canonical: "/categories/" + slug },
   };
 }

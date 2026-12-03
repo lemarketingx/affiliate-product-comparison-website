@@ -24,7 +24,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const t = findVisibleType(slug);
-  return { title: t ? t.name + ": תדריך קנייה | DealPilot" : "יעד לא נמצא | DealPilot", description: t?.need, alternates: { canonical: "/missions/" + slug } };
+  return { title: t ? t.name + ": תדריך קנייה | תכל׳ס" : "יעד לא נמצא | תכל׳ס", description: t?.need, alternates: { canonical: "/missions/" + slug } };
 }
 
 export default async function Mission({ params }: { params: Promise<{ slug: string }> }) {

@@ -5,36 +5,29 @@ import { getUsdRate } from "../../lib/dealpilot/fx";
 import { BRANDS } from "../../lib/dealpilot/brands";
 import { parseViewParams } from "../../lib/aliexpress/catalog-view";
 import { PublicShell } from "../public-shell";
-import CatalogBrowser from "../catalog-browser";
-import Link from "next/link";
-import { IsraelOffers } from "../israel-offers";
-import { getPublicOffers } from "../../lib/providers/server";
-
-type Market = "all" | "il" | "abroad";
-const MARKETS: [Market, string][] = [["all", "הכל"], ["il", "קנייה בישראל"], ["abroad", "קנייה מחו״ל"]];
-export const metadata: Metadata = {
-  title: "מוצרי מותגים ב־AliExpress | השוואת מחירים | DealPilot",
-  description: "מחפשים מוצרים של מותגים מוכרים, רואים מחירים בשקלים, בדיקות מחיר קודמות כשיש והערכת מסי יבוא לפני רכישה.",
-  alternates: { canonical: "/deals" },
+import { MarketListing } from "../market-listing";
+const BASE_META: Metadata = {
+  title: "מוצרי מותגים בישראל ומחו״ל | תכל׳ס",
+  description: "מוצרים מחנויות בישראל (KSP) ומ־AliExpress: מחיר מהחנות, מועד העדכון, והערכת מסי יבוא כשקונים מחו״ל.",
 };
+/* Only the unfiltered lists are indexed. Filtered, sorted and paged views stay crawlable (follow) but out
+   of the index, so tens of thousands of thin combinations never compete with the real pages. */
+export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
+  const raw = await searchParams;
+  const market = typeof raw.market === "string" ? raw.market : "";
+  const extra = Object.keys(raw).filter((k) => k !== "market");
+  if (market === "il") return { ...BASE_META, title: "קונים בישראל: מוצרים מ־KSP | תכל׳ס", alternates: { canonical: "/deals?market=il" }, ...(extra.length ? { robots: { index: false, follow: true } } : {}) };
+  return { ...BASE_META, alternates: { canonical: "/deals" }, ...(extra.length || market === "abroad" ? { robots: { index: false, follow: true } } : {}) };
+}
 export const dynamic = "force-dynamic";
 export default async function Deals({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const sp = await searchParams;
-  const [catalog, usdRate, offers] = await Promise.all([getCatalog(), getUsdRate(), getPublicOffers()]);
-  const params = parseViewParams(sp, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));
-  // Market tabs appear only when an Israeli provider has published offers; otherwise /deals is unchanged.
-  const market: Market = sp.market === "il" || sp.market === "abroad" ? sp.market : "all";
-  const tabs = offers.length > 0;
+  const [catalog, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
+  const raw = await searchParams;
+  const params = parseViewParams(raw, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));
   return (
     <PublicShell>
       <main id="main">
-        {tabs && (
-          <nav className="bl-wrap dp-market-tabs" aria-label="איפה קונים">
-            {MARKETS.map(([m, label]) => <Link key={m} href={m === "all" ? "/deals" : "/deals?market=" + m} aria-current={market === m ? "page" : undefined}>{label}</Link>)}
-          </nav>
-        )}
-        {tabs && market !== "abroad" && <IsraelOffers limit={market === "il" ? 200 : 4} placement="deals" heading={market !== "il"} />}
-        {(!tabs || market !== "il") && <CatalogBrowser snapshot={catalog} usdRate={usdRate} params={params} base="/deals" brandFilter />}
+        <MarketListing base="/deals" params={params} raw={raw} catalog={catalog} usdRate={usdRate} />
       </main>
     </PublicShell>
   );

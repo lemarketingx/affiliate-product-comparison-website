@@ -34,7 +34,10 @@ export type AdminOffer = Offer & {
   updated_at: string;
 };
 
-/** A manually verified price is shown for this long, and marked as "may have changed" after WARN. */
+/** Owner decision 2026-12-03: an offer's price is never withheld. It is shown with the time it was
+ * last updated (verified_at, else observed_at), marked "may have changed" after WARN hours or when the
+ * date is unknown, and the card always says the final price is at the retailer's checkout.
+ * MAX_AGE is kept only for the admin "verification expired" counter. */
 export const OFFER_PRICE_MAX_AGE_HOURS = (() => {
   const n = Number(process.env.DEALPILOT_OFFER_PRICE_MAX_AGE_HOURS);
   return Number.isFinite(n) && n >= 6 && n <= 24 * 14 ? n : 72;
@@ -42,7 +45,8 @@ export const OFFER_PRICE_MAX_AGE_HOURS = (() => {
 export const OFFER_PRICE_WARN_AGE_HOURS = 24;
 
 export type OfferPriceView = {
-  status: "current" | "stale" | "unverified";
+  /** "current": checked within WARN hours; "listed": shown, but older or never re-checked. */
+  status: "current" | "listed" | "none";
   price: number | null;
   listPrice: number | null;
   discountPercent: number | null;
@@ -51,27 +55,27 @@ export type OfferPriceView = {
 };
 
 const num = (v: number | string | null) => (v === null || v === "" ? null : Number(v));
+const validDate = (iso: string | null | undefined) => (iso && !Number.isNaN(new Date(iso).getTime()) ? iso : null);
 
-/** Show a price only when a person (or the API) verified it recently; a discount only when the
- * previous price came from the same verified observation and is really higher. */
-export function offerPriceView(o: Pick<Offer, "price" | "list_price" | "verified_at">, now = new Date(), maxAgeHours = OFFER_PRICE_MAX_AGE_HOURS): OfferPriceView {
+/** The provider's stored price with its update time; a discount only when the provider's previous
+ * price is really higher. Never invents a price: no stored price means no price. */
+export function offerPriceView(o: Pick<Offer, "price" | "list_price" | "verified_at"> & { observed_at?: string | null }, now = new Date()): OfferPriceView {
   const price = num(o.price);
-  const verified = o.verified_at ? new Date(o.verified_at) : null;
-  if (price === null || !(price > 0) || !verified || Number.isNaN(verified.getTime()))
-    return { status: "unverified", price: null, listPrice: null, discountPercent: null, checkedAt: null, mayHaveChanged: false };
-  const ageH = (now.getTime() - verified.getTime()) / 3_600_000;
-  if (ageH > maxAgeHours || ageH < -1)
-    return { status: "stale", price: null, listPrice: null, discountPercent: null, checkedAt: o.verified_at, mayHaveChanged: false };
+  if (price === null || !(price > 0))
+    return { status: "none", price: null, listPrice: null, discountPercent: null, checkedAt: null, mayHaveChanged: false };
+  const checkedAt = validDate(o.verified_at) ?? validDate(o.observed_at);
+  const ageH = checkedAt ? (now.getTime() - new Date(checkedAt).getTime()) / 3_600_000 : Infinity;
+  const fresh = Boolean(validDate(o.verified_at)) && ageH <= OFFER_PRICE_WARN_AGE_HOURS && ageH >= -1;
   const list = num(o.list_price);
   const listPrice = list !== null && list > price ? list : null;
   const discountPercent = listPrice ? Math.round((1 - price / listPrice) * 100) : null;
   return {
-    status: "current",
+    status: fresh ? "current" : "listed",
     price,
     listPrice: discountPercent && discountPercent >= 1 ? listPrice : null,
     discountPercent: discountPercent && discountPercent >= 1 ? discountPercent : null,
-    checkedAt: o.verified_at,
-    mayHaveChanged: ageH > OFFER_PRICE_WARN_AGE_HOURS,
+    checkedAt,
+    mayHaveChanged: !fresh,
   };
 }
 
@@ -92,3 +96,4 @@ export function safeOfferUrl(o: Pick<Offer, "provider" | "affiliate_url" | "exte
     return null;
   }
 }
+

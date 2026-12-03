@@ -70,13 +70,16 @@ test("AliExpress catalog table and readers are untouched by the migration", asyn
   assert.ok(!cols.includes("provider"));
 });
 
-test("publishing and showing require a verification that has not expired", async () => {
+test("publishing needs a stored price; an old check no longer hides a published offer (owner decision 2026-12-03)", async () => {
   const { rpc } = await freshDb();
-  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "paste", items: [item(1001), item(1002, { verified_at: hoursAgo(100) }), item(1003, { verified_at: hoursAgo(10) })] });
-  assert.deepEqual(await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1001", "1002", "1003"], status: "published", max_age_hours: 72 }), { changed: 2, requested: 3 }, "expired 1002 is refused");
-  assert.deepEqual((await rpc("dp_offers_public", { max_age_hours: 72 })).map((o) => o.external_id).sort(), ["1001", "1003"]);
-  assert.deepEqual((await rpc("dp_offers_public", { max_age_hours: 5 })).map((o) => o.external_id), ["1001"], "a published offer disappears once its verification expires");
-  assert.equal((await rpc("dp_offer_summary", { max_age_hours: 5 })).providers[0].verification_expired, 1);
+  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "paste", items: [item(1001), item(1002, { verified_at: hoursAgo(100) }), item(1003, { verified_at: null }), item(1004, { price: null, list_price: null, verified_at: null })] });
+  assert.deepEqual(await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1001", "1002", "1003", "1004"], status: "published", max_age_hours: 72 }), { changed: 3, requested: 4 }, "1004 has no price and is refused");
+  const pub = await rpc("dp_offers_public", { max_age_hours: 5 });
+  assert.deepEqual(pub.map((o) => o.external_id).sort(), ["1001", "1002", "1003"]);
+  assert.ok(pub.every((o) => !("commission_amount" in o) && !("commission_percent" in o)), "commission never public");
+  assert.equal((await rpc("dp_offer_summary", { max_age_hours: 5 })).providers[0].verification_expired, 1, "admin still sees which checks are old");
+  await rpc("dp_offer_set_status", { provider: "ksp", ids: ["1002"], status: "disabled" });
+  assert.deepEqual((await rpc("dp_offers_public", {})).map((o) => o.external_id).sort(), ["1001", "1003"], "disabled offers are hidden");
 });
 
 test("the stored link must be exactly the affiliate link of the same UIN", async () => {
@@ -116,4 +119,49 @@ test("provider tables grant nothing to anon or authenticated", async () => {
   for (const t of ["dp_provider_offers", "dp_offer_log", "dp_provider_reports"])
     for (const role of ["anon", "authenticated"])
       assert.equal((await db.query(`select has_table_privilege('${role}', 'public.${t}', 'select') ok`)).rows[0].ok, false, role + " " + t);
+});
+
+test("public pages and exact UIN lookup go beyond the former 200-product limit", async () => {
+  const { db, rpc } = await freshDb();
+  const items = Array.from({length:220},(_,i)=>item(3000+i,{category:"בית חכם"}));
+  await rpc("dp_offer_upsert",{provider:"ksp",data_source:"csv",items});
+  await rpc("dp_offer_set_status",{provider:"ksp",status:"published",ids:items.map(x=>x.external_id)});
+  const first=await rpc("dp_offers_public_page",{limit:48,offset:0});
+  const last=await rpc("dp_offers_public_page",{limit:48,offset:200});
+  assert.equal(first.total,220); assert.equal(first.items.length,48); assert.equal(last.items.length,20);
+  assert.equal(last.items[19].external_id,"3219");
+  assert.equal((await rpc("dp_offers_public_page",{external_id:"3219",limit:1})).items[0].external_id,"3219");
+  assert.equal((await rpc("dp_offers_public_page",{q:"3219",category:"בית חכם"})).total,1);
+  assert.equal((await rpc("dp_offers_public_page",{category:"Other"})).total,0);
+  assert.equal("commission_amount" in first.items[0],false);
+  const admin=await rpc("dp_offers_admin_page",{limit:100,offset:200,status:"published"});
+  assert.equal(admin.total,220); assert.equal(admin.items.length,20);
+  assert.equal((await rpc("dp_offers_admin_page",{q:"3219"})).total,1);
+  for(const role of ["anon","authenticated"]) for(const fn of ["dp_offers_public_page","dp_offers_admin_page","dp_offer_publish_eligible","dp_offers_public_facets","dp_offer_catalog_health"])
+    assert.equal((await db.query("select has_function_privilege($1,$2,'execute') ok",[role,"public."+fn+"(jsonb)"])).rows[0].ok,false);
+});
+
+// Owner decision 2026-12-03: the stored KSP price is always shown with its update time; it is never
+// presented as verified, and an offer whose price was not refreshed for pause_days leaves the storefront.
+test("a stored KSP price is shown without claiming verification, and paused when it is not refreshed", async () => {
+  const {rpc}=await freshDb();
+  await rpc("dp_offer_upsert",{provider:"ksp",data_source:"csv",items:[
+    item(1001,{verified_at:null,category:"בית חכם",image_url:"https://ksp.co.il/images/1001.jpg"}),
+    item(1002,{verified_at:null,category:"בית חכם",image_url:null})
+  ]});
+  assert.equal((await rpc("dp_offers_public_page",{})).total,0,"drafts are never public");
+  const batch=await rpc("dp_offer_publish_eligible",{provider:"ksp"});
+  assert.equal(batch.published,1); assert.equal(batch.held.no_image,1,"no image: held as draft");
+  const shown=await rpc("dp_offers_public_page",{external_id:"1001"});
+  assert.equal(shown.total,1);
+  assert.equal(Number(shown.items[0].price),4679); assert.equal(Number(shown.items[0].list_price),4999,"the provider's own previous price"); assert.equal(shown.items[0].verified_at,null,"never claims verification");
+  assert.equal("commission_amount" in shown.items[0],false);
+  await rpc("dp_offer_update_prices",{provider:"ksp",items:[{external_id:"1001",price:4679,observed_at:new Date(Date.now()-15*86400_000).toISOString(),verified_at:null}]});
+  assert.equal((await rpc("dp_offers_public_page",{})).total,0,"a price not refreshed for 14 days pauses the offer");
+  await rpc("dp_offer_update_prices",{provider:"ksp",items:[{external_id:"1001",price:4599,observed_at:hoursAgo(1),verified_at:null}]});
+  assert.equal(Number((await rpc("dp_offers_public_page",{})).items[0].price),4599,"a fresh price brings it back");
+  await rpc("dp_record_offer_click",{provider:"ksp",external_id:"1001",source:"catalog",page:"/go/ksp"});
+  await rpc("dp_offer_set_status",{provider:"ksp",status:"disabled",ids:["1001"]});
+  assert.equal((await rpc("dp_offers_public_page",{})).total,0);
+  assert.equal((await rpc("dp_offer_publish_eligible",{provider:"ksp"})).published,0,"a disabled offer is never re-published");
 });

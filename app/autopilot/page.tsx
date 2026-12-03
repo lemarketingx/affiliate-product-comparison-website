@@ -8,7 +8,7 @@ import Autopilot from "../_preflight/autopilot";
 import { getUsdRate } from "../../lib/dealpilot/fx";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "התאמת מוצרים לפי צורך | DealPilot", alternates: { canonical: "/autopilot" } };
+export const metadata = { title: "התאמת מוצרים לפי צורך | תכל׳ס", alternates: { canonical: "/autopilot" } };
 
 export default async function AutopilotPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const [sp, usdRate, catalog] = await Promise.all([searchParams, getUsdRate(), getCatalog()]);

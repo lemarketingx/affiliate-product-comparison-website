@@ -23,7 +23,7 @@ type View = "pick" | "ask" | "plan";
 export function shareText(plan: ReturnType<typeof buildPlan>, url: string) {
   const must = plan.items.filter((i) => i.status === "required" && !i.have);
   const lines = [
-    `תוכנית קנייה מ־DealPilot: ${plan.type.name}`,
+    `תוכנית קנייה מ־תכל׳ס: ${plan.type.name}`,
     "",
     must.length ? "חובה, ולרוב לא בקופסה:" : "",
     ...must.map((i) => "• " + i.label),

@@ -48,7 +48,10 @@ test("a scheduled campaign includes valid off-catalog products and retains track
     await page.setViewportSize({ width, height: 880 });
     await page.goto(origin);
     await expect(page.locator("#home-promotions-title")).toHaveText("TEST FIXTURE Weekly Deals");
-    expect(await page.locator(".dp-promotion-home").evaluate((element) => element.getBoundingClientRect().top)).toBeLessThan(180);
+    // V2: campaigns live in "מבצעים חמים" after the hero and categories (owner brief 2026-12-02), not above the hero.
+    const hot = page.locator("section").filter({ has: page.getByRole("heading", { name: "מבצעים חמים" }) });
+    await expect(hot.locator(".dp-promotion-home")).toBeVisible();
+    await expect(hot.locator("#home-promotions-title")).toHaveText("TEST FIXTURE Weekly Deals");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.locator(".dp-promotion-home").screenshot({ path: `/tmp/dealpilot-campaign-home-${width}.png` });
   }

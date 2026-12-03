@@ -6,7 +6,7 @@ import { kspTemplateCsv, KSP_MAX_INPUT_BYTES, type ImportResult } from "../../..
 
 type Row = {
   id: string; name: string; brand: string | null; model: string | null; status: "draft" | "published" | "disabled";
-  price: number | null; listPrice: number | null; priceStatus: "current" | "stale" | "unverified"; verifiedAt: string;
+  price: number | null; listPrice: number | null; priceStatus: "current" | "listed" | "none"; verifiedAt: string;
   commission: number | null; commissionPercent: number | null; url: string; hasImage: boolean;
 };
 type Log = { id: number; at: string; action: string; count: number; detail: string };
@@ -23,7 +23,7 @@ const MODES: Record<Mode, { label: string; help: string; placeholder: string }> 
 };
 
 const STATUS: Record<Row["status"], string> = { draft: "טיוטה", published: "פעיל", disabled: "מושבת" };
-const PRICE: Record<Row["priceStatus"], string> = { current: "מאומת", stale: "אימות פג", unverified: "לא אומת" };
+const PRICE: Record<Row["priceStatus"], string> = { current: "נבדק ב־24 ש׳", listed: "מוצג · לא נבדק לאחרונה", none: "אין מחיר" };
 const ils = (n: number | null) => (n === null ? "—" : "₪" + n.toLocaleString("he-IL", { maximumFractionDigits: 2 }));
 
 async function post(body: unknown) {
@@ -43,6 +43,8 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
+  const [uinList, setUinList] = useState("");
+  const listIds = [...new Set((uinList.match(/\d{4,12}/g) ?? []))].slice(0, 500);
   const [single, setSingle] = useState({ uin: "", name: "", brand: "", model: "", category: "", price: "", sale_price: "", url: "", description: "" });
 
   async function run(step: "preview" | "import", input = text, fmt: string = format, m: Mode = mode) {
@@ -67,11 +69,11 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
     }
   }
 
-  async function status(next: Row["status"]) {
-    if (!selected.length) return;
+  async function status(next: Row["status"], ids: string[] = selected) {
+    if (!ids.length) return;
     setBusy(true); setMessage("");
     try {
-      const r = await post({ action: "status", ids: selected, status: next });
+      const r = await post({ action: "status", ids, status: next });
       const skipped = r.requested - r.changed;
       setMessage(`עודכנו ${r.changed} מוצרים.` + (next === "published" && skipped ? ` ${skipped} לא פורסמו: אין מחיר מאומת בתוקף. עדכנו מחיר וסמנו "בדקתי עכשיו".` : ""));
       setSelected([]);
@@ -171,8 +173,19 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
         </div>
       </section>
 
+      <section className="dp-panel" aria-labelledby="ksp-by-uin">
+        <h2 id="ksp-by-uin">פרסום או השבתה לפי רשימת UIN</h2>
+        <p>לקטלוג גדול: הדביקו מספרי UIN (בשורות, בפסיקים או ברווחים) ובצעו פעולה על כולם. פרסום יצליח רק למוצרים עם מחיר שאומת ב־72 השעות האחרונות; לאמת מחיר עושים ב&quot;עדכון מחירים מרוכז&quot; עם הסימון &quot;בדקתי עכשיו&quot;.</p>
+        <textarea aria-label="רשימת UIN" value={uinList} onChange={(e) => setUinList(e.target.value)} rows={4} dir="ltr" style={{ width: "100%", fontFamily: "monospace", fontSize: 13 }} placeholder={"511966\n446797\n360171"} />
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 8, alignItems: "center" }}>
+          <button type="button" className="btn btn-primary" disabled={busy || !enabled || !listIds.length} onClick={() => status("published", listIds)}>פרסום ({listIds.length})</button>
+          <button type="button" className="btn btn-light" disabled={busy || !enabled || !listIds.length} onClick={() => status("disabled", listIds)}>השבתה</button>
+          <button type="button" className="btn btn-light" disabled={busy || !enabled || !listIds.length} onClick={() => status("draft", listIds)}>החזרה לטיוטה</button>
+        </div>
+      </section>
+
       <section className="dp-panel" aria-labelledby="ksp-offers">
-        <h2 id="ksp-offers">מוצרי KSP ({offers.length})</h2>
+        <h2 id="ksp-offers">מוצרי KSP {offers.length >= 1000 ? "(1,000 העדכניים ביותר)" : `(${offers.length})`}</h2>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 10 }}>
           <button type="button" className="btn btn-primary" disabled={busy || !selected.length} onClick={() => status("published")}>פרסום ({selected.length})</button>
           <button type="button" className="btn btn-light" disabled={busy || !selected.length} onClick={() => status("disabled")}>השבתה</button>

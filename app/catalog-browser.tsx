@@ -58,12 +58,11 @@ export default function CatalogBrowser({
   const report = snapshot.report;
   const href = (p: Partial<ViewParams>) => viewHref(base, { ...params, ...p }, Boolean(lockedCategory));
   const activeCat = lockedCategory ?? params.cat;
-  const filtered = Boolean(params.q || activeCat || exemptOnly || (params.brand && !lockedBrand));
+  const filtered = Boolean(params.q || activeCat || exemptOnly || (params.brand && !lockedBrand) || params.min !== undefined || params.max !== undefined);
   return (
     <section className="fp-section fp-wrap fp-catalog bl-catalog" id="products">
       {!hideHead && <><div className="fp-section-head">
         <div>
-          <span className="fp-kicker">קטלוג מותגים מוכרים</span>
           <h1 className="fp-catalog-title">{title ?? "מוצרי מותגים. מידע שמקל לבחור."}</h1>
           <p>
             {snapshot.available
@@ -89,11 +88,11 @@ export default function CatalogBrowser({
 
       {brandChips.length > 0 && (
         <nav className="sr-brand-filter" aria-label="סינון לפי מותג">
-          <Link href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax })} aria-current={!params.brand ? "page" : undefined} className="sr-brand-chip is-all">
+          <Link href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax, min: params.min, max: params.max, market: params.market })} aria-current={!params.brand ? "page" : undefined} className="sr-brand-chip is-all">
             כל המותגים
           </Link>
           {brandChips.map((b) => (
-            <Link key={b.slug} className="sr-brand-chip" href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax, brand: b.slug })}
+            <Link key={b.slug} className="sr-brand-chip" href={viewHref(base, { q: params.q, sort: params.sort, cat: params.cat, tax: params.tax, brand: b.slug, min: params.min, max: params.max, market: params.market })}
               aria-current={params.brand === b.slug ? "page" : undefined} aria-label={b.name + " - " + brandCounts.get(b.slug) + " מוצרים"}>
               <BrandLogo slug={b.slug} name={b.name} compact />
               <small aria-hidden="true">{brandCounts.get(b.slug)}</small>
@@ -105,11 +104,11 @@ export default function CatalogBrowser({
       <form className="fp-filters" action={base} method="get" role="search" aria-label="סינון הקטלוג">
         {!lockedCategory && (
           <nav className="fp-tabs" aria-label="קטגוריות">
-            <Link href={viewHref(base, { q: params.q, sort: params.sort, tax: params.tax, brand: params.brand })} aria-current={!activeCat ? "page" : undefined}>
+            <Link href={viewHref(base, { q: params.q, sort: params.sort, tax: params.tax, brand: params.brand, min: params.min, max: params.max, market: params.market })} aria-current={!activeCat ? "page" : undefined}>
               הכול
             </Link>
             {categories.filter((c) => liveCategorySlugs(branded).has(c.slug)).map((c) => (
-              <Link key={c.slug} href={viewHref(base, { q: params.q, sort: params.sort, cat: c.slug, tax: params.tax, brand: params.brand })} aria-current={activeCat === c.slug ? "page" : undefined}>
+              <Link key={c.slug} href={viewHref(base, { q: params.q, sort: params.sort, cat: c.slug, tax: params.tax, brand: params.brand, min: params.min, max: params.max, market: params.market })} aria-current={activeCat === c.slug ? "page" : undefined}>
                 {c.label}
               </Link>
             ))}
@@ -117,18 +116,27 @@ export default function CatalogBrowser({
         )}
         {params.cat && !lockedCategory && <input type="hidden" name="cat" value={params.cat} />}
         {params.brand && !lockedBrand && <input type="hidden" name="brand" value={params.brand} />}
+        {params.market && <input type="hidden" name="market" value={params.market} />}
         <div className="fp-filter-inputs">
           <label className="fp-field">
             <Search size={18} aria-hidden="true" />
             <input name="q" defaultValue={params.q} maxLength={80} placeholder="חיפוש בקטלוג" aria-label="סינון לפי שם מוצר" />
           </label>
           <SortSelect name="sort" value={params.sort} options={SORTS} />
-          {usdRate && (
-            <label className="fp-tax-toggle">
-              <input type="checkbox" name="tax" value="exempt" defaultChecked={params.tax === "exempt"} />
-              רק מוצרים פטורים ממסים (עד {IMPORT_TAX.exemptionUsd}$)
-            </label>
-          )}
+          <details className="fp-price-range" open={params.min !== undefined || params.max !== undefined || params.tax === "exempt"}>
+            <summary>מחיר ומסים{params.min !== undefined || params.max !== undefined ? `: ${params.min ?? 0}–${params.max ?? "∞"} ₪` : ""}</summary>
+            <span className="fp-price-inputs">
+              <input name="min" type="number" inputMode="numeric" min={0} step={1} defaultValue={params.min ?? ""} placeholder="מ־ ₪" aria-label="מחיר מינימלי בשקלים" />
+              <span aria-hidden="true">–</span>
+              <input name="max" type="number" inputMode="numeric" min={0} step={1} defaultValue={params.max ?? ""} placeholder="עד ₪" aria-label="מחיר מקסימלי בשקלים" />
+            </span>
+            {usdRate && (
+              <label className="fp-tax-toggle">
+                <input type="checkbox" name="tax" value="exempt" defaultChecked={params.tax === "exempt"} />
+                רק מוצרים פטורים ממסים (עד {IMPORT_TAX.exemptionUsd}$)
+              </label>
+            )}
+          </details>
           <button className="fp-btn fp-btn-sm" type="submit">סינון</button>
         </div>
       </form>

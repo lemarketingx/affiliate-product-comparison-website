@@ -11,6 +11,7 @@ import { identifyListedBrand } from "../lib/dealpilot/brands";
 import { freshnessLabel, priceAgeHours, PRICE_WARN_AGE_HOURS } from "../lib/catalog-store/price-view";
 import type { UsdRate } from "../lib/preflight/tax-estimate";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
+import { MarketTag } from "./market-tag";
 
 /* "השורה התחתונה" card: brand, title, the price as a receipt line, and when
    that price was last checked. The whole card links to the product page. */
@@ -36,13 +37,13 @@ export function ProductCard({ item, eager = false, usdRate = null }: { item: Cat
           )}
           <span className="bl-card-cat">{item.category}</span>
         </div>
+        <MarketTag market="abroad" provider="AliExpress" />
         <h3 dir="auto">
           <Link href={"/products/" + item.id} aria-label={"פרטי " + displayTitle}>
             {displayTitle}
           </Link>
         </h3>
         <div className="dp-product-price">
-          <span>מחיר שדווח מ־AliExpress</span>
           {item.price ? (
             <strong dir="ltr">{formatMoney(item.price, item.currency)}</strong>
           ) : (
@@ -60,7 +61,7 @@ export function ProductCard({ item, eager = false, usdRate = null }: { item: Cat
         {item.priceStatus !== undefined && (
           <small className={"bl-card-fresh" + (fresh && item.price ? "" : " is-unknown") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " is-old" : "")}>
             {item.price
-              ? (fresh ?? "זמן הבדיקה אינו ידוע") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " · ייתכן שהשתנה" : "") + " · סופי בקופה"
+              ? (fresh ?? "זמן הבדיקה אינו ידוע") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " · ייתכן שהשתנה" : "")
               : "המחיר האחרון לא עדכני ולכן אינו מוצג"}
           </small>
         )}

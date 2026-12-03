@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 import { siteOrigin } from "../lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = new Set(["/", "/brands", "/deals", "/promotions", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
+  const paths = new Set(["/", "/brands", "/deals", "/deals?market=il", "/promotions", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
   const guides = GUIDES.filter((guide) => visibility("guide:" + guide.slug).status === "approved");
   const guideDates = new Map(guides.map((guide) => ["/guides/" + guide.slug, guide.updatedAt]));
   for (const path of guideDates.keys()) paths.add(path);
