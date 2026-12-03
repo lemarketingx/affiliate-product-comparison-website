@@ -5,7 +5,7 @@ import { liveCategorySlugs } from "../../lib/dealpilot/categories";
 import { BRAND } from "../../lib/brand";
 export const metadata = {
   title: "קטגוריות מוצרים ומותגים | " + BRAND.name,
-  description: "מגלים מוצרי מותגים לפי תחום, עם מחירים בשקלים ומידע לקנייה חכמה ב־AliExpress.",
+  description: "מגלים מוצרים לפי תחום, מחנויות בישראל ומחו״ל, עם מחירים בשקלים ומידע לקנייה חכמה.",
   alternates: { canonical: "/categories" },
 };
 export const dynamic = "force-dynamic";

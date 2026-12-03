@@ -15,7 +15,7 @@ export default function HomePage() {
     name: "תכל׳ס",
     url: origin + "/",
     inLanguage: "he-IL",
-    description: "השוואת מחירים ומידע על מוצרי מותגים ב-AliExpress לקונים בישראל.",
+    description: "מוצרים מחנויות בישראל ומחו״ל, עם מחיר ומועד עדכון, לקונים בישראל.",
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />

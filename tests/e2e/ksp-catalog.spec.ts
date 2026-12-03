@@ -121,3 +121,47 @@ test("admin sees catalog health, filters by issue and pages server-side", async 
   await page.goto(BASE + "/admin/providers?status=published&page=3");
   await expect(page.getByText(/עמוד 3 מתוך/)).toBeVisible();
 });
+
+test("a KSP image that fails to load (blocked outside Israel, removed, 403) falls back to a branded tile", async ({ browser }) => {
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    const context = await browser.newContext({ viewport });
+    const page = await context.newPage();
+    await page.route(/ksp\.co\.il\/.*\.(jpg|jpeg|png|webp)/i, (route) => route.fulfill({ status: 403, contentType: "text/html", body: "Forbidden" }));
+    await page.goto(BASE + "/deals?market=il&sort=price_asc&page=5");
+    const cards = page.locator(".tc-offer-grid article");
+    await expect(cards).toHaveCount(48);
+    for (let i = 0; i < 48; i += 4) await cards.nth(i).scrollIntoViewIfNeeded(); // lazy images start loading
+    await expect(page.locator(".tc-offer-grid .bl-img-fallback")).toHaveCount(48);
+    // No broken image icons remain and the media box keeps its size.
+    const broken = await page.$$eval(".tc-offer-grid img", (imgs) => (imgs as HTMLImageElement[]).filter((i) => i.complete && i.naturalWidth === 0).length);
+    expect(broken).toBe(0);
+    const box = await cards.first().locator(".bl-card-media").boundingBox();
+    expect(box!.height).toBeGreaterThan(100);
+    await expect(cards.first().locator(".bl-img-fallback b")).toHaveText("Anker");
+    await context.close();
+  }
+});
+
+test("an outbound click is reported in the admin by provider, source page, category and product", async ({ context, page, request }) => {
+  const r = await request.get(BASE + "/go/ksp/" + uin(251) + "?placement=search", { maxRedirects: 0 });
+  expect(r.status()).toBe(307);
+  // A visit to the Israel catalog is counted once per session (anonymous), for click-through rate.
+  const viewed = page.waitForRequest((q) => q.url().endsWith("/api/view") && q.method() === "POST");
+  await page.goto(BASE + "/deals?market=il");
+  await viewed;
+  expect((await request.post(BASE + "/api/view", { data: { page: "/admin" }, headers: { Origin: BASE } })).status()).toBe(204);
+  await asAdmin(context);
+  await expect(async () => {
+    await page.goto(BASE + "/admin/clicks?days=7");
+    await expect(page.getByRole("heading", { name: "ביצועים: קליקים, הכנסות ובריאות הקטלוג" })).toBeVisible();
+    await expect(page.locator("tr", { hasText: "KSP · חיפוש" }).first()).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole("region", { name: "שיעור הקלקה לפי עמוד" }).getByRole("row", { name: /^KSP · קטלוג ישראל [1-9]/ })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+  await expect(page.getByRole("region", { name: "הכנסות מעמלות והמרות" })).toContainText("אין עדיין נתוני עסקאות");
+  await expect(page.getByRole("region", { name: "בריאות הקטלוג" })).toContainText("מחירים שיפוגו תוך 3 ימים");
+  await expect(page.getByRole("region", { name: "לפי קטגוריה" }).getByRole("row", { name: /^מחשבים, סלולר וצילום \d+$/ })).toBeVisible();
+  await expect(page.locator("tr", { hasText: "#" + uin(251) })).toContainText("מהיר 251");
+  // The public never reaches the report.
+  const anon = await request.get(BASE + "/admin/clicks", { maxRedirects: 0 });
+  expect(anon.status()).not.toBe(200);
+});

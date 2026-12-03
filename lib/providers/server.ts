@@ -154,3 +154,36 @@ export async function recordOfferClick(externalId: string, source: string, page:
     await rpc("dp_record_offer_click", { provider: "ksp", external_id: externalId, source, page });
   } catch {}
 }
+
+export type ClickReport = {
+  days: number; total: number; by_provider: Record<string, number>;
+  by_page: { page: string; clicks: number }[]; by_category: { category: string; clicks: number }[];
+  top_products: { provider: string; product_id: string; name: string | null; category: string | null; clicks: number }[];
+  by_day: { day: string; clicks: number }[];
+};
+/** Outbound clicks by provider, source page, category and product (admin only). A click is not a sale. */
+export async function clickReport(days = 30) {
+  return (await rpc("dp_click_report", { days })) as ClickReport;
+}
+
+/** Anonymous listing/product view, aggregated per day. Never throws; no IP, cookie or user agent is stored. */
+export async function recordView(page: string, productId = "") {
+  if (!storeConfigured()) return;
+  try {
+    await rpc("dp_record_view", { page, product_id: productId });
+  } catch {}
+}
+
+export type PerformanceReport = {
+  days: number;
+  clicks_by_day: { day: string; provider: string; clicks: number }[];
+  ctr_by_page: { page: string; views: number; clicks: number }[];
+  ctr_by_product: { product_id: string; name: string | null; views: number; clicks: number }[];
+  revenue: { provider: string; orders: number; paid_orders: number; commission_pending: number; commission_paid: number; clicks: number }[];
+  missing_images: { published: number; held: number; items: { external_id: string; name: string; status: string }[] };
+  price_expiry: { pause_days: number; expired: number; within_3_days: number; within_7_days: number; oldest_price: string | null; first_expiry: string | null };
+};
+/** Admin performance: daily clicks per provider, CTR, provider-reported revenue and conversion, catalog health. */
+export async function performanceReport(days = 30) {
+  return (await rpc("dp_performance_report", { days, pause_days: OFFER_PAUSE_DAYS })) as PerformanceReport;
+}

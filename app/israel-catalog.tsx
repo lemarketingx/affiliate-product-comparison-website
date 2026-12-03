@@ -4,6 +4,7 @@ import { OFFER_PAGE_SIZE, OFFER_SORTS, offerQueryHref, pageWindow, type OfferQue
 import { TC_CATEGORIES, tcCategory } from "../lib/providers/taxonomy";
 import { OfferCard, OfferListingNote } from "./offer-card";
 import SortSelect from "./sort-select";
+import { ViewBeacon } from "./view-beacon";
 
 /* "קונים בישראל": the whole KSP catalog, searched, filtered, sorted and paged in the database.
    Only one page (48 products) reaches the browser; every state is a shareable URL. */
@@ -81,7 +82,7 @@ export async function IsraelCatalog({ base, query, extra = {}, heading }: { base
       </div>
 
       {page.items.length ? (
-        <div className="bl-grid tc-offer-grid">{page.items.map((o, i) => <OfferCard key={o.external_id} offer={o} placement="israel" eager={i < 4} />)}</div>
+        <><div className="bl-grid tc-offer-grid">{page.items.map((o, i) => <OfferCard key={o.external_id} offer={o} placement="israel" eager={i < 4} />)}</div><ViewBeacon page="/go/ksp/israel" /></>
       ) : (
         <div className="tc-empty">
           <h2>{filtered ? "לא מצאנו מוצרים בישראל שמתאימים לחיפוש הזה" : "עוד אין כאן מוצרים מחנויות בישראל"}</h2>

@@ -1717,3 +1717,37 @@
     padding: 10px 8px;
   }
 }
+/* Short report tables (2–4 columns) fill their panel and wrap long names instead of scrolling. */
+.dp-admin .dp-table-wrap .dp-table.is-fit {
+  display: table;
+  min-width: 0;
+}
+.dp-table.is-fit td:last-child,
+.dp-table.is-fit th:last-child {
+  text-align: end;
+}
+.dp-bar {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: currentColor;
+  min-width: 2px;
+}
+.dp-range a,
+.dp-range strong {
+  display: inline-block;
+  padding: 10px 4px;
+}
+.dp-table.is-fit td {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.dp-table.is-fit td[dir="ltr"],
+.dp-table.is-fit td:first-child:not(:has(span)) {
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .dp-table.is-fit .dp-hide-narrow {
+    display: none;
+  }
+}

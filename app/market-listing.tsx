@@ -9,6 +9,7 @@ import { marketHref, MARKETS, type MarketFilter } from "../lib/providers/market"
 import CatalogBrowser from "./catalog-browser";
 import { IsraelCatalog } from "./israel-catalog";
 import { OfferCard } from "./offer-card";
+import { ViewBeacon } from "./view-beacon";
 
 type Raw = Record<string, string | string[] | undefined>;
 
@@ -41,6 +42,7 @@ export async function MarketListing({ base, params, raw, catalog, usdRate, title
           <div className="bl-section-head"><div><h2 id="tc-il-strip-title">בישראל</h2><p>מוצרים מ־KSP{ilQuery.q ? ` שמתאימים ל"${ilQuery.q}"` : ""}.</p></div>
             {strip.total > strip.items.length && <Link href={ilHref} className="bl-more">לכל {strip.total.toLocaleString("he-IL")} המוצרים בישראל</Link>}</div>
           <div className="bl-grid tc-offer-grid">{strip.items.map((o) => <OfferCard key={o.provider + ":" + o.external_id} offer={o} placement={base === "/search" ? "search" : "deals"} />)}</div>
+          <ViewBeacon page={base === "/search" ? "/go/ksp/search" : "/go/ksp/deals"} />
         </section>
       )}
       {market !== "il" && (
