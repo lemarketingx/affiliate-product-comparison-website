@@ -1,19 +1,24 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
-import { adminOffers, kspPublic, offerSummary } from "../../../../lib/providers/server";
+import { adminOfferPage, kspPublic, offerSummary } from "../../../../lib/providers/server";
 import { OFFER_PRICE_MAX_AGE_HOURS, offerPriceView } from "../../../../lib/providers/offers";
 import ProvidersManager from "./providers-manager";
 
 export const dynamic = "force-dynamic";
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("he-IL", { timeZone: "Asia/Jerusalem", dateStyle: "short", timeStyle: "short" }) : "—");
 
-export default async function ProvidersPage() {
+export default async function ProvidersPage({ searchParams }: { searchParams: Promise<Record<string,string|string[]|undefined>> }) {
   await requireAdmin();
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0,100) : "";
+  const status = typeof sp.status === "string" && ["draft","published","disabled"].includes(sp.status) ? sp.status : "";
+  const page = Math.max(1, Math.min(10001, typeof sp.page === "string" && /^\d+$/.test(sp.page) ? Number(sp.page) : 1));
+  const href = (n: number) => "/admin/providers?" + new URLSearchParams({ ...(q ? { q } : {}), ...(status ? { status } : {}), page: String(n) }).toString();
   const configured = storeConfigured();
-  let summary = null, offers: Awaited<ReturnType<typeof adminOffers>> = [], dbError: string | null = null;
+  let summary = null, result: Awaited<ReturnType<typeof adminOfferPage>> = { items: [], total: 0 }, dbError: string | null = null;
   if (configured) {
     try {
-      [summary, offers] = await Promise.all([offerSummary(), adminOffers()]);
+      [summary, result] = await Promise.all([offerSummary(), adminOfferPage({ page, q, status })]);
     } catch (e) {
       // Usually the provider-offers migration has not been applied yet.
       dbError = e instanceof Error && /^[A-Z0-9_]{3,60}$/.test(e.message) ? e.message : "DB_ERROR";
@@ -21,14 +26,14 @@ export default async function ProvidersPage() {
   }
   const ksp = summary?.providers.find((p) => p.provider === "ksp");
   const now = new Date();
-  const rows = offers.map((o) => ({ ...o, view: offerPriceView(o, now) }));
+  const rows = result.items.map((o) => ({ ...o, view: offerPriceView(o, now) }));
   return (
     <>
       <header className="dp-page-title">
         <div>
           <span className="dp-kicker">PROVIDERS</span>
           <h1>ספקים: AliExpress ו־KSP</h1>
-          <p className="dp-muted">מוצרי KSP נקלטים ידנית מממשק השותפים עד לקבלת מפתח API. כל מוצר נשמר כטיוטה ומתפרסם רק עם מחיר שאומת.</p>
+          <p className="dp-muted">מוצרי KSP נקלטים ידנית מממשק השותפים עד לקבלת מפתח API. כל מוצר נשמר כטיוטה. אפשר לפרסם עם מחיר מאומת, או לאשר במפורש הצגת מחיר שנצפה בממשק השותפים.</p>
         </div>
       </header>
       <section className="dp-panel" aria-labelledby="prov-status">
@@ -62,8 +67,21 @@ export default async function ProvidersPage() {
           );
         })()}
       </section>
-      <ProvidersManager
-        offers={rows.map((o) => ({ id: o.external_id, name: o.name, brand: o.brand, model: o.model, status: o.status, price: o.price === null ? null : Number(o.price), listPrice: o.list_price === null ? null : Number(o.list_price), priceStatus: o.view.status, verifiedAt: fmt(o.verified_at), commission: o.commission_amount === null ? null : Number(o.commission_amount), commissionPercent: o.commission_percent === null ? null : Number(o.commission_percent), url: o.affiliate_url, hasImage: !!o.image_url }))}
+      <section className="dp-panel" aria-label="חיפוש ודפדוף בקטלוג KSP">
+        <form method="get" action="/admin/providers">
+          <label>חיפוש <input name="q" defaultValue={q} maxLength={100} placeholder="שם, מק״ט, UIN או קטגוריה" /></label>
+          <label>סטטוס <select name="status" defaultValue={status}><option value="">הכל</option><option value="draft">טיוטה</option><option value="published">פעיל</option><option value="disabled">מושבת</option></select></label>
+          <button type="submit">חיפוש</button>
+        </form>
+        <p>סה״כ {result.total.toLocaleString("he-IL")} מוצרים בתוצאות · עמוד {page} מתוך {Math.max(1,Math.ceil(result.total/100))}</p>
+        <nav aria-label="עמודי ניהול KSP">
+          {page > 1 && <a className="btn btn-light" href={href(page-1)}>הקודם</a>}{" "}
+          {page * 100 < result.total && <a className="btn btn-light" href={href(page+1)}>הבא</a>}
+          {page > 1 && <a href={href(1)}> עמוד ראשון</a>}
+        </nav>
+      </section>
+      <ProvidersManager key={JSON.stringify([q,status,page])}
+        offers={rows.map((o) => ({ id: o.external_id, name: o.name, brand: o.brand, model: o.model, status: o.status, observedPriceAllowed: o.observed_price_allowed === true, price: o.price === null ? null : Number(o.price), listPrice: o.list_price === null ? null : Number(o.list_price), priceStatus: o.view.status, verifiedAt: fmt(o.verified_at), commission: o.commission_amount === null ? null : Number(o.commission_amount), commissionPercent: o.commission_percent === null ? null : Number(o.commission_percent), url: o.affiliate_url, hasImage: !!o.image_url }))}
         log={(summary?.recent ?? []).map((l) => ({ id: l.id, at: fmt(l.created_at), action: l.action, count: l.count, detail: JSON.stringify(l.detail ?? {}).slice(0, 160) }))}
         enabled={configured && !dbError}
       />

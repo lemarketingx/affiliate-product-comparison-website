@@ -28,6 +28,43 @@ export async function getPublicOffers(): Promise<Offer[]> {
   }
 }
 
+export type OfferPage<T> = { items: T[]; total: number };
+type OfferPageInput = { page?: number; limit?: number; q?: string; category?: string };
+function pageArgs(input: OfferPageInput) {
+  const limit = Math.max(1, Math.min(100, Math.trunc(input.limit ?? 48)));
+  const page = Math.max(1, Math.min(10001, Math.trunc(input.page ?? 1)));
+  return { limit, offset: (page - 1) * limit, q: input.q?.trim().slice(0, 100) ?? "", category: input.category?.trim().slice(0, 80) ?? "" };
+}
+const cachedPage = unstable_cache(
+  async (args: ReturnType<typeof pageArgs>) =>
+    (await rpc("dp_offers_public_page", { ...args, max_age_hours: OFFER_PRICE_MAX_AGE_HOURS })) as OfferPage<Offer>,
+  ["dp-ksp-page-v1", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
+  { revalidate: 300, tags: [OFFERS_TAG] },
+);
+export async function getPublicOfferPage(input: OfferPageInput = {}): Promise<OfferPage<Offer>> {
+  if (!storeConfigured() || !kspPublic()) return { items: [], total: 0 };
+  try {
+    const page = await cachedPage(pageArgs(input));
+    return Array.isArray(page?.items) ? { items: page.items.filter((o) => o.provider === "ksp"), total: Number(page.total) || 0 } : { items: [], total: 0 };
+  } catch { return { items: [], total: 0 }; }
+}
+// A purchase link must resolve independently of the storefront's page, and not from a stale cache.
+export async function getPublicOfferById(id: string): Promise<Offer | null> {
+  if (!storeConfigured() || !kspPublic() || !/^\d{4,12}$/.test(id)) return null;
+  try {
+    const page = (await rpc("dp_offers_public_page", { external_id: id, limit: 1, max_age_hours: OFFER_PRICE_MAX_AGE_HOURS })) as OfferPage<Offer>;
+    return page.items?.find((o) => o.provider === "ksp" && o.external_id === id) ?? null;
+  } catch { return null; }
+}
+export async function adminOfferPage(input: OfferPageInput & { status?: string } = {}): Promise<OfferPage<AdminOffer>> {
+  return (await rpc("dp_offers_admin_page", { ...pageArgs({ ...input, limit: input.limit ?? 100 }), status: input.status ?? "" })) as OfferPage<AdminOffer>;
+}
+export async function publishObservedPrice(ids: string[]) {
+  const r = (await rpc("dp_offer_publish_observed_price_allowed", { provider: "ksp", ids })) as { changed: number; requested: number };
+  revalidateTag(OFFERS_TAG, { expire: 0 });
+  return r;
+}
+
 export async function adminOffers() {
   return (await rpc("dp_offers_admin", { provider: "ksp", limit: 1000 })) as AdminOffer[];
 }

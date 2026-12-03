@@ -1,5 +1,5 @@
 import { NextResponse, after } from "next/server";
-import { getPublicOffers, recordOfferClick } from "../../../../lib/providers/server";
+import { getPublicOfferById, recordOfferClick } from "../../../../lib/providers/server";
 import { safeOfferUrl } from "../../../../lib/providers/offers";
 import { safeSource } from "../../../../lib/dealpilot/tracking";
 
@@ -11,7 +11,7 @@ const noStore = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollo
 export async function GET(request: Request, context: { params: Promise<{ uin: string }> }) {
   const { uin } = await context.params;
   if (!/^\d{4,12}$/.test(uin)) return new Response("Not found", { status: 404, headers: noStore });
-  const offer = (await getPublicOffers()).find((o) => o.external_id === uin);
+  const offer = await getPublicOfferById(uin);
   const url = offer ? safeOfferUrl(offer) : null;
   if (!url) return new Response("Not found", { status: 404, headers: noStore });
   const params = new URL(request.url).searchParams;
