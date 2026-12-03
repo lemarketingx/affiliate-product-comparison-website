@@ -12,7 +12,7 @@ export function kspPublic(env: Record<string, string | undefined> = process.env)
   return env.VERCEL_ENV !== "production" || env.DEALPILOT_KSP_PUBLIC === "true";
 }
 
-/** Days without a price refresh after which an offer is paused (hidden), and after which admin is warned. */
+/** Days without a price refresh used for admin warnings only. Published offers remain visible. */
 export const OFFER_PAUSE_DAYS = (() => {
   const n = Number(process.env.DEALPILOT_OFFER_PAUSE_DAYS);
   return Number.isInteger(n) && n >= 1 && n <= 365 ? n : 14;
@@ -35,16 +35,16 @@ function queryArgs(q: Partial<OfferQuery>, limit = OFFER_PAGE_SIZE) {
 }
 const cachedPage = unstable_cache(
   async (json: string) => (await rpc("dp_offers_public_page", JSON.parse(json))) as OfferPage<Offer>,
-  ["dp-ksp-page-v2", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
+  ["dp-ksp-page-v3", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
   { revalidate: 600, tags: [OFFERS_TAG] },
 );
 const cachedFacets = unstable_cache(
   async (json: string) => (await rpc("dp_offers_public_facets", JSON.parse(json))) as OfferFacets,
-  ["dp-ksp-facets-v1", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
+  ["dp-ksp-facets-v2", process.env.DEALPILOT_CACHE_NAMESPACE ?? "default"],
   { revalidate: 1800, tags: [OFFERS_TAG] },
 );
 
-/** One page of published, priced, not-paused offers. Never throws: a problem shows no offers, not an error. */
+/** One page of published, priced offers. Never throws: a problem shows no offers, not an error. */
 export async function getOfferPage(q: Partial<OfferQuery> = {}, limit = OFFER_PAGE_SIZE): Promise<OfferPage<Offer>> {
   if (!storeConfigured() || !kspPublic()) return { items: [], total: 0 };
   try {
