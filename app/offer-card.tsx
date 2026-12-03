@@ -38,6 +38,7 @@ export function OfferCard({ offer, placement, eager = false }: { offer: Offer; p
           <strong dir="ltr">{ils(view.price)}</strong>
           {view.listPrice !== null && <s dir="ltr" aria-label={"במקום " + ils(view.listPrice)}>{ils(view.listPrice)}</s>}
         </div>
+        {view.mayHaveChanged && <small className="tc-listing-note">מחיר אחרון{view.checkedAt ? ` (${new Date(view.checkedAt).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })})` : ""}. המחיר הקובע בחנות.</small>}
         <div className="bl-card-foot">
           <a className="tc-buy is-il" href={href} rel="sponsored noopener" target="_blank" tabIndex={-1} aria-hidden="true">לרכישה ב־{provider.name}</a>
         </div>
