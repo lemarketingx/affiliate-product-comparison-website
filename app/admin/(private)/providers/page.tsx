@@ -1,6 +1,6 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
-import { adminOfferPage, catalogHealth, kspPublic, OFFER_ALERT_DAYS, OFFER_PAUSE_DAYS, offerSummary, type CatalogHealth } from "../../../../lib/providers/server";
+import { adminOfferPage, catalogHealth, kspPublic, OFFER_ALERT_DAYS, offerSummary, type CatalogHealth } from "../../../../lib/providers/server";
 import { TC_CATEGORIES, isTcSlug, tcCategory } from "../../../../lib/providers/taxonomy";
 import PublishEligible from "./publish-eligible";
 import { offerPriceView } from "../../../../lib/providers/offers";
@@ -39,16 +39,15 @@ export default async function ProvidersPage({ searchParams }: { searchParams: Pr
         <div>
           <span className="dp-kicker">PROVIDERS</span>
           <h1>ספקים: AliExpress ו־KSP</h1>
-          <p className="dp-muted">מוצרי KSP נקלטים ידנית מממשק השותפים עד לקבלת מפתח API. כל מוצר נשמר כטיוטה. מוצר כשיר (מחיר, תמונה מ־KSP, שם, קטגוריה, לא מוגבל) מתפרסם בלחיצה אחת. המחיר מוצג עם מועד העדכון, ומוצר שמחירו לא עודכן {OFFER_PAUSE_DAYS} ימים מושהה מהאתר אוטומטית.</p>
+          <p className="dp-muted">מוצרי KSP נקלטים ידנית מממשק השותפים עד לקבלת מפתח API. כל מוצר נשמר כטיוטה. מוצר כשיר (מחיר, תמונה מ־KSP, שם, קטגוריה, לא מוגבל) מתפרסם בלחיצה אחת. המחיר מוצג עם מועד העדכון. מוצר שפורסם נשאר גלוי גם אם המחיר שלו לא עודכן.</p>
         </div>
       </header>
       <section className="dp-panel" aria-labelledby="prov-status">
         <h2 id="prov-status">מצב קטלוג KSP</h2>
-        {health && health.paused > 0 && <div className="dp-notice" role="alert">{n(health.paused)} מוצרים פעילים מושהים מהאתר: המחיר שלהם לא עודכן {OFFER_PAUSE_DAYS} ימים. ייבאו מחירים עדכניים (&quot;עדכון מחירים מרוכז&quot;) כדי להחזיר אותם.</div>}
-        {health && health.stale > health.paused && <div className="dp-notice">{n(health.stale - health.paused)} מוצרים פעילים עם מחיר בן {OFFER_ALERT_DAYS}+ ימים. הם יושהו אוטומטית אחרי {OFFER_PAUSE_DAYS} ימים בלי עדכון.</div>}
+        {health && health.stale > 0 && <div className="dp-notice">{n(health.stale)} מוצרים פעילים עם מחיר בן {OFFER_ALERT_DAYS}+ ימים. המוצרים נשארים גלויים. מומלץ לייבא מחירים עדכניים דרך ״עדכון מחירים מרוכז״.</div>}
         <div className="dp-kpi-grid">
           <div className="dp-kpi"><strong>{n(health?.total)}</strong><span>מוצרים במסד</span></div>
-          <div className="dp-kpi"><strong>{n(health?.published)}</strong><span>פעילים{health ? ` · ${n(health.published - health.paused)} מוצגים` : ""}</span></div>
+          <div className="dp-kpi"><strong>{n(health?.published)}</strong><span>פעילים{health ? ` · ${n(health.published)} מוצגים` : ""}</span></div>
           <div className="dp-kpi"><strong>{n(health?.draft)}</strong><span>טיוטות · {n(health?.eligible)} כשירות לפרסום</span></div>
           <div className="dp-kpi"><strong>{n(health?.disabled)}</strong><span>מושבתים</span></div>
           <div className="dp-kpi"><strong>{n(health?.no_price)}</strong><span>בלי מחיר</span></div>
