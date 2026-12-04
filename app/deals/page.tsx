@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCatalog } from "../../lib/aliexpress/catalog";
+import { getCatalog, type CatalogSnapshot } from "../../lib/aliexpress/catalog";
 import { categories } from "../../lib/dealpilot/categories";
 import { getUsdRate } from "../../lib/dealpilot/fx";
 import { BRANDS } from "../../lib/dealpilot/brands";
@@ -21,8 +21,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 export const dynamic = "force-dynamic";
 export default async function Deals({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const [catalog, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
   const raw = await searchParams;
+  const [catalog, usdRate] = raw.market === "il"
+    ? [{ items: [], fetchedAt: null, available: false, partial: false } satisfies CatalogSnapshot, null] as const
+    : await Promise.all([getCatalog(), getUsdRate()]);
   const params = parseViewParams(raw, categories.map((c) => c.slug), BRANDS.map((b) => b.slug));
   return (
     <PublicShell>

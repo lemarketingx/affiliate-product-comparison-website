@@ -143,7 +143,7 @@ test("public pages and exact UIN lookup go beyond the former 200-product limit",
 
 // Owner decision 2026-12-03: the stored KSP price is always shown with its update time; it is never
 // presented as verified, and an offer whose price was not refreshed for pause_days leaves the storefront.
-test("a stored KSP price is shown without claiming verification, and paused when it is not refreshed", async () => {
+test("a stored KSP price remains visible without claiming verification when it is not refreshed", async () => {
   const {rpc}=await freshDb();
   await rpc("dp_offer_upsert",{provider:"ksp",data_source:"csv",items:[
     item(1001,{verified_at:null,category:"בית חכם",image_url:"https://ksp.co.il/images/1001.jpg"}),
@@ -157,9 +157,12 @@ test("a stored KSP price is shown without claiming verification, and paused when
   assert.equal(Number(shown.items[0].price),4679); assert.equal(Number(shown.items[0].list_price),4999,"the provider's own previous price"); assert.equal(shown.items[0].verified_at,null,"never claims verification");
   assert.equal("commission_amount" in shown.items[0],false);
   await rpc("dp_offer_update_prices",{provider:"ksp",items:[{external_id:"1001",price:4679,observed_at:new Date(Date.now()-15*86400_000).toISOString(),verified_at:null}]});
-  assert.equal((await rpc("dp_offers_public_page",{})).total,0,"a price not refreshed for 14 days pauses the offer");
+  const stale = await rpc("dp_offers_public_page",{external_id:"1001",pause_days:14});
+  assert.equal(stale.total,1,"a published KSP offer remains visible after the former 14-day cutoff");
+  assert.equal(Number(stale.items[0].price),4679,"the last stored price remains visible");
+  assert.equal(stale.items[0].verified_at,null,"an older stored price still does not claim verification");
   await rpc("dp_offer_update_prices",{provider:"ksp",items:[{external_id:"1001",price:4599,observed_at:hoursAgo(1),verified_at:null}]});
-  assert.equal(Number((await rpc("dp_offers_public_page",{})).items[0].price),4599,"a fresh price brings it back");
+  assert.equal(Number((await rpc("dp_offers_public_page",{})).items[0].price),4599,"a fresh price updates the visible offer");
   await rpc("dp_record_offer_click",{provider:"ksp",external_id:"1001",source:"catalog",page:"/go/ksp"});
   await rpc("dp_offer_set_status",{provider:"ksp",status:"disabled",ids:["1001"]});
   assert.equal((await rpc("dp_offers_public_page",{})).total,0);

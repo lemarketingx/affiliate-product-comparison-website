@@ -79,12 +79,12 @@ export default async function ClicksPage({ searchParams }: { searchParams: Promi
             <section className="dp-panel" aria-labelledby="perf-health">
               <h2 id="perf-health">בריאות הקטלוג</h2>
               <div className="dp-kpi-grid">
-                <div className="dp-kpi"><strong>{n(perf.price_expiry.within_3_days)}</strong><span>מחירים שיפוגו תוך 3 ימים</span></div>
-                <div className="dp-kpi"><strong>{n(perf.price_expiry.within_7_days)}</strong><span>מחירים שיפוגו תוך 7 ימים</span></div>
-                <div className="dp-kpi"><strong>{n(perf.price_expiry.expired)}</strong><span>מוסתרים: מחיר פג</span></div>
+                <div className="dp-kpi"><strong>{n(perf.price_expiry.within_3_days)}</strong><span>עדכון מומלץ תוך 3 ימים</span></div>
+                <div className="dp-kpi"><strong>{n(perf.price_expiry.within_7_days)}</strong><span>עדכון מומלץ תוך 7 ימים</span></div>
+                <div className="dp-kpi"><strong>{n(perf.price_expiry.expired)}</strong><span>מחירים ישנים לעדכון</span></div>
                 <div className="dp-kpi"><strong>{n(perf.missing_images.published + perf.missing_images.held)}</strong><span>בלי תמונה</span></div>
               </div>
-              <p className="dp-muted">מחיר שלא עודכן {perf.price_expiry.pause_days} ימים מוסתר מהאתר עד ייבוא חדש (המוצר נשמר). המחיר הוותיק ביותר שעוד מוצג: {date(perf.price_expiry.oldest_price)}; ההסתרה הראשונה צפויה ב־{date(perf.price_expiry.first_expiry)}.</p>
+              <p className="dp-muted">מחיר שלא עודכן {perf.price_expiry.pause_days} ימים מסומן לעדכון בניהול בלבד. מוצרים נשארים גלויים; מועד העדכון המומלץ הבא: {date(perf.price_expiry.first_expiry)}.</p>
               {perf.missing_images.items.length > 0 && (
                 <details><summary>מוצרים בלי תמונה ({n(perf.missing_images.items.length)} ראשונים)</summary>
                   <ul>{perf.missing_images.items.map((i) => <li key={i.external_id}><span dir="auto">{i.name}</span> <small className="dp-muted" dir="ltr">#{i.external_id}</small> · {i.status === "published" ? "מפורסם" : "טיוטה"}</li>)}</ul>

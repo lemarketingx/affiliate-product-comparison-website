@@ -1,5 +1,5 @@
 // Full KSP catalog (20261203140000): eligibility, brand detection, search, filters, sort, paging,
-// automatic pause for prices that were not refreshed, admin health. Runs the real SQL in pglite.
+// freshness alerts without automatic hiding, admin health. Runs the real SQL in pglite.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
@@ -103,19 +103,20 @@ test("public page: full-text search, filters, sort, real totals, paging beyond t
   assert.deepEqual((await rpc("dp_offers_public_facets", { tc: "tech" })).cat, [["מחשבים וסלולר", 130]]);
 });
 
-test("an offer whose price was not refreshed for pause_days is paused automatically; admin sees it", async () => {
+test("old prices remain visible while admin receives freshness alerts", async () => {
   const { rpc } = await freshDb();
   await seed(rpc, [row(5001, "מטען Anker", { observed_at: daysAgo(2) }), row(5002, "מטען Belkin", { observed_at: daysAgo(10) }),
     row(5003, "מטען Baseus", { observed_at: daysAgo(20) })]);
   await rpc("dp_offer_publish_eligible", {});
-  assert.deepEqual(ids(await rpc("dp_offers_public_page", { sort: "new" })).sort(), ["5001", "5002"], "default pause after 14 days");
-  assert.deepEqual(ids(await rpc("dp_offers_public_page", { pause_days: 5 })), ["5001"]);
+  assert.deepEqual(ids(await rpc("dp_offers_public_page", { sort: "new" })).sort(), ["5001", "5002", "5003"], "all published prices remain visible");
+  assert.deepEqual(ids(await rpc("dp_offers_public_page", { pause_days: 5 })).sort(), ["5001", "5002", "5003"]);
+  assert.equal((await rpc("dp_offers_public_facets", { pause_days: 1 })).total, 3);
   const h = await rpc("dp_offer_catalog_health", { alert_days: 7, pause_days: 14 });
-  assert.deepEqual([h.stale, h.paused], [2, 1]);
+  assert.deepEqual([h.stale, h.paused], [2, 0]);
   const stale = await rpc("dp_offers_admin_page", { issue: "stale", alert_days: 7 });
   assert.deepEqual(stale.items.map((o) => o.external_id).sort(), ["5002", "5003"]);
   assert.ok("commission_amount" in stale.items[0], "admin keeps the commission");
-  // A fresh import of the same UIN brings it back.
+  // A fresh import updates the same visible UIN.
   await seed(rpc, [row(5003, "מטען Baseus", { observed_at: daysAgo(0), price: 90 })]);
   assert.deepEqual(ids(await rpc("dp_offers_public_page", { q: "baseus" })), ["5003"]);
 });
