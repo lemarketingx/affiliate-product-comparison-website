@@ -2,7 +2,7 @@ import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
 import { fitStats, getFitAdminData, type FitStats } from "../../../../lib/fit/server";
 import { coverage, FIT_MIN_ORDERS, SEO_MIN_PRODUCTS, STORE_LABEL, type FitListing } from "../../../../lib/fit/listing";
-import { ACCESSORY_KINDS, FIT_BRANDS, FIT_MODELS, KIND_BY_SLUG, modelByKey, modelKey, modelLabel, modelsOf } from "../../../../lib/fit/reference";
+import { ACCESSORY_KINDS, FIT_BRANDS, FIT_MODELS, KIND_BY_SLUG, MANUFACTURER_RELATIONS, modelByKey, modelKey, modelLabel, modelsOf } from "../../../../lib/fit/reference";
 import { modelPath } from "../../../../lib/fit/content";
 import { CorrectForm, DecideButtons, SyncButton } from "./actions";
 
@@ -49,6 +49,9 @@ export default async function FitAdminPage() {
   const t = stats?.totals ?? {};
   const searches = t.search ?? 0;
   const resultRate = searches ? Math.round((100 * (searches - (t.no_results ?? 0))) / searches) : null;
+  const evidenceModels = new Set(MANUFACTURER_RELATIONS.flatMap((r) => r.models.map((m) => r.brand + "/" + m))).size;
+  const lastChecked = MANUFACTURER_RELATIONS.map((r) => r.checkedAt).sort().at(-1) ?? "—";
+  const refutedPairs = listings.reduce((n, l) => n + l.refuted.length, 0);
   const seoModels = [...cov.values()].filter((c) => c.total >= SEO_MIN_PRODUCTS).length;
 
   return (
@@ -72,6 +75,8 @@ export default async function FitAdminPage() {
           <li>עם מחיר עדכני (מוצגים לגולשים): {listings.filter((l) => l.matches.length && l.price !== null).length} מתוך {matched.length} מוצרים עם התאמה · השאר ממתינים לבדיקת מחיר</li>
           <li>מוצרים מועמדים: {data.candidates} · מזוהים כאביזר: {listings.filter((l) => l.accessory).length} · עם התאמה לדגם: {matched.length}</li>
           <li>זוגות מוצר–דגם: {verifiedPairs} מאומתים · {possiblePairs} אפשריים · {queue.length} מוצרים ממתינים לבדיקה · {unmatched.length} אביזרים בלי דגם</li>
+          <li>מאגר אסמכתאות של היצרנים: {MANUFACTURER_RELATIONS.length} עמודי אביזר רשמיים · {evidenceModels} מתוך {FIT_MODELS.length} דגמים עם מק״ט רשמי לפחות לאביזר אחד · נבדק לאחרונה {lastChecked}</li>
+          <li>התאמות שנפסלו לפי ראיה (החרגת יצרן או דחייה ידנית): {refutedPairs}</li>
           <li>דגמים עם עמוד מאונדקס (≥{SEO_MIN_PRODUCTS} מוצרים): {seoModels}</li>
           <li>נתונים נקראו: {d(data.at)} · סנכרון אוטומטי אחרי ייבוא המוצרים היומי</li>
         </ul>

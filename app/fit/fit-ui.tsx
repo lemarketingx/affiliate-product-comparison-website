@@ -33,7 +33,7 @@ export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model
       <div className="fit-card-body">
         <MatchBadge r={r} />
         <h3 dir="auto">{title}</h3>
-        <p className="fit-evidence"><Info size={14} aria-hidden="true" /><span>{r.match.evidence}{r.match.source && <> · <a href={r.match.source} target="_blank" rel="noopener noreferrer">עמוד היצרן</a></>}</span></p>
+        <p className="fit-evidence"><Info size={14} aria-hidden="true" /><span>{r.match.evidence}{r.match.source && <> · <a href={r.match.source} target="_blank" rel="noopener noreferrer">עמוד היצרן</a></>}{r.match.checkedAt && <> · נבדק {new Date(r.match.checkedAt).toLocaleDateString("he-IL")}</>}</span></p>
         <ul className="fit-facts">
           <li>{ORIGIN[l.origin]}</li>
           {kinds.length > 0 && <li>{l.kinds.includes("maintenance_kit") && l.kinds.length > 1 ? "ערכה: " : ""}{kinds.join(", ")}</li>}
@@ -95,8 +95,9 @@ export function ManufacturerRefs({ model }: { model: FitModel }) {
   return (
     <section className="fit-refs" aria-labelledby="fit-refs-title">
       <h2 id="fit-refs-title">מה היצרן אומר</h2>
-      <ul>{refs.map((r) => <li key={r.source + r.kind}>
-        <strong>{r.accessory}</strong>{r.partNumber && <> · מספר חלק <span dir="ltr" className="fit-part">{r.partNumber}</span></>}
+      <p className="fit-refs-note">חלקים שהיצרן עצמו מוכר לדגם הזה. מודעה שמופיע בה אותו מק״ט מסומנת כהתאמה מאומתת.</p>
+      <ul>{refs.map((r) => <li key={r.id}>
+        <strong>{r.accessory}</strong>{r.partNumber && <> · מק״ט <span dir="ltr" className="fit-part">{r.partNumber}</span></>}
         <a href={r.source} target="_blank" rel="noopener noreferrer">לעמוד היצרן<ExternalLink size={14} aria-hidden="true" /></a>
         <small>נבדק {new Date(r.checkedAt).toLocaleDateString("he-IL")}</small>
       </li>)}</ul>

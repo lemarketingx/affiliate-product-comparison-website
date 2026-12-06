@@ -28,7 +28,7 @@ export function modelFaq(m: FitModel, c: Coverage): Faq[] {
     out.push({ q: `אילו אביזרים מצאנו ל־${name}?`, a: `כרגע: ${kinds.map((k) => `${k.plural} (${c.kinds[k.slug]})`).join(", ")}. ${c.verified ? `${c.verified} מהם עם התאמה מאומתת. ` : ""}ליד כל מוצר כתוב על מה מבוססת ההתאמה.` });
   const parts = relationsFor(m.brand, m.slug).filter((r) => r.partNumber);
   if (parts.length)
-    out.push({ q: `מה מספרי החלקים של היצרן ל־${name}?`, a: parts.map((r) => `${r.accessory}: ${r.partNumber}`).join(". ") + ". לפי עמוד האביזרים של היצרן." });
+    out.push({ q: `מה המק״טים של היצרן ל־${name}?`, a: parts.map((r) => `${r.accessory}: ${r.partNumber}`).join(". ") + ". לפי עמודי האביזרים של היצרן עצמו. מודעה שמופיע בה המק״ט מסומנת כהתאמה מאומתת." });
   return [...out, ...GENERAL_FAQ];
 }
 

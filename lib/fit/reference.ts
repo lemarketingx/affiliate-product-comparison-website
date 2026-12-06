@@ -2,6 +2,7 @@
 // manufacturer relations. Versioned in code so every change is reviewed and tested.
 // A model listed here is a device name only; it never implies that any listing fits it.
 import { accessoryGroups } from "../preflight/accessory-fit.ts";
+import { OFFICIAL_EVIDENCE } from "./evidence.ts";
 
 export type DeviceType = { slug: string; label: string; plural: string };
 export type FitBrand = { slug: string; name: string; he: string; device: string; aliases: string[] };
@@ -43,9 +44,10 @@ export const ACCESSORY_KINDS: AccessoryKind[] = [
   { slug: "mop", label: "מטלית שטיפה", plural: "מטליות שטיפה", strong: false, pattern: /מטלי|מגב(?:ים|ות|ת)?(?![֐-׿])|מגבות|סמרטוט|רפידות?\s+(?:שטיפה|סמרטוט|ניגוב)|\bmop\s*(?:pads?|cloths?)\b/i },
   { slug: "dust_bag", label: "שקית אבק", plural: "שקיות אבק", strong: true, pattern: /שקי(?:ת|ות)?\s+(?:אבק|איסוף)|תיק(?:י)?\s+אבק|\bdust\s+bags?\b|שקיות/i },
   { slug: "maintenance_kit", label: "ערכת תחזוקה", plural: "ערכות תחזוקה", strong: true, pattern: /ערכ(?:ה|ת)|\bkit\b/i },
-  { slug: "spare_part", label: "חלק חילוף", plural: "חלקי חילוף", strong: true, pattern: /מכסה\s+מברשת|מיכל\s+(?:מים|אבק)|גלגל|brush\s+cover|water\s+tank|\bwheel\b/i },
+  { slug: "spare_part", label: "חלק חילוף", plural: "חלקי חילוף", strong: true, pattern: /מכסה\s+מברשת|מיכל\s+(?:מים|אבק)|קופס(?:ת|ה)\s+(?:איסוף\s+)?(?:ה)?אבק|פח\s+(?:ה)?אבק|גלגל|brush\s+cover|water\s+tank|dust\s+(?:box|bin)|\bwheel\b/i },
 ];
 export const KIND_BY_SLUG = new Map(ACCESSORY_KINDS.map((k) => [k.slug, k]));
+const KIND_LABEL = Object.fromEntries(ACCESSORY_KINDS.map((k) => [k.slug, k.label])) as Record<KindSlug, string>;
 export const isKind = (s: string): s is KindSlug => KIND_BY_SLUG.has(s as KindSlug);
 
 export const brandBySlug = (slug: string) => FIT_BRANDS.find((b) => b.slug === slug) ?? null;
@@ -56,16 +58,28 @@ export const modelKey = (x: Pick<FitModel, "brand" | "slug">) => x.brand + "/" +
 export const modelByKey = (key: string) => FIT_MODELS.find((x) => modelKey(x) === key) ?? null;
 export const modelLabel = (x: FitModel) => (brandBySlug(x.brand)?.name ?? x.brand) + " " + x.name;
 
-/** Manufacturer statements: an official accessory page lists these exact models for this kind. */
-export type ManufacturerRelation = { brand: string; models: string[]; kind: KindSlug; accessory: string; partNumber: string; source: string; checkedAt: string };
+/** Manufacturer statements: the manufacturer's own page sells this accessory for exactly these models. */
+export type ManufacturerRelation = {
+  id: string; brand: string; models: string[]; excluded: string[]; kind: KindSlug; kinds: KindSlug[]; accessory: string;
+  partNumber: string; partNumbers: string[]; source: string; sourceName: string; quote: string; checkedAt: string;
+};
 const ACCESSORY_TO_KIND: Record<string, KindSlug> = {
   "פילטר רחיץ": "filter", "פילטר": "filter", "מטלית שטיפה": "mop", "ערכת תחזוקה": "maintenance_kit",
   "מברשת ראשית": "main_brush", "מברשת צד": "side_brush", "מכסה מברשת": "spare_part",
 };
-export const MANUFACTURER_RELATIONS: ManufacturerRelation[] = accessoryGroups.flatMap((g) => {
-  const kind = ACCESSORY_TO_KIND[g.accessory];
-  const brand = FIT_BRANDS.find((b) => b.name === g.brand)?.slug;
-  if (!kind || !brand) return [];
-  return [{ brand, models: g.models.map(modelSlug), kind, accessory: g.accessory, partNumber: g.partNumber, source: g.source, checkedAt: g.checkedAt }];
-});
+const KIND_PRIORITY: KindSlug[] = ["maintenance_kit", "filter", "main_brush", "side_brush", "mop", "dust_bag", "spare_part"];
+export const MANUFACTURER_RELATIONS: ManufacturerRelation[] = [
+  ...accessoryGroups.flatMap((g) => {
+    const kind = ACCESSORY_TO_KIND[g.accessory];
+    const brand = FIT_BRANDS.find((b) => b.name === g.brand)?.slug;
+    if (!kind || !brand) return [];
+    return [{ id: brand + ":" + (g.partNumber || g.source), brand, models: g.models.map(modelSlug), excluded: [], kind, kinds: [kind], accessory: g.accessory,
+      partNumber: g.partNumber, partNumbers: g.partNumber ? [g.partNumber] : [], source: g.source, sourceName: g.brand + " official page", quote: "", checkedAt: g.checkedAt }];
+  }),
+  ...OFFICIAL_EVIDENCE.map((e) => {
+    const kind = KIND_PRIORITY.find((k) => e.kinds.includes(k))!;
+    return { id: e.id, brand: e.brand, models: e.models.map((m) => m.split("/")[1]), excluded: e.excluded.map((m) => m.split("/")[1]), kind, kinds: e.kinds,
+      accessory: KIND_LABEL[kind], partNumber: e.partNumbers[0] ?? "", partNumbers: e.partNumbers, source: e.url, sourceName: e.source, quote: e.quote, checkedAt: e.checkedAt };
+  }),
+];
 export const relationsFor = (brand: string, model: string) => MANUFACTURER_RELATIONS.filter((r) => r.brand === brand && r.models.includes(model));

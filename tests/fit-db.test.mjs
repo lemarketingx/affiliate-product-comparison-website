@@ -64,6 +64,13 @@ test("sync replaces stored matches, and FIT products join the price queue", asyn
   await rpc("dp_fit_sync", { matches: [] });
   assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), []);
   await assert.rejects(rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "certain", method: "seller_title" }] }), /check constraint/);
+  // Each stored match keeps its basis: evidence, the manufacturer's page and the date it was checked.
+  await rpc("dp_fit_sync", { matches: [
+    { product_id: "100001", model: "roborock/s8", level: "verified", method: "part_number", kinds: ["filter"], evidence: "מק״ט היצרן RR-S7LW-01", source_url: "https://us.roborock.com/products/x", checked_at: "2026-12-06" },
+    { product_id: "100002", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"], evidence: "המוכר מציין", source_url: "javascript:alert(1)", checked_at: "yesterday" },
+  ] });
+  const rows = (await db.query("select product_id, evidence, source_url, checked_at::text from dp_fit_matches order by product_id")).rows;
+  assert.deepEqual(rows.map((r) => [r.product_id, r.source_url, r.checked_at]), [["100001", "https://us.roborock.com/products/x", "2026-12-06"], ["100002", null, null]]);
 });
 
 test("anonymous counts and the admin report, including clicks per model and kind", async () => {
