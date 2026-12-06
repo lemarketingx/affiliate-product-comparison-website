@@ -1,0 +1,8 @@
+after	/	390	LCP 1680ms	CLS 0	fonts 41KB	css 54KB
+after	/	1440	LCP 1688ms	CLS 0	fonts 41KB	css 54KB
+after	/deals?market=il	390	LCP 1352ms	CLS 0	fonts 41KB	css 54KB
+after	/deals?market=il	1440	LCP 1368ms	CLS 0	fonts 41KB	css 54KB
+after	/products/1005000000777	390	LCP 1300ms	CLS 0	fonts 41KB	css 52KB
+after	/products/1005000000777	1440	LCP 1272ms	CLS 0	fonts 41KB	css 52KB
+after	/promotions	390	LCP 976ms	CLS 0.005	fonts 41KB	css 52KB
+after	/promotions	1440	LCP 944ms	CLS 0.004	fonts 41KB	css 52KB
