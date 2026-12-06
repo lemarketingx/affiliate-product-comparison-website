@@ -611,4 +611,5 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Home category row: tech, audio, charging first.
 - Live data preview (read-only query): home "מבצעים חמים" today = 4 identical Guro kettle trivets (kitchen, 74%); after = SpeedLink gamepad/keyboard/mice (tech, 58–68%). KSP published: kids 9,277 · tech 6,945 · audio 1,622 · tv 48. AliExpress published: tech 986 of 1,234.
 - Open (not changed): the same product appears under several KSP ids (identical names), so a 4-card strip can show duplicates.
-- Tests: unit 240/240 (2 new: SQL ordering in pglite, AliExpress order) · typecheck · build.
+- Tests: unit 240/240 (2 new: SQL ordering in pglite, AliExpress order) · typecheck · build · e2e 63 passed, 1 failed (`ksp-catalog.spec.ts:151`, admin clicks report). It fails the same way on unchanged `main`, so it was already failing. NOT FIXED here.
+- Migration NOT applied to the production database yet (waiting for owner approval). Until then the Preview shows tech first only on the AliExpress side.
