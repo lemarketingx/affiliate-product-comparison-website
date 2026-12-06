@@ -10,7 +10,7 @@ language sql stable set search_path = '' as $$
       coalesce((p->>'sale')::boolean, false) as sale, coalesce(p->>'sort', 'relevance') as sort,
       nullif(p->>'external_id', '') as external_id,
       greatest(1, least(coalesce((p->>'pause_days')::integer, 14), 365)) as pause_days,
-      case when jsonb_typeof(p->'prefer') = 'array' then array(select left(x, 40) from jsonb_array_elements_text(p->'prefer') x limit 10) end as prefer
+      case when jsonb_typeof(p->'prefer') = 'array' then p->'prefer' end as prefer
   ), visible as (
     select o.*, case when a.tsq is null then 0 else ts_rank(o.search, a.tsq) end as rank
     from public.dp_provider_offers o cross join args a
@@ -28,7 +28,7 @@ language sql stable set search_path = '' as $$
       -- Owner decision 2026-12-06: when browsing (no search words, no category, no price sort),
       -- the preferred categories (technology) come first; the chosen order applies inside each group.
       case when a.prefer is not null and a.tsq is null and a.tc is null and a.sort in ('relevance', 'discount', 'new')
-        then coalesce(v.tc_category = any(a.prefer), false) end desc nulls last,
+        then coalesce(a.prefer ? v.tc_category, false) end desc nulls last,
       case when a.sort = 'price_asc' then v.price end asc nulls last,
       case when a.sort = 'price_desc' then v.price end desc nulls last,
       case when a.sort = 'discount' then v.discount_pct end desc nulls last,
