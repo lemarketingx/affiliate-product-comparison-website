@@ -595,3 +595,11 @@ Second pass on the same audit (CSS only, `app/showroom.css` end block). Measured
 - Catalog read limit 1200 → 2000 (1,242 published; 42 were silently dropped); truncation is logged and marked partial.
 - `/fit` gated in `proxy.ts` (real 404 in production for non-admins; the page-level notFound streamed with 200).
 - e2e consent test updated for the no-unsolicited-prompt decision. Runbook: `docs/FIT-PILOT.md`.
+
+## 2026-12-06 · "The site is slow": measurement and region move
+Measured production (`affiliate-product-comparison-websit.vercel.app`) from the session container (US), Playwright, mobile 390px:
+- Server TTFB 0.15–0.26 s on 13 public routes, repeated. HTML is never cached (`force-dynamic`, `no-store`); data reads use the Data Cache.
+- Unthrottled: home LCP 2.2 s (mobile) / 1.4 s (desktop); /deals 0.9 s; product 0.8 s. Slow 4G + 4× CPU: home LCP 2.9–3.2 s (hero AliExpress image, 21 KB), deals → product click 0.9–1.4 s.
+- Home makes ~23 router prefetches (≈246 KB, each a function call). Blocking them changed LCP by ~0.1–0.3 s (noisy). Preconnect + fetchpriority on the hero image: no measurable gain (A/B, 5 runs each). Neither changed.
+- **Region mismatch:** functions run in `iad1` (US East, `x-vercel-id`), the database is `eu-central-1` (Frankfurt), visitors are in Israel. Every uncached DB read crosses the Atlantic, and every page request from Israel goes to the US.
+- Change: `vercel.json` `"regions": ["fra1"]` (functions next to the DB and ~1,000 km closer to Israel). NOT VERIFIED: the gain from Israel cannot be measured from this container, and the Vercel project is not visible to the session's Vercel access. Takes effect only after merge to `main`. Revert = remove the line.

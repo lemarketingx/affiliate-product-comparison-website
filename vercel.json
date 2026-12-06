@@ -3,6 +3,9 @@
   "buildCommand": "npm run build",
   "installCommand": "npm ci",
   "outputDirectory": null,
+  "regions": [
+    "fra1"
+  ],
   "crons": [
     {
       "path": "/api/cron/catalog?job=discover",
