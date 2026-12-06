@@ -148,6 +148,11 @@ body {
 }
 .fp, .bl-shell { font-family: var(--t-font); }
 h1, h2, h3 { color: var(--t-green); text-wrap: balance; }
+/* Headings on dark surfaces keep the colour their surface sets (the rule above would beat inheritance). */
+:is(.bl-footer, .bl-topline, .dp-promotion-banner, .dp-promotions-hero, .dp-topline, .fit-hero, .sr-hero, .sr-how-band,
+  .tc-hero-card, .dpb-campaign, .dpb-category, .fp-ap, .fp-ap-home, .fp-board, .fp-brand-hero, .fp-check, .fp-flap,
+  .fp-footer, .fp-lexicon, .fp-mission-board, .fp-preflight, .fp-product-promo, .fp-tower, .sr-compare-this,
+  .fp-campaign, .dpb-campaign-wrap) :is(h1, h2, h3) { color: inherit; }
 h1 { font-weight: 800; letter-spacing: -0.02em; }
 h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
 p { text-wrap: pretty; }
@@ -253,3 +258,18 @@ a.bl-more:hover { color: var(--t-on-dark); }
   .tc-hero2 .tc-hero-cta { gap: 8px; }
   .tc-hero2 .tc-hero-cta .t-btn { flex: 1 1 auto; }
 }
+
+/* Public tables: the legacy admin defaults in globals.css (#777c93 headers, #73778f cells) are below AA. */
+.bl-shell :where(table) th { color: var(--t-ink-2); }
+.bl-shell :where(table) td { color: var(--t-ink); }
+
+/* Promotions page hero: deep green like the home hero (was near-black). */
+.dp-promotions-hero { background: var(--t-green); color: var(--t-on-dark); }
+.dp-promotions-hero p { color: var(--t-on-dark-2); }
+.dp-promotions-hero .bl-more { color: var(--t-green-950); }
+.dp-promotions-hero .bl-more:hover { background: var(--t-lime-500); color: var(--t-green-950); }
+
+/* Notes: a full hairline frame on a light tint instead of a one-sided accent bar. */
+.bl-footer-note { border-inline-start: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--t-on-dark) 18%, transparent); border-radius: var(--t-r-sm); }
+.bl-catalog .dp-selection-policy.fp-notice { border-inline-start-width: 1px; border-inline-start-color: var(--t-line); background: var(--t-green-50); }
+.bl-receipt-note { border-inline-start: 0; background: var(--t-green-50); }

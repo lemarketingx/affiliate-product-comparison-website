@@ -6,7 +6,7 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   await page.goto("/");
   // Copy changed with the multi-provider redesign (V2, 2026-12-02); one h1 is still required.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("בארץ או בחו״ל?");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("פחות לחפש.");
   await expect(
     page.getByRole("link", { name: "מרכז שליטה", exact: true }),
   ).toHaveCount(0);
