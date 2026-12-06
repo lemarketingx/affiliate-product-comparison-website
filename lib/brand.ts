@@ -7,4 +7,8 @@ export const BRAND = {
   latin: "TACHLES",
   /** Hebrew tagline; name-neutral so it survives a rename. */
   tagline: "מוצאים מוצרים. בודקים לפני שקונים",
+  /** Brand book 1.0 (2026-12): slogan, marketing line and the main call to action. */
+  slogan: "פחות לחפש. יותר לחסוך.",
+  promise: "לפני שקונים, בודקים תכל׳ס.",
+  cta: "בואו נמצא מה באמת שווה",
 } as const;

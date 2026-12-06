@@ -1,0 +1,255 @@
+/* ==========================================================================
+   TACHLES brand system v1 (brand book 1.0, December 2026).
+   The ONE source of brand values. Loaded last (app/layout.tsx).
+   Older stylesheets keep their own token names (--bl-*, --sr-*, --fp-*, --tc-*,
+   --dp-*); section 2 points every one of them at these tokens, so a brand change
+   is a change here only. Do not add raw brand hex values anywhere else.
+   ========================================================================== */
+
+/* 1. Typeface: Heebo (SIL OFL 1.1, public/fonts/heebo/OFL.txt), self-hosted, one
+   variable file per script covers weights 100–900. */
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo/heebo-hebrew-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Heebo";
+  src: url("/fonts/heebo/heebo-latin-wght-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root, .fp {
+  /* Brand palette (approved). The .fp scope matters: storefront.css declares --fp-* on .fp. */
+  --t-green: #0b3d2e;      /* primary: headings, navigation, primary buttons */
+  --t-lime: #bdf66a;       /* accent: the geresh, highlights, secondary buttons */
+  --t-surface: #f5f7f4;    /* soft white: page background */
+  --t-promo: #ff7043;      /* orange: discounts only, always with dark text */
+
+  /* Derived tones. Text contrast checked against --t-surface and white (WCAG 2.2 AA). */
+  --t-green-950: #06261c;  /* pressed / deepest */
+  --t-green-800: #0f4a38;  /* hover on green */
+  --t-green-600: #1d6b52;  /* links on light, 6.4:1 on white */
+  --t-green-200: #c7dcd2;
+  --t-green-100: #e2ede7;
+  --t-green-50: #eef5f1;
+  --t-lime-500: #a8e650;   /* lime hover */
+  --t-lime-100: #eefbd8;
+  --t-promo-100: #ffe9e1;
+  --t-promo-ink: #8a2d0c;  /* orange-family text on light, 7.4:1 on white */
+  --t-ink: #172d25;        /* body text, 13.9:1 on --t-surface */
+  --t-ink-2: #34483f;      /* secondary text, 9.3:1 */
+  --t-muted: #56665f;      /* tertiary text, 5.6:1 on --t-surface */
+  --t-on-dark: #f5f7f4;
+  --t-on-dark-2: #c3d3cb;  /* secondary text on --t-green, 8.6:1 */
+  --t-card: #ffffff;
+  --t-tile: #eef2ef;
+  --t-line: #dbe3de;
+  --t-line-strong: #b9c7bf;
+
+  /* Type. */
+  --t-font: "Heebo", "Noto Sans Hebrew", Arial, sans-serif;
+
+  /* Shape, depth, motion. */
+  --t-r-sm: 8px;
+  --t-r: 12px;
+  --t-r-lg: 18px;
+  --t-r-xl: 24px;
+  --t-shadow-1: 0 1px 2px rgb(11 61 46 / 0.06), 0 6px 18px -12px rgb(11 61 46 / 0.28);
+  --t-shadow-2: 0 2px 4px rgb(11 61 46 / 0.06), 0 22px 40px -26px rgb(11 61 46 / 0.45);
+  --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-focus: 0 0 0 2px var(--t-card), 0 0 0 5px var(--t-green);
+  --t-focus-on-dark: 0 0 0 2px var(--t-green), 0 0 0 5px var(--t-lime);
+
+  /* 2. Older token families, pointed at the brand. */
+  --bl-ink: var(--t-ink);
+  --bl-ink-2: var(--t-ink-2);
+  --bl-muted: var(--t-muted);
+  --bl-paper: var(--t-surface);
+  --bl-card: var(--t-card);
+  --bl-line: var(--t-line);
+  --bl-hl: var(--t-lime);
+  --bl-ok: var(--t-green-600);
+  --bl-ok-bg: var(--t-green-100);
+  --bl-sans: var(--t-font);
+  --bl-mono: var(--t-font); /* prices: Heebo with tabular numerals, not a monospace costume */
+  --bl-r: var(--t-r);
+  --bl-r-sm: var(--t-r-sm);
+  --bl-focus: var(--t-focus);
+  --tc-il: var(--t-green);
+  --tc-il-tint: var(--t-green-50);
+  --tc-il-line: var(--t-green-200);
+  --tc-abroad: var(--t-ink-2);
+  --tc-abroad-tint: var(--t-tile);
+  --tc-abroad-line: var(--t-line-strong);
+
+  --sr-ink: var(--t-ink);
+  --sr-ink-2: var(--t-green-950);
+  --sr-ink-soft: var(--t-on-dark-2);
+  --sr-paper: var(--t-surface);
+  --sr-card: var(--t-card);
+  --sr-line: var(--t-line);
+  --sr-tile: var(--t-tile);
+  --sr-muted: var(--t-muted);
+  --sr-hl: var(--t-lime);
+  --sr-ok: var(--t-green-600);
+  --sr-r: var(--t-r-lg);
+  --sr-r-sm: var(--t-r);
+  --sr-shadow: var(--t-shadow-2);
+
+  --fp-paper: var(--t-surface);
+  --fp-paper-2: var(--t-tile);
+  --fp-card: var(--t-card);
+  --fp-ink: var(--t-ink);
+  --fp-muted: var(--t-muted);
+  --fp-line: var(--t-line);
+  --fp-board: var(--t-green);
+  --fp-flap: var(--t-green-800);
+  --fp-flap-line: var(--t-green-600);
+  --fp-board-text: var(--t-on-dark);
+  --fp-board-muted: var(--t-on-dark-2);
+  --fp-amber: var(--t-lime);
+  --fp-signal: var(--t-green);
+  --fp-signal-hover: var(--t-green-800);
+  --fp-signal-text: var(--t-green-600);
+  --fp-go: var(--t-green-600);
+  --fp-go-bg: var(--t-green-100);
+  --fp-go-board: var(--t-lime);
+  --fp-display: var(--t-font);
+  --fp-sans: var(--t-font);
+  --fp-mono: var(--t-font);
+  --fp-r-md: var(--t-r);
+  --fp-r-lg: var(--t-r-lg);
+  --fp-shadow: var(--t-shadow-2);
+
+  --dp-blue: var(--t-green);
+  --dp-ink: var(--t-ink);
+  --dp-muted: var(--t-muted);
+  --dp-line: var(--t-line);
+
+  color-scheme: light;
+  accent-color: var(--t-green);
+}
+
+/* 3. Base: the parts of the page no component draws. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  font-family: var(--t-font);
+  color: var(--t-ink);
+  background: var(--t-surface);
+  caret-color: var(--t-green);
+  font-synthesis: none;
+}
+.fp, .bl-shell { font-family: var(--t-font); }
+h1, h2, h3 { color: var(--t-green); text-wrap: balance; }
+h1 { font-weight: 800; letter-spacing: -0.02em; }
+h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
+p { text-wrap: pretty; }
+::selection { background: var(--t-lime); color: var(--t-green-950); }
+a { text-underline-offset: 0.18em; text-decoration-thickness: from-font; }
+:focus-visible { outline: 3px solid var(--t-green); outline-offset: 2px; }
+strong[dir="ltr"], .dp-product-price strong, .tc-offer-price strong, .tc-offer-price s, .tc-off { font-variant-numeric: tabular-nums lining-nums; }
+html { scrollbar-color: var(--t-line-strong) var(--t-surface); }
+
+/* 4. Components. */
+
+/* Logo (public/brand/*.svg, from the approved kit). Keeps its own proportions;
+   clear space comes from the link's padding. */
+.t-logo { display: block; height: 34px; width: auto; }
+.bl-brand { display: inline-flex; align-items: center; padding-block: 4px; text-decoration: none; }
+.bl-footer .t-logo { height: 40px; }
+
+/* Header: soft white with a hairline; the green carries the type, not the bar. */
+.bl-topline { background: var(--t-green); color: var(--t-on-dark-2); }
+.bl-topline a { color: var(--t-lime); }
+.bl-header { background: color-mix(in srgb, var(--t-surface) 94%, transparent); border-bottom: 1px solid var(--t-line); }
+.bl-search { border-color: var(--t-line-strong); background: var(--t-card); }
+.bl-search:focus-within { border-color: var(--t-green); box-shadow: 0 0 0 3px var(--t-lime-100); }
+.bl-search button { background: var(--t-green); color: var(--t-on-dark); transition: background-color 0.15s var(--t-ease); }
+.bl-search button:hover { background: var(--t-green-800); }
+
+/* Buttons. Primary = green, secondary = lime with dark text, both ≥ 44px. */
+.t-btn, .bl-catalog .fp-btn, .fp-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px;
+  padding: 10px 20px; border-radius: var(--t-r); border: 1px solid var(--t-green);
+  background: var(--t-green); color: var(--t-on-dark) !important; font: 700 15px/1.1 var(--t-font);
+  text-decoration: none; cursor: pointer; transition: background-color 0.15s var(--t-ease), transform 0.15s var(--t-ease);
+}
+.t-btn:hover, .bl-catalog .fp-btn:hover, .fp-btn:hover { background: var(--t-green-800); }
+.t-btn:active, .fp-btn:active { transform: translateY(1px); }
+.t-btn.is-lime { background: var(--t-lime); border-color: var(--t-lime); color: var(--t-green-950) !important; }
+.t-btn.is-lime:hover { background: var(--t-lime-500); }
+.t-btn.is-ghost { background: transparent; color: var(--t-green) !important; border-color: var(--t-line-strong); }
+.t-btn.is-ghost:hover { border-color: var(--t-green); background: var(--t-green-50); }
+.bl-more { border-color: var(--t-line-strong); color: var(--t-green); border-radius: 999px; transition: background-color 0.15s var(--t-ease), border-color 0.15s var(--t-ease); }
+a.bl-more { color: var(--t-green); }
+.bl-more:hover { background: var(--t-green); border-color: var(--t-green); }
+a.bl-more:hover { color: var(--t-on-dark); }
+
+/* Product and offer cards: white, hairline, one soft lift on hover. */
+.bl-card { border-color: var(--t-line); border-radius: var(--t-r-lg); transition: transform 0.2s var(--t-ease), box-shadow 0.2s var(--t-ease), border-color 0.2s var(--t-ease); }
+.bl-card:hover { border-color: var(--t-line-strong); box-shadow: var(--t-shadow-2); }
+.bl-card .dp-product-price strong, .tc-offer-price strong { color: var(--t-green); font-weight: 800; }
+.bl-card-action { color: var(--t-green); border-bottom-color: var(--t-lime); }
+.bl-card-action:hover, .bl-card-action:focus-visible { color: var(--t-green-600); }
+.tc-buy, .tc-buy.is-abroad { background: var(--t-green); color: var(--t-on-dark); transition: background-color 0.15s var(--t-ease); }
+.bl-card:hover .tc-buy.is-il, .bl-card:hover .tc-buy.is-abroad, .tc-buy:hover { background: var(--t-green-800); }
+.bl-card .bl-card-foot a.tc-buy, .bl-card .bl-card-foot a.tc-buy:hover, .bl-card .bl-card-foot a.tc-buy:visited { color: var(--t-on-dark); }
+
+/* Discount badge: the one place orange appears, with dark text (6.3:1). */
+.tc-off { background: var(--t-promo); color: var(--t-green-950); font-weight: 800; }
+
+/* Market switch and market tags. */
+.tc-market-switch a { border-color: var(--t-line-strong); color: var(--t-green); }
+.tc-market-switch a:hover { border-color: var(--t-green); }
+.tc-market-switch a[aria-current="page"] { background: var(--t-green); border-color: var(--t-green); color: var(--t-on-dark); }
+
+/* Home hero: deep green, lime as the single highlight. */
+.tc-hero-card { background: var(--t-green); color: var(--t-on-dark); }
+.tc-hero2 h1 { color: var(--t-on-dark); }
+.tc-hero2 h1 .tc-hero-hl { color: var(--t-lime); }
+.tc-hero-lead { color: var(--t-on-dark-2); }
+.tc-collage { background: var(--t-lime); }
+.tc-collage-item:focus-visible, .tc-path2:focus-visible { outline-color: var(--t-green); }
+.tc-hero-cta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+.tc-hero-cta .t-btn.is-ghost { color: var(--t-on-dark) !important; border-color: color-mix(in srgb, var(--t-on-dark) 40%, transparent); }
+.tc-hero-cta .t-btn.is-ghost:hover { background: var(--t-green-800); border-color: var(--t-on-dark-2); }
+.tc-hero-card :focus-visible { outline-color: var(--t-lime); }
+
+/* Category row and tool list: lime only on interaction. */
+.bl-home .tc-cats .tc-cat.dpb-category { color: var(--t-green) !important; }
+.bl-home .tc-cats .tc-cat-icon { color: var(--t-green); border-color: var(--t-line-strong); background: var(--t-card); }
+.bl-home .tc-cats .tc-cat:hover .tc-cat-icon { background: var(--t-lime); border-color: var(--t-lime); }
+.tc-tool-list a > svg:first-child { color: var(--t-green); background: var(--t-lime); }
+
+/* Footer: deep green block. */
+.bl-footer { background: var(--t-green); color: var(--t-on-dark-2); }
+.bl-footer strong { color: var(--t-on-dark); }
+.bl-footer a, .bl-footer button { color: var(--t-on-dark-2); }
+.bl-footer a:hover, .bl-footer button:hover { color: var(--t-lime); }
+.bl-footer :focus-visible { outline-color: var(--t-lime); }
+.bl-footer-bottom { border-top-color: color-mix(in srgb, var(--t-on-dark) 18%, transparent); }
+.t-slogan { color: var(--t-on-dark); font-weight: 700; font-size: 17px; margin: 14px 0 6px; }
+
+/* Loading placeholders. */
+.t-skeleton { background: linear-gradient(90deg, var(--t-tile) 0%, var(--t-green-50) 50%, var(--t-tile) 100%) 0 0 / 200% 100%; border-radius: var(--t-r); animation: t-shimmer 1.4s linear infinite; }
+@keyframes t-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .t-skeleton { animation: none; }
+  .bl-card, .t-btn, .fp-btn, .tc-buy { transition: none; }
+}
+
+/* Home hero headline is the slogan: both halves at full size, the second in lime. */
+.tc-hero2 h1 .tc-hero-hl { font-size: 1em; margin-top: 0.04em; }
+.tc-hero2 .tc-hero-lead { margin-top: 14px; }
+.tc-hero2 .tc-hero-cta { margin: 22px 0 0; }
+@media (max-width: 560px) {
+  .tc-hero2 .tc-hero-cta { gap: 8px; }
+  .tc-hero2 .tc-hero-cta .t-btn { flex: 1 1 auto; }
+}

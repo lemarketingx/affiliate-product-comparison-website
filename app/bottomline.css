@@ -3,13 +3,13 @@
    prices. Public storefront only; admin (dp-*) is untouched. Yellow is a
    background behind ink text only, never a text colour. */
 :root {
-  --bl-ink: #121417;
+  --bl-ink: var(--t-ink);
   --bl-ink-2: #3d4148;
   --bl-muted: #5a5e66;
   --bl-paper: #fafaf7;
   --bl-card: #ffffff;
   --bl-line: #e3e3dc;
-  --bl-hl: #ffd43b;
+  --bl-hl: var(--t-lime);
   --bl-ok: #0b7a4b;
   --bl-ok-bg: #e3f3ea;
   --bl-wait: #8a5300;
@@ -34,7 +34,7 @@
   font-family: var(--bl-sans);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
-.bl-card:hover { border-color: var(--bl-ink); box-shadow: 0 14px 30px -22px #12141766; }
+.bl-card:hover { border-color: var(--bl-ink); box-shadow: 0 14px 30px -22px rgb(11 61 46 / 0.4); }
 .bl-card:focus-within { border-color: var(--bl-ink); }
 .bl-card-media { display: block; aspect-ratio: 1; background: #f1f1ec; }
 .bl-card-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -146,7 +146,7 @@ a.bl-card-brand:hover { color: var(--bl-paper); }
   .bl-buybar {
     display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 30; gap: 12px;
     align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--bl-paper); border-top: 1px solid var(--bl-line); box-shadow: 0 -8px 24px -18px #12141766;
+    background: var(--bl-paper); border-top: 1px solid var(--bl-line); box-shadow: 0 -8px 24px -18px rgb(11 61 46 / 0.4);
   }
   .bl-buybar strong { font: 700 20px var(--bl-mono); }
   .bl-buybar .bl-cta { padding: 10px 18px; min-height: 44px; }
@@ -192,7 +192,7 @@ a.bl-brand.is-light { color: var(--bl-paper); }
 .bl-menu { display: none; position: relative; }
 .bl-menu summary { list-style: none; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--bl-line); border-radius: 10px; background: #fff; }
 .bl-menu summary::-webkit-details-marker { display: none; }
-.bl-menu nav { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); background: #fff; border: 1px solid var(--bl-line); border-radius: 12px; box-shadow: 0 18px 40px -20px #12141766; display: grid; min-width: 200px; padding: 6px; z-index: 50; }
+.bl-menu nav { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); background: #fff; border: 1px solid var(--bl-line); border-radius: 12px; box-shadow: 0 18px 40px -20px rgb(11 61 46 / 0.4); display: grid; min-width: 200px; padding: 6px; z-index: 50; }
 .bl-menu nav a { color: var(--bl-ink); text-decoration: none; padding: 12px 14px; border-radius: 8px; font-weight: 500; }
 .bl-menu nav a:hover { background: #f1f1ec; }
 @media (max-width: 899px) {
@@ -738,8 +738,8 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
 
 /* ---------- Markets (V2): where you buy. Subtle: blue = in Israel, orange = abroad. ---------- */
 :root {
-  --tc-il: #1e4fb8; --tc-il-tint: #eef3ff; --tc-il-line: #cfdcfa;
-  --tc-abroad: #a2420f; --tc-abroad-tint: #fff3ea; --tc-abroad-line: #f4d2bc;
+  --tc-il: var(--t-green); --tc-il-tint: var(--t-green-50); --tc-il-line: var(--t-green-200);
+  --tc-abroad: var(--t-ink-2); --tc-abroad-tint: var(--t-tile); --tc-abroad-line: var(--t-line-strong);
 }
 .tc-market { display: inline-flex; align-items: center; gap: 5px; justify-self: start; width: fit-content; max-width: 100%;
   font-size: 12.5px; font-weight: 700; line-height: 1.2; padding: 3px 9px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
@@ -752,10 +752,10 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
 .fp-price-range summary::-webkit-details-marker { display: none; }
 .fp-price-range summary::after { content: "▾"; margin-inline-start: 8px; font-size: 12px; }
 .fp-price-range[open] summary::after { content: "▴"; }
-.fp-price-range summary:focus-visible { outline: 3px solid #997300; outline-offset: 2px; }
+.fp-price-range summary:focus-visible { outline: 3px solid var(--t-green); outline-offset: 2px; }
 .fp-price-inputs { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
-.fp-price-range input { width: 100px; min-height: 44px; font-size: 16px; padding: 8px 10px; border: 1px solid var(--bl-line, #d9d9d2); border-radius: 10px; background: #fff; color: var(--bl-ink, #121417); }
-.fp-price-range input:focus-visible { outline: 3px solid #997300; outline-offset: 1px; }
+.fp-price-range input { width: 100px; min-height: 44px; font-size: 16px; padding: 8px 10px; border: 1px solid var(--bl-line, #d9d9d2); border-radius: 10px; background: #fff; color: var(--bl-ink, var(--t-ink)); }
+.fp-price-range input:focus-visible { outline: 3px solid var(--t-green); outline-offset: 1px; }
 .fp-price-range .fp-tax-toggle { display: flex; margin-top: 8px; }
 @media (max-width: 720px) {
   .bl-catalog .fp-filter-inputs .fp-price-range { grid-column: 1; grid-row: 2; }
