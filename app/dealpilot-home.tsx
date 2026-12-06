@@ -31,7 +31,16 @@ import { HomePromotions } from "./promotion-products";
 import { PathThumbs } from "./path-thumbs";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
-function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
+// The home page asks for the brand of the same catalog item many times per render
+// (category row, shelves, hero picks, collections): about 60,000 matcher calls for
+// 1,300 products. Remember the answer per item object so each item is matched once.
+const brandMemo = new WeakMap<CatalogItem, ReturnType<typeof identifyListedBrand>>();
+function brandOf(p: CatalogItem) {
+  if (brandMemo.has(p)) return brandMemo.get(p) ?? null;
+  const b = identifyListedBrand(p);
+  brandMemo.set(p, b);
+  return b;
+}
 
 const groups = [
   { key: "tech", label: "אביזרי טכנולוגיה", sub: "מטענים, כבלים ומתאמים", icon: Laptop, brands: ["ugreen","baseus","anker","xiaomi"] },
