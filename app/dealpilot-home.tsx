@@ -21,7 +21,7 @@ import HomeMarquee, { type MarqueeItem } from "./home-marquee";
 import { thumbUrl } from "../lib/dealpilot/thumb";
 import { techFirst } from "../lib/aliexpress/catalog-view";
 import { BRAND } from "../lib/brand";
-import { BrandSymbol } from "./public-shell";
+import { BrandSymbol, BrandSwoosh } from "./public-shell";
 import ProductImage from "./product-image";
 import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
@@ -269,8 +269,12 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
     <section className="bl-wrap tc-hero2" aria-labelledby="bl-hero-title">
       <div className="tc-hero-card">
         <div className="tc-hero-copy">
-          <h1 id="bl-hero-title"><span>בארץ או בחו״ל?</span> <span className="tc-hero-hl">{BRAND.name}, איפה משתלם?</span></h1>
-          <p className="tc-hero-lead">מוצרים, מבצעים וכלים לקבלת החלטות קנייה חכמות. לכל מחיר כתוב מתי בדקנו אותו, ולקנייה מחו״ל מצורפת הערכת מסי יבוא.</p>
+          <h1 id="bl-hero-title"><span>פחות לחפש.</span> <span className="tc-hero-hl t-swoosh-wrap">יותר לחסוך.<BrandSwoosh className="t-swoosh is-draw" /></span></h1>
+          <p className="tc-hero-lead">{BRAND.promise} מוצרים בארץ ובחו״ל, עם המחיר מהחנות ומתי בדקנו אותו, ולקנייה מחו״ל גם הערכת מסי יבוא.</p>
+          <p className="tc-hero-cta">
+            <Link className="t-btn is-lime" href="/deals">{BRAND.cta}<ArrowLeft size={18} aria-hidden="true"/></Link>
+            <Link className="t-btn is-ghost" href="/promotions">למבצעים</Link>
+          </p>
         </div>
         <Suspense fallback={<div className="tc-collage is-empty" aria-hidden="true"/>}><HeroCollage data={data}/></Suspense>
       </div>

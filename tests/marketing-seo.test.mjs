@@ -25,8 +25,10 @@ test("marketing copy avoids promising exact checkout price or universally verifi
   const [home, product, shell] = await Promise.all([
     source("app/dealpilot-home.tsx"), source("app/products/[id]/page.tsx"), source("app/public-shell.tsx"),
   ]);
-  // V2 hero: a question, not a promise. The page never claims to be the cheapest.
-  assert.match(home, /בארץ או בחו״ל\?/);
+  // Brand book 1.0 (owner, 2026-12): the hero is the approved slogan and names both markets.
+  // It stays a brand line, never a price claim: the page never claims to be the cheapest.
+  assert.match(home, /פחות לחפש\./);
+  assert.match(home, /בארץ ובחו״ל/);
   assert.match(home, /המחיר שבדקנו/);
   assert.doesNotMatch(home, /הזול ביותר|המחיר הכי זול|הכי משתלם/);
   assert.match(product, /בדיקת מחיר ב־AliExpress/);

@@ -8,27 +8,27 @@ import NavLinks from "./nav-links";
 import BrandLogo from "./brand-logo";
 import { productsCount } from "../lib/dealpilot/copy";
 
-/** The symbol: a price tag with a check, over the "bottom line" bar. Name-neutral. */
-export function BrandSymbol({ size = 34, inverted = false }: { size?: number; inverted?: boolean }) {
-  const bg = inverted ? "#FAFAF7" : "#121417";
-  const fg = inverted ? "#121417" : "#FAFAF7";
+/** The app icon from the approved brand kit (public/brand/icon.svg): the lime geresh on deep green. */
+export function BrandSymbol({ size = 34 }: { size?: number }) {
+  // eslint-disable-next-line @next/next/no-img-element -- a static SVG: next/image adds nothing here.
+  return <img src="/brand/icon.svg" width={size} height={size} alt="" aria-hidden="true" decoding="async" />;
+}
+
+/** The lime swoosh from the approved concept (brand book 1.0): the one decorative motif. */
+export function BrandSwoosh({ className = "t-swoosh" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false">
-      <rect width="64" height="64" rx="15" fill={bg} />
-      <path d="M24 13h24a5 5 0 0 1 5 5v16a5 5 0 0 1-5 5H24L11 26z" fill={fg} />
-      <circle cx="22" cy="26" r="3.6" fill={bg} />
-      <path d="M29 26.5l4 4 8-9" fill="none" stroke={bg} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="13" y="46" width="40" height="6.5" rx="3.25" fill="#FFD43B" />
+    <svg className={className} viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M2 21C66 8 170 1 298 7c-104 2-196 8-296 14z" fill="currentColor" />
     </svg>
   );
 }
 
-/** Logo lockup: symbol + the (swappable) brand name from lib/brand.ts. */
+/** The logo from the approved brand kit: Hebrew lockup, light or dark background. Name: lib/brand.ts. */
 export function Brand({ light = false }: { light?: boolean }) {
   return (
-    <Link className={"bl-brand" + (light ? " is-light" : "")} href="/" aria-label={BRAND.name + " בית"}>
-      <BrandSymbol inverted={light} />
-      <span className="bl-wordmark" dir="auto">{BRAND.name}</span>
+    <Link className={"bl-brand" + (light ? " is-light" : "")} href="/" aria-label={BRAND.name + ": לדף הבית"}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG with fixed dimensions: no layout shift. */}
+      <img className="t-logo" src={light ? "/brand/logo-hebrew-reverse.svg" : "/brand/logo-hebrew.svg"} width={430} height={130} alt={BRAND.name} />
     </Link>
   );
 }
@@ -77,7 +77,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="bl-footer-top">
             <div className="bl-footer-brand">
               <Brand light />
-              <p>{BRAND.tagline}. מוצרים של מותגים מוכרים, עם מחיר שנבדק ומועד הבדיקה, ואומדן מסי יבוא כשקונים מחו״ל.</p>
+              <p className="t-slogan"><span className="t-swoosh-wrap">{BRAND.slogan}<BrandSwoosh /></span></p>
+              <p>מוצרים של מותגים מוכרים, עם מחיר שנבדק ומועד הבדיקה, ואומדן מסי יבוא כשקונים מחו״ל.</p>
             </div>
             <div>
               <strong>לגלות</strong>
