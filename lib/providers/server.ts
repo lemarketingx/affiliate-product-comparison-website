@@ -3,6 +3,7 @@ import { revalidateTag, unstable_cache } from "next/cache";
 import { rpc, storeConfigured } from "../catalog-store/server";
 import { type AdminOffer, type Offer, OFFER_PRICE_MAX_AGE_HOURS } from "./offers";
 import { OFFER_PAGE_SIZE, type OfferQuery } from "./catalog-query";
+import { PRIORITY_TC } from "./taxonomy";
 import type { KspOfferInput, KspPriceUpdate, KspReportRow } from "./ksp/import";
 
 const OFFERS_TAG = "dealpilot-provider-offers";
@@ -31,6 +32,8 @@ function queryArgs(q: Partial<OfferQuery>, limit = OFFER_PAGE_SIZE) {
   return {
     q: q.q ?? "", tc: q.tc ?? "", cat: q.cat ?? "", brand: q.brand ?? "", min: q.min ?? null, max: q.max ?? null,
     sale: q.sale ?? false, sort: q.sort ?? "relevance", limit: size, offset: ((q.page ?? 1) - 1) * size, pause_days: OFFER_PAUSE_DAYS,
+    // The database applies it only to browse views (no search words, no category, no price sort).
+    prefer: PRIORITY_TC,
   };
 }
 const cachedPage = unstable_cache(

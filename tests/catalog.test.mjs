@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { validateProductQuery, parsePageMeta, PAGE_SIZE_LIMIT } from "../lib/aliexpress/query.ts";
 import { buildCatalog, buildFetchPlan, publicRejections, validAffiliateUrl, CATALOG_POLICY } from "../lib/aliexpress/catalog-build.ts";
-import { filterCatalog, pageWindow, parseViewParams, viewHref } from "../lib/aliexpress/catalog-view.ts";
+import { filterCatalog, pageWindow, parseViewParams, techFirst, viewHref } from "../lib/aliexpress/catalog-view.ts";
 
 const cats = [
   { slug: "a", label: "A", terms: ["alpha one", "alpha two"] },
@@ -207,4 +207,16 @@ test("brand-first policy: generic titles, spoofed seller names and mismatched st
   assert.ok(publicRejections(spoof).includes("brand"));
   assert.equal(publicRejections(known).includes("brand"), false);
   assert.equal(CATALOG_POLICY.target, 0);
+});
+
+test("the default browse order puts technology first and keeps the existing order inside each group", () => {
+  const it = (id, categorySlug, orders) => ({ id, title: "Item " + id, categorySlug, orders, price: "10" });
+  const items = [it("a", "car", 900), it("b", "tech", 50), it("c", "sport", 800), it("d", "tech", 40)];
+  const ids = (p) => filterCatalog(items, { q: "", cat: "", sort: "popular", page: 1, ...p }).items.map((x) => x.id);
+  assert.deepEqual(ids({}), ["b", "d", "a", "c"]);
+  assert.deepEqual(ids({ sort: "orders" }), ["a", "c", "b", "d"], "an explicit sort is the visitor's choice");
+  assert.deepEqual(ids({ q: "item" }), ["a", "b", "c", "d"], "search keeps its order");
+  assert.deepEqual(ids({ cat: "car" }), ["a"]);
+  assert.deepEqual(techFirst(items).map((x) => x.id), ["b", "d", "a", "c"]);
+  assert.equal(filterCatalog(items, { q: "", cat: "", sort: "popular", page: 1 }).total, 4, "nothing is hidden");
 });

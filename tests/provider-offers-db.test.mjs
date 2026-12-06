@@ -168,3 +168,27 @@ test("a stored KSP price remains visible without claiming verification when it i
   assert.equal((await rpc("dp_offers_public_page",{})).total,0);
   assert.equal((await rpc("dp_offer_publish_eligible",{provider:"ksp"})).published,0,"a disabled offer is never re-published");
 });
+
+test("browse views put the preferred (technology) categories first; search, category and price sorts are unchanged", async () => {
+  const { rpc } = await freshDb();
+  // Toys have the larger discounts and lower ids, so without a preference they lead every view.
+  const items = [
+    item(4001, { name: "LEGO set", brand: "LEGO", category: "צעצועים", price: 100, list_price: 200 }),
+    item(4002, { name: "LEGO train", brand: "LEGO", category: "צעצועים", price: 100, list_price: 190 }),
+    item(4003, { name: "Xiaomi phone", brand: "Xiaomi", category: "מחשבים וסלולר", price: 900, list_price: 1000 }),
+    item(4004, { name: "Sony speaker", brand: "Sony", category: "סאונד", price: 300, list_price: 400 }),
+  ];
+  await rpc("dp_offer_upsert", { provider: "ksp", data_source: "csv", items });
+  await rpc("dp_offer_set_status", { provider: "ksp", status: "published", ids: items.map((x) => x.external_id) });
+  const ids = async (args) => (await rpc("dp_offers_public_page", args)).items.map((o) => o.external_id);
+  const prefer = ["tech", "audio", "tv"];
+
+  assert.deepEqual(await ids({ sort: "discount" }), ["4001", "4002", "4004", "4003"], "no preference: unchanged");
+  assert.deepEqual(await ids({ sort: "discount", prefer }), ["4004", "4003", "4001", "4002"], "tech first, by discount inside");
+  assert.deepEqual(await ids({ sale: true, sort: "discount", prefer, limit: 2 }), ["4004", "4003"], "home hot deals");
+  assert.deepEqual((await ids({ prefer })).slice(0, 2).sort(), ["4003", "4004"], "relevance browse");
+  assert.deepEqual(await ids({ sort: "price_asc", prefer }), ["4001", "4002", "4004", "4003"], "a price sort is the visitor's choice");
+  assert.deepEqual(await ids({ q: "LEGO", prefer }), ["4001", "4002"], "search results are not reordered by category");
+  assert.deepEqual(await ids({ tc: "kids", prefer }), ["4001", "4002"], "a chosen category is not affected");
+  assert.equal((await rpc("dp_offers_public_page", { prefer })).total, 4, "the preference never hides products");
+});
