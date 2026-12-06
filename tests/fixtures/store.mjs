@@ -20,6 +20,28 @@ await db.exec("create role anon; create role authenticated; create role service_
 // Every migration, in order — exactly what the real project receives.
 const dir = new URL("../../supabase/migrations/", import.meta.url);
 for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) await db.exec(readFileSync(new URL(f, dir), "utf8"));
+// TACHLES FIT: third-party robot-vacuum parts, rejected from the public catalog only for the brand
+// rule (as in production). FIT may show them with their match level; the catalog never does.
+{
+  const fit = [
+    ["1005000000901", "TEST FIXTURE חלקי חילוף לשואב אבק רובוטי Dreame L10s Ultra - מברשת צדית ראשית, מסנן HEPA, מטלית, שקית אבק", 2242, 54.9, 1],
+    ["1005000000902", "TEST FIXTURE מסנן HEPA להחלפה עבור Dreame L10s Ultra / L10 Ultra, 4 יחידות", 640, 29.5, 2],
+    ["1005000000903", "TEST FIXTURE שקיות אבק תואמות ל-Dreame L10s Ultra / L10 Ultra, 6 יחידות", 410, 34.2, 50],
+    ["1005000000904", "TEST FIXTURE תואם לרובוט שואב אבק Roborock S8 S8 Pro Ultra S8+ מברשת ראשית מברשת צד מסננת HEPA מטליות שקיות אבק", 1800, 61.3, 3],
+    ["1005000000905", "TEST FIXTURE מגבות למטלית Roborock S8 Pro Ultra, 4 יחידות להחלפה", 950, 22.9, 1],
+    ["1005000000906", "TEST FIXTURE Xiaomi main brush B106GL-ZX מברשת ראשית להחלפה", 320, 41.0, 1],
+    ["1005000000907", "TEST FIXTURE מברשת ראשית להחלפה Roborock S7 MaxV Ultra", 700, 27.4, 1],
+    ["1005000000908", "TEST FIXTURE שואב אבק רובוטי Dreame L10s Ultra 7000Pa ניווט בלייזר עם מגב", 5000, 1999, 1],
+  ];
+  for (const [id, title, orders, price, hours] of fit)
+    await db.query(`insert into dp_products (product_id, title, title_language, category_slug, category_label, image, images, product_url, affiliate_url,
+        orders, status, reject_reasons, price, currency, price_field, price_method, price_observed_at, price_check_at, first_seen_at, last_seen_at)
+      values ($1, $2, 'he', 'home', 'בית', 'https://ae01.alicdn.com/kf/dealpilot-fixture-fit-' || $1 || '.jpg', '[]',
+        'https://www.aliexpress.com/item/' || $1 || '.html', 'https://s.click.aliexpress.com/e/TEST_FIT_' || $1, $3, 'rejected', '{brand}',
+        $4, 'ILS', 'target_sale_price', 'search', now() - make_interval(hours => $5::int), now() - make_interval(hours => $5::int), now() - interval '3 days', now())`,
+      [id, title, orders, price, hours]);
+}
+
 // One published product whose last price is 5 days old: it must never be shown as current.
 await db.exec(`insert into dp_products (product_id, title, title_language, brand, shop_name, category_slug, category_label,
   image, images, product_url, affiliate_url, orders, status, first_seen_at, first_published_at, last_seen_at,

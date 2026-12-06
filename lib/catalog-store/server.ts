@@ -96,7 +96,7 @@ export function rowToItem(r: Row, now = new Date()): CatalogItem {
   };
 }
 
-const STORE_TAG = "dealpilot-store-catalog";
+export const STORE_TAG = "dealpilot-store-catalog";
 // A complete catalog exceeded Next/Vercel\'s 2 MB Data Cache item limit.
 // Preserve every row/field; gzip the cached representation rather than trimming
 // product galleries or re-querying Supabase on every page request.

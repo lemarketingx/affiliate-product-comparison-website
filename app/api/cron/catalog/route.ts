@@ -3,6 +3,7 @@ import { configured } from "../../../../lib/aliexpress/affiliate";
 import { getBannerSnapshot } from "../../../../lib/aliexpress/banners";
 import { freshCampaignSnapshot } from "../../../../lib/aliexpress/promo-parse";
 import { isCatalogJob, runCatalogJobs, storeConfigured } from "../../../../lib/catalog-store/server";
+import { syncFitMatches } from "../../../../lib/fit/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,7 +40,10 @@ export async function GET(request: Request) {
   if (!isCatalogJob(job)) return json({ code: "UNKNOWN_JOB" }, 400);
   try {
     const { discovery, prices, links } = await runCatalogJobs("cron", { deadlineMs: 50_000, job });
+    // TACHLES FIT: classify new and changed products and refresh the stored matches (no provider calls).
+    const fit = discovery ? await syncFitMatches() : null;
     return json({
+      fit,
       job,
       discovery: discovery && { runId: discovery.runId, status: discovery.status, stats: discovery.stats, errorCodes: discovery.errorCodes },
       prices: prices && { runId: prices.runId, status: prices.status, stats: prices.stats, errorCodes: prices.errorCodes },

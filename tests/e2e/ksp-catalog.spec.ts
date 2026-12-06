@@ -164,7 +164,7 @@ test("an outbound click is reported in the admin by provider, source page, categ
     await expect(page.getByRole("region", { name: "שיעור הקלקה לפי עמוד" }).getByRole("row", { name: /^KSP · קטלוג ישראל [1-9]/ })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15000 });
   await expect(page.getByRole("region", { name: "הכנסות מעמלות והמרות" })).toContainText("אין עדיין נתוני עסקאות");
-  await expect(page.getByRole("region", { name: "בריאות הקטלוג" })).toContainText("מחירים שיפוגו תוך 3 ימים");
+  await expect(page.getByRole("region", { name: "בריאות הקטלוג" })).toContainText("עדכון מומלץ תוך 3 ימים");
   await expect(page.getByRole("region", { name: "לפי קטגוריה" }).getByRole("row", { name: /^מחשבים, סלולר וצילום \d+$/ })).toBeVisible();
   await expect(page.locator("tr", { hasText: "#" + uin(251) })).toContainText("מהיר 251");
   // The public never reaches the report.

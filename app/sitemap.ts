@@ -8,6 +8,10 @@ import { liveCategorySlugs } from "../lib/dealpilot/categories";
 export const dynamic = "force-dynamic";
 
 import { siteOrigin } from "../lib/site-url";
+import { getFitData } from "../lib/fit/server";
+import { coverage, SEO_MIN_PRODUCTS } from "../lib/fit/listing";
+import { ACCESSORY_KINDS, FIT_MODELS, modelKey } from "../lib/fit/reference";
+import { accessoriesPath, kindPath, modelPath } from "../lib/fit/content";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const paths = new Set(["/", "/brands", "/deals", "/deals?market=il", "/promotions", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
@@ -31,6 +35,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch {
     // A temporary catalog outage must not break the sitemap endpoint.
+  }
+  // TACHLES FIT: only pages with enough fitting products (the same rule that makes them indexable).
+  try {
+    const fit = await getFitData();
+    if (fit.available) {
+      paths.add("/fit");
+      const cov = coverage(fit.listings);
+      const kindTotals = new Map<string, number>();
+      for (const m of FIT_MODELS) {
+        const c = cov.get(modelKey(m))!;
+        if (c.total >= SEO_MIN_PRODUCTS) { paths.add(modelPath(m)); paths.add("/fit/" + m.brand); }
+        for (const k of ACCESSORY_KINDS) {
+          const n = c.kinds[k.slug] ?? 0;
+          kindTotals.set(k.slug, (kindTotals.get(k.slug) ?? 0) + n);
+          if (n >= SEO_MIN_PRODUCTS) paths.add(kindPath(m, k.slug));
+        }
+      }
+      for (const k of ACCESSORY_KINDS) if ((kindTotals.get(k.slug) ?? 0) >= SEO_MIN_PRODUCTS) paths.add(accessoriesPath(k.slug));
+    }
+  } catch {
+    // FIT data outage: the rest of the sitemap still serves.
   }
   const origin = siteOrigin();
   return [...paths].map(path => ({

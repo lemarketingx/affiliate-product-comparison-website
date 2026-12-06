@@ -29,6 +29,7 @@ import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
 import { HomePromotions } from "./promotion-products";
 import { PathThumbs } from "./path-thumbs";
+import { HomeFit, HomeFitChips } from "./fit/home-fit";
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 // The home page asks for the brand of the same catalog item many times per render
@@ -280,6 +281,7 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
       </div>
     </section>
     <Suspense fallback={<div className="bl-wrap tc-paths2" aria-hidden="true"/>}><HeroPaths data={data}/></Suspense>
+    <HomeFit><Suspense fallback={null}><HomeFitChips/></Suspense></HomeFit>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען מוצרים…</p>}>
       <HomeCatalog data={data} usdRate={usdRate} middle={middle}/>
     </Suspense>
