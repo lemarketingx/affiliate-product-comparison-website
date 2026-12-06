@@ -14,6 +14,15 @@ export function BrandSymbol({ size = 34 }: { size?: number }) {
   return <img src="/brand/icon.svg" width={size} height={size} alt="" aria-hidden="true" decoding="async" />;
 }
 
+/** The lime swoosh from the approved concept (brand book 1.0): the one decorative motif. */
+export function BrandSwoosh({ className = "t-swoosh" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M2 21C66 8 170 1 298 7c-104 2-196 8-296 14z" fill="currentColor" />
+    </svg>
+  );
+}
+
 /** The logo from the approved brand kit: Hebrew lockup, light or dark background. Name: lib/brand.ts. */
 export function Brand({ light = false }: { light?: boolean }) {
   return (
@@ -68,7 +77,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <div className="bl-footer-top">
             <div className="bl-footer-brand">
               <Brand light />
-              <p className="t-slogan">{BRAND.slogan}</p>
+              <p className="t-slogan"><span className="t-swoosh-wrap">{BRAND.slogan}<BrandSwoosh /></span></p>
               <p>מוצרים של מותגים מוכרים, עם מחיר שנבדק ומועד הבדיקה, ואומדן מסי יבוא כשקונים מחו״ל.</p>
             </div>
             <div>
