@@ -45,6 +45,7 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Deterministic matcher only (`lib/fit/match.ts`); reference brands, models, kinds and manufacturer part numbers in `lib/fit/reference.ts`. No AI-generated facts.
 - Levels: verified = manufacturer part number or admin approval; possible = seller names the model (always labelled "בדקו לפני קנייה"); otherwise not shown. Never show possible as certain, never call a part "original" without a decision.
 - Third-party parts (rejected only for brand/sales, >= 100 orders) appear only in FIT, marked; the general catalog rules are unchanged.
+- FIT lists only products with a current price (owner decision 2026-12-06); unpriced matches stay in the price queue and return once re-checked. No match tally on pages.
 - Model pages are indexed only with >= 3 matching products (`SEO_MIN_PRODUCTS`); filtered views are noindex.
 - Admin: `/admin/fit`, `POST /api/admin/fit`. Matches are re-synced after the daily discover job (no extra provider calls).
 

@@ -28,8 +28,8 @@ const cachedRaw = unstable_cache(
 );
 
 export type FitData = { available: boolean; listings: FitListing[]; decisions: Decision[]; at: string | null };
-/** Every FIT listing with its matches; per request (React cache). Never throws to the page. */
-export const getFitData = cache(async (): Promise<FitData> => {
+/** Every FIT listing with its matches, priced or not (admin, sync, /go); per request. Never throws. */
+export const getFitAdminData = cache(async (): Promise<FitData> => {
   if (!storeConfigured()) return { available: false, listings: [], decisions: [], at: null };
   try {
     const raw = await cachedRaw();
@@ -39,9 +39,16 @@ export const getFitData = cache(async (): Promise<FitData> => {
   }
 });
 
+/** What shoppers see (owner decision 2026-12-06): only listings with a current price. A listing whose price is
+ * older than the policy window is hidden, not shown without a price; it stays in the price queue and returns. */
+export const getFitData = cache(async (): Promise<FitData> => {
+  const all = await getFitAdminData();
+  return { ...all, listings: all.listings.filter((l) => l.price !== null) };
+});
+
 /** An AliExpress product FIT shows (has a match); used by /go so FIT-only parts have a purchase link. */
 export async function fitListingForRedirect(id: string): Promise<FitListing | null> {
-  const data = await getFitData();
+  const data = await getFitAdminData();
   return data.listings.find((l) => l.store === "aliexpress" && l.id === id && l.matches.length > 0) ?? null;
 }
 

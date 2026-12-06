@@ -19,6 +19,8 @@ Kinds: filters, main brushes, side brushes, mops, dust bags, maintenance kits, s
    A model page is indexed only with >= 3 products; it carries Breadcrumb, CollectionPage and FAQ JSON-LD.
 6. **Purchase**: `/go/{id}?placement=fit&model=…&kind=…` → stored affiliate link only. KSP via `/go/ksp/{id}`.
 
+Shoppers see only listings with a current price (owner decision 2026-12-06); the admin sees all.
+
 ## Measurement (`dp_fit_events`, `dp_click_events`)
 Anonymous daily counts: page views, model searches, zero-result searches, "my model is missing" text (letters/digits,
 <= 40 chars), clicks by model and kind (`/go/fit/{model}/{kind}`). Revenue is shown only from verified commission reports;

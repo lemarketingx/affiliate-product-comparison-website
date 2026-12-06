@@ -23,12 +23,12 @@ test("finder leads to the exact model; seller-named matches are marked possible,
   await page.getByRole("button", { name: "בואו נראה מה מתאים" }).click();
   await expect(page).toHaveURL(/\/fit\/dreame\/l10s-ultra$/);
   const cards = page.locator(".fit-card");
-  await expect(cards).toHaveCount(3);
-  await expect(cards.getByText("התאמה אפשרית: בדקו לפני קנייה")).toHaveCount(3);
+  await expect(cards).toHaveCount(2);
+  await expect(cards.getByText("התאמה אפשרית: בדקו לפני קנייה")).toHaveCount(2);
   await expect(cards.getByText("התאמה מאומתת")).toHaveCount(0);
   await expect(page.getByText("7000Pa")).toHaveCount(0);
-  // The bags row has a 50-hour-old price: withheld, never shown as current.
-  await expect(cards.filter({ hasText: "שקיות אבק תואמות" }).getByText("34.20")).toHaveCount(0);
+  // The bags row has a 50-hour-old price: FIT lists only products with a current price, so it is not shown at all.
+  await expect(cards.filter({ hasText: "שקיות אבק תואמות" })).toHaveCount(0);
 });
 
 test("similar model names do not leak and unknown paths are a real 404", async ({ page, request }) => {
@@ -86,12 +86,12 @@ test("admin can reject and restore a match; anonymous callers are refused", asyn
   expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l99", decision: "reject" })).status()).toBe(400);
   expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l10s-ultra", decision: "reject" })).status()).toBe(200);
   await page.goto(BASE + "/fit/dreame/l10s-ultra");
-  await expect(page.locator(".fit-card")).toHaveCount(2);
+  await expect(page.locator(".fit-card")).toHaveCount(1);
   await page.goto(BASE + "/admin/fit");
   await expect(page.getByText("נדחה").first()).toBeVisible();
   expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l10s-ultra", decision: "clear" })).status()).toBe(200);
   await page.goto(BASE + "/fit/dreame/l10s-ultra");
-  await expect(page.locator(".fit-card")).toHaveCount(3);
+  await expect(page.locator(".fit-card")).toHaveCount(2);
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(BASE + "/admin/fit");

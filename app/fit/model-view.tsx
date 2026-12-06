@@ -55,10 +55,6 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
   if (kindPage && !(c.kinds[kindPage] ?? 0)) notFound();
   const results = resultsFor(data.listings, key, { kind, store: view.store, sort: view.sort });
   const k = kind ? KIND_BY_SLUG.get(kind)! : null;
-  const scoped = kind ? resultsFor(data.listings, key, { kind }) : null;
-  const tally = scoped
-    ? { total: scoped.length, verified: scoped.filter((r) => r.match.level === "verified").length, possible: scoped.filter((r) => r.match.level === "possible").length }
-    : { total: c.total, verified: c.verified, possible: c.possible };
   const name = modelLabel(m);
   const base = kindPage ? kindPath(m, kindPage) : modelPath(m);
   const origin = siteOrigin();
@@ -87,11 +83,6 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
           <h1 dir="auto">{h1}</h1>
           <p>{modelIntro(m, c, kind)}</p>
         </div>
-        {tally.total > 0 && <dl className="fit-tally" aria-label="סיכום התאמות">
-          <div><dt>מוצרים מתאימים</dt><dd>{tally.total}</dd></div>
-          <div><dt>התאמה מאומתת</dt><dd>{tally.verified}</dd></div>
-          <div><dt>התאמה אפשרית</dt><dd>{tally.possible}</dd></div>
-        </dl>}
       </header>
       <FitFinder compact
         devices={DEVICE_TYPES.map((d) => ({ slug: d.slug, label: d.label }))}

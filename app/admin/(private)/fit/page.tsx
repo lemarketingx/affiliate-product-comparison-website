@@ -1,6 +1,6 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
-import { fitStats, getFitData, type FitStats } from "../../../../lib/fit/server";
+import { fitStats, getFitAdminData, type FitStats } from "../../../../lib/fit/server";
 import { coverage, FIT_MIN_ORDERS, SEO_MIN_PRODUCTS, STORE_LABEL, type FitListing } from "../../../../lib/fit/listing";
 import { ACCESSORY_KINDS, FIT_BRANDS, FIT_MODELS, KIND_BY_SLUG, modelByKey, modelKey, modelLabel, modelsOf } from "../../../../lib/fit/reference";
 import { modelPath } from "../../../../lib/fit/content";
@@ -29,7 +29,7 @@ export default async function FitAdminPage() {
   await requireAdmin();
   const ready = storeConfigured();
   const [data, stats] = await Promise.all([
-    getFitData(),
+    getFitAdminData(),
     ready ? fitStats(30).catch(() => null) : Promise.resolve(null as FitStats | null),
   ]);
   const listings = data.listings;
@@ -69,6 +69,7 @@ export default async function FitAdminPage() {
         {ready && !data.available && <p>אין גישה לנתוני FIT (ייתכן שהמיגרציה עוד לא הוחלה). העמודים הציבוריים מציגים מצב ריק.</p>}
         <ul className="dp-stat-list">
           <li>מותגים: {FIT_BRANDS.length} · דגמים: {FIT_MODELS.length} · סוגי אביזרים: {ACCESSORY_KINDS.length}</li>
+          <li>עם מחיר עדכני (מוצגים לגולשים): {listings.filter((l) => l.matches.length && l.price !== null).length} מתוך {matched.length} מוצרים עם התאמה · השאר ממתינים לבדיקת מחיר</li>
           <li>מוצרים מועמדים: {listings.length} · מזוהים כאביזר: {listings.filter((l) => l.accessory).length} · עם התאמה לדגם: {matched.length}</li>
           <li>זוגות מוצר–דגם: {verifiedPairs} מאומתים · {possiblePairs} אפשריים · {queue.length} מוצרים ממתינים לבדיקה · {unmatched.length} אביזרים בלי דגם</li>
           <li>דגמים עם עמוד מאונדקס (≥{SEO_MIN_PRODUCTS} מוצרים): {seoModels}</li>
