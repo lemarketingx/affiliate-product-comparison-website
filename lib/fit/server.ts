@@ -23,7 +23,7 @@ const cachedRaw = unstable_cache(
     ]);
     return { products: cand.products ?? [], offers: cand.offers ?? [], decisions: decisions ?? [], at: new Date().toISOString() };
   },
-  ["dp-fit-raw-v1", NS],
+  ["dp-fit-raw-v2", NS],
   { revalidate: 600, tags: [STORE_TAG, FIT_TAG] },
 );
 
