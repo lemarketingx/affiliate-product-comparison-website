@@ -3,7 +3,7 @@ import { CATALOG_POLICY } from "./catalog-build.ts";
 
 export type SortKey = "popular" | "orders" | "price-asc" | "price-desc";
 export const SORTS: { key: SortKey; label: string }[] = [
-  { key: "popular", label: "מומלץ (מגוון קטגוריות)" },
+  { key: "popular", label: "מומלץ (טכנולוגיה קודם)" },
   { key: "orders", label: "הכי הרבה מכירות מדווחות" },
   { key: "price-asc", label: "מחיר: מהנמוך לגבוה" },
   { key: "price-desc", label: "מחיר: מהגבוה לנמוך" },
@@ -39,6 +39,14 @@ export function parseViewParams(raw: Record<string, unknown>, validCats: readonl
   };
 }
 
+export const TECH_SLUG = "tech";
+/** Technology first, existing order kept inside each group. */
+const techCmp = (a: { categorySlug?: string | null }, b: { categorySlug?: string | null }) =>
+  Number(b.categorySlug === TECH_SLUG) - Number(a.categorySlug === TECH_SLUG);
+export function techFirst<T extends { categorySlug?: string | null }>(items: readonly T[]): T[] {
+  return [...items].sort(techCmp);
+}
+
 const norm = (s: string) =>
   s.toLocaleLowerCase("he").replace(/[֑-ׇ]/g, "").replace(/[״׳"'`]/g, "").replace(/\s+/g, " ").trim();
 
@@ -53,6 +61,9 @@ export function filterCatalog<T extends Item>(items: readonly T[], p: ViewParams
       // With a price range, an item without a current price is left out rather than guessed.
       (!ranged || (Number.isFinite(price(it)) && (p.min === undefined || price(it) >= p.min) && (p.max === undefined || price(it) <= p.max))),
   );
+  // Owner decision 2026-12-06: browsing without search words or a category shows technology first,
+  // keeping the existing order inside each group (Array.prototype.sort is stable).
+  if (p.sort === "popular" && !words.length && !p.cat) rows.sort(techCmp);
   if (p.sort === "orders") rows.sort((a, b) => (b.orders ?? -1) - (a.orders ?? -1));
   if (p.sort === "price-asc") rows.sort((a, b) => price(a) - price(b));
   if (p.sort === "price-desc") rows.sort((a, b) => price(b) - price(a));

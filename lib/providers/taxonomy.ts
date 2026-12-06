@@ -21,6 +21,9 @@ export const TC_CATEGORIES: readonly TcCategory[] = [
   { slug: "office", label: "ציוד משרדי", short: "משרד", sources: ["למשרד"] },
 ];
 
+/** Owner decision 2026-12-06: technology leads browse views (home, /deals). KSP categories that count as technology. */
+export const PRIORITY_TC: readonly string[] = ["tech", "audio", "tv"];
+
 const BY_SLUG = new Map(TC_CATEGORIES.map((c) => [c.slug, c]));
 export const tcCategory = (slug: string | null | undefined) => (slug ? BY_SLUG.get(slug) ?? null : null);
 export const isTcSlug = (slug: unknown): slug is string => typeof slug === "string" && BY_SLUG.has(slug);

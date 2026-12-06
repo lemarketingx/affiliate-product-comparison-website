@@ -19,6 +19,7 @@ import CampaignCarousel, { type PromoSlide } from "./campaign-carousel";
 import { ProductCard } from "./product-card";
 import HomeMarquee, { type MarqueeItem } from "./home-marquee";
 import { thumbUrl } from "../lib/dealpilot/thumb";
+import { techFirst } from "../lib/aliexpress/catalog-view";
 import { BRAND } from "../lib/brand";
 import { BrandSymbol, BrandSwoosh } from "./public-shell";
 import ProductImage from "./product-image";
@@ -34,10 +35,10 @@ function brandOf(p: CatalogItem) { return identifyListedBrand(p); }
 
 const groups = [
   { key: "tech", label: "אביזרי טכנולוגיה", sub: "מטענים, כבלים ומתאמים", icon: Laptop, brands: ["ugreen","baseus","anker","xiaomi"] },
-  { key: "home", label: "בית חכם", sub: "בית מחובר ונוח יותר", icon: Home, brands: ["yeelight","reolink","xiaomi"] },
-  { key: "car", label: "מצלמות רכב", sub: "מותגים מוכרים לדרך", icon: Camera, brands: ["70mai","viofo","ddpai"] },
   { key: "audio", label: "אוזניות ואודיו", sub: "מותגי סאונד מוכרים", icon: Headphones, brands: ["soundcore","qcy","edifier"] },
   { key: "charging", label: "טעינה חכמה", sub: "פתרונות למחשב ולנייד", icon: PlugZap, brands: ["anker","baseus","ugreen"] },
+  { key: "car", label: "מצלמות רכב", sub: "מותגים מוכרים לדרך", icon: Camera, brands: ["70mai","viofo","ddpai"] },
+  { key: "home", label: "בית חכם", sub: "בית מחובר ונוח יותר", icon: Home, brands: ["yeelight","reolink","xiaomi"] },
   { key: "vacuum", label: "שואבים לבית", sub: "מותגים למטלות היומיום", icon: Sparkles, brands: ["dreame","roborock"] },
 ] as const;
 
@@ -83,7 +84,8 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
 
 async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; usdRate: HomeData["usdRate"]; middle?: React.ReactNode }) {
   const { items, brandCounts, available, byCount } = await data;
-  const ranked = [...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0));
+  // Technology first (owner decision 2026-12-06), best sellers first inside each group.
+  const ranked = techFirst([...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0)));
   const featured = ranked.slice(0, 8);
   const live = liveCategorySlugs(items);
 
@@ -124,7 +126,7 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
     </section>
     {middle}
     <section className="bl-wrap bl-featured" id="products" aria-labelledby="bl-featured-title">
-      <div className="bl-section-head"><div><h2 id="bl-featured-title">נבחרים מחו״ל</h2><p>הנמכרים ביותר ב־AliExpress לפי נתוני הספק. זה לא דירוג איכות. לכל מוצר מצורפת הערכת מסי יבוא.</p></div><Link href="/deals" className="bl-more">לכל המוצרים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
+      <div className="bl-section-head"><div><h2 id="bl-featured-title">נבחרים מחו״ל</h2><p>מוצרי טכנולוגיה קודם, ובתוכם הנמכרים ביותר ב־AliExpress לפי נתוני הספק. זה לא דירוג איכות. לכל מוצר מצורפת הערכת מסי יבוא.</p></div><Link href="/deals" className="bl-more">לכל המוצרים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
       {featured.length ? (
         <Suspense fallback={<p className="bl-empty-note" role="status">טוען מוצרים…</p>}>
           <FeaturedProductGrid items={featured} usdRate={usdRate}/>
@@ -164,7 +166,7 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
 /** Real catalog photos for the hero panel: top sellers with images, one per brand. Never stock art. */
 function heroPicks(items: CatalogItem[], n: number, skip = 0) {
   const seen = new Set<string>(); const out: CatalogItem[] = [];
-  for (const p of [...items].sort((x, y) => (y.orders ?? 0) - (x.orders ?? 0))) {
+  for (const p of techFirst([...items].sort((x, y) => (y.orders ?? 0) - (x.orders ?? 0)))) {
     const b = brandOf(p)?.slug ?? p.id;
     if (!p.image || seen.has(b)) continue;
     seen.add(b); out.push(p);
