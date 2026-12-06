@@ -603,3 +603,12 @@ Measured production (`affiliate-product-comparison-websit.vercel.app`) from the 
 - Home makes ~23 router prefetches (≈246 KB, each a function call). Blocking them changed LCP by ~0.1–0.3 s (noisy). Preconnect + fetchpriority on the hero image: no measurable gain (A/B, 5 runs each). Neither changed.
 - **Region mismatch:** functions run in `iad1` (US East, `x-vercel-id`), the database is `eu-central-1` (Frankfurt), visitors are in Israel. Every uncached DB read crosses the Atlantic, and every page request from Israel goes to the US.
 - Change: `vercel.json` `"regions": ["fra1"]` (functions next to the DB and ~1,000 km closer to Israel). NOT VERIFIED: the gain from Israel cannot be measured from this container, and the Vercel project is not visible to the session's Vercel access. Takes effect only after merge to `main`. Revert = remove the line.
+
+## 2026-12-06 (2) · Technology first on home and /deals (owner request)
+Rule: on browse views (no search words, no category chosen, no price sort) technology comes first; the existing order applies inside each group. Nothing is hidden, totals are unchanged.
+- **KSP** (`dp_offers_public_page`, migration `20261206120000_ksp_tech_first.sql`): optional `prefer` array; the app sends `PRIORITY_TC` = tech, audio, tv (`lib/providers/taxonomy.ts`). Applies to relevance/discount/new sorts only. Without the argument the function behaves as before, so code and migration can ship in either order.
+- **AliExpress** (`filterCatalog`, default "מומלץ" sort, now labelled "טכנולוגיה קודם"; home best sellers, hero collage, shelves source): `techFirst`, stable.
+- Home category row: tech, audio, charging first.
+- Live data preview (read-only query): home "מבצעים חמים" today = 4 identical Guro kettle trivets (kitchen, 74%); after = SpeedLink gamepad/keyboard/mice (tech, 58–68%). KSP published: kids 9,277 · tech 6,945 · audio 1,622 · tv 48. AliExpress published: tech 986 of 1,234.
+- Open (not changed): the same product appears under several KSP ids (identical names), so a 4-card strip can show duplicates.
+- Tests: unit 240/240 (2 new: SQL ordering in pglite, AliExpress order) · typecheck · build.
