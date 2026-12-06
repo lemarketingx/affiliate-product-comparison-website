@@ -1,0 +1,94 @@
+// TACHLES FIT database functions (20261207120000_fit_engine.sql). Runs the real SQL in pglite.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import { PGlite } from "@electric-sql/pglite";
+
+async function freshDb() {
+  const db = new PGlite();
+  await db.exec("create role anon; create role authenticated; create role service_role;");
+  const dir = new URL("../supabase/migrations/", import.meta.url);
+  for (const f of (await readdir(dir)).filter((f) => f.endsWith(".sql")).sort()) await db.exec(await readFile(new URL(f, dir), "utf8"));
+  const rpc = async (fn, args) => (await db.query(`select public.${fn}($1::jsonb) as r`, [JSON.stringify(args ?? {})])).rows[0].r;
+  return { db, rpc };
+}
+async function product(db, id, over = {}) {
+  const r = { title: "TEST FIXTURE מסנן HEPA לשואב Roborock S8", status: "rejected", reasons: "{brand}", orders: 300, price: 25, currency: "ILS", aff: "https://s.click.aliexpress.com/e/T" + id, missing: 0, manual: false, ...over };
+  await db.query(`insert into dp_products (product_id, title, title_language, category_slug, category_label, image, images, product_url, affiliate_url,
+      orders, status, reject_reasons, price, currency, price_observed_at, price_missing_count, manual_unpublished, first_seen_at, last_seen_at)
+    values ($1, $2, 'he', 'home', 'בית', 'https://ae01.alicdn.com/kf/x.jpg', '[]', 'https://www.aliexpress.com/item/' || $1 || '.html', $3,
+      $4, $5, $6::text[], $7, $8, now(), $9, $10, now(), now())`,
+    [id, r.title, r.aff, r.orders, r.status, r.reasons, r.price, r.currency, r.missing, r.manual]);
+}
+
+test("candidates: only brand/sales rejections, enough orders, a link and an ILS price", async () => {
+  const { db, rpc } = await freshDb();
+  await product(db, "100001");
+  await product(db, "100002", { reasons: "{brand,sales}", orders: 120 });
+  await product(db, "100003", { reasons: "{price}" });
+  await product(db, "100004", { orders: 99 });
+  await product(db, "100005", { currency: "USD" });
+  await product(db, "100006", { missing: 3 });
+  await product(db, "100007", { manual: true });
+  await product(db, "100008", { aff: null });
+  await product(db, "100009", { title: "TEST FIXTURE מטען Anker 65W" });
+  await product(db, "100010", { status: "unpublished", reasons: "{}" });
+  const out = await rpc("dp_fit_candidates", { min_orders: 100 });
+  assert.deepEqual(out.products.map((p) => p.product_id).sort(), ["100001", "100002"]);
+  assert.deepEqual(out.offers, []);
+});
+
+test("decisions: approve, reject, clear; invalid values are refused", async () => {
+  const { rpc } = await freshDb();
+  await rpc("dp_fit_decide", { product_id: "100001", model: "roborock/s8", decision: "approve", kinds: ["filter"], origin: "compatible", note: "seller list photo" });
+  await rpc("dp_fit_decide", { product_id: "100001", model: "roborock/s8", decision: "reject" });
+  let list = await rpc("dp_fit_decisions_list", {});
+  assert.equal(list.length, 1);
+  assert.equal(list[0].decision, "reject");
+  await rpc("dp_fit_decide", { product_id: "100001", model: "roborock/s8", decision: "clear" });
+  assert.deepEqual(await rpc("dp_fit_decisions_list", {}), []);
+  await assert.rejects(rpc("dp_fit_decide", { product_id: "abc", model: "roborock/s8", decision: "approve" }), /check constraint/);
+  await assert.rejects(rpc("dp_fit_decide", { product_id: "100001", model: "Roborock S8", decision: "approve" }), /check constraint/);
+  await assert.rejects(rpc("dp_fit_decide", { product_id: "100001", model: "roborock/s8", decision: "approve", kinds: ["battery"] }), /check constraint/);
+});
+
+test("sync replaces stored matches, and FIT products join the price queue", async () => {
+  const { db, rpc } = await freshDb();
+  await product(db, "100001");
+  await product(db, "100002");
+  await db.exec("update dp_products set price_check_at = null");
+  assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), [], "rejected products are not priced without FIT");
+  const r = await rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"] }] });
+  assert.equal(r.matches, 1);
+  assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), ["100001"]);
+  await rpc("dp_fit_sync", { matches: [] });
+  assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), []);
+  await assert.rejects(rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "certain", method: "seller_title" }] }), /check constraint/);
+});
+
+test("anonymous counts and the admin report, including clicks per model and kind", async () => {
+  const { db, rpc } = await freshDb();
+  for (const e of [{ event: "view" }, { event: "search", model: "dreame/l10s-ultra", kind: "filter" }, { event: "search", model: "dreame/l10s-ultra", kind: "filter" },
+    { event: "no_results", model: "dreame/l10s-ultra", kind: "filter" }, { event: "missing_model", query: "dreame l90" }]) await rpc("dp_fit_track", e);
+  await assert.rejects(rpc("dp_fit_track", { event: "purchase" }), /check constraint/);
+  await db.exec(`insert into dp_click_events (product_id, source, page) values ('100001', 'catalog', '/go/fit/dreame/l10s-ultra/filter'),
+    ('100001', 'catalog', '/go/fit/dreame/l10s-ultra/filter'), ('100002', 'catalog', '/go/chargers')`);
+  await db.exec(`insert into dp_click_events (product_id, source, page, is_test) values ('100001', 'catalog', '/go/fit/dreame/l10s-ultra/filter', true)`);
+  const s = await rpc("dp_fit_stats", { days: 30 });
+  assert.equal(s.totals.search, 2);
+  assert.equal(s.totals.view, 1);
+  assert.equal(s.clicks, 2, "test clicks and other placements are not counted");
+  assert.deepEqual(s.by_model, [{ model: "dreame/l10s-ultra", searches: 2, no_results: 1, clicks: 2 }]);
+  assert.deepEqual(s.missing_models, [{ query: "dreame l90", n: 1 }]);
+  assert.deepEqual(s.clicks_by_model_kind, [{ model: "dreame/l10s-ultra", kind: "filter", n: 2 }]);
+});
+
+test("FIT tables are closed to anon and authenticated", async () => {
+  const { db } = await freshDb();
+  for (const t of ["dp_fit_decisions", "dp_fit_matches", "dp_fit_events"]) {
+    const { rows } = await db.query(`select has_table_privilege('anon', 'public.${t}', 'select') a, has_table_privilege('authenticated', 'public.${t}', 'select') b`);
+    assert.deepEqual(rows[0], { a: false, b: false }, t);
+  }
+  const { rows } = await db.query(`select has_function_privilege('anon', 'public.dp_fit_track(jsonb)', 'execute') a`);
+  assert.equal(rows[0].a, false);
+});

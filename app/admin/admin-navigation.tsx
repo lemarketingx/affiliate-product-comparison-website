@@ -18,12 +18,14 @@ import {
   Database,
   Store,
   MousePointerClick,
+  Puzzle,
 } from "lucide-react";
 
 const navigation = [
   ["dashboard", "סקירה כללית", LayoutDashboard],
   ["catalog", "קטלוג, ייבוא ומחירים", Database],
   ["providers", "ספקים ו־KSP", Store],
+  ["fit", "TACHLES FIT: התאמות", Puzzle],
   ["products", "בדיקת מוצרים", PackageSearch],
   ["discovery", "Product Scout", Radar],
   ["content", "סטודיו תוכן", FileText],

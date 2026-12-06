@@ -1,5 +1,7 @@
 # FIT pilot (robot-vacuum maintenance accessories)
 
+> Superseded 2026-12-06 by the public TACHLES FIT engine: see `docs/TACHLES-FIT.md`.
+
 Status 2026-12-02: private. `/fit` returns a real 404 in production for anyone who is not an
 allowlisted admin (`proxy.ts`), is `noindex, nofollow`, and is not linked from the sitemap,
 navigation or any page.

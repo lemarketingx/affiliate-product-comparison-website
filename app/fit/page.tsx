@@ -1,45 +1,82 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { adminSession } from "../../lib/dealpilot/auth";
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { PublicShell } from "../public-shell";
-import { fitDevices, findAccessories, hasPartNumber, matchesAccessoryKind, modelReadiness, verifiedOffers } from "../../lib/preflight/accessory-fit";
-import { getCatalog } from "../../lib/aliexpress/catalog";
-import { ProductCard } from "../product-card";
+import { getFitData } from "../../lib/fit/server";
+import { coverage, SEO_MIN_PRODUCTS } from "../../lib/fit/listing";
+import { ACCESSORY_KINDS, DEVICE_TYPES, FIT_BRANDS, FIT_MODELS, isKind, modelByKey, modelKey, modelsOf } from "../../lib/fit/reference";
+import { accessoriesPath, collectionJsonLd, faqJsonLd, FIT_NAME, FIT_SLOGAN, FIT_TITLE, GENERAL_FAQ, modelPath } from "../../lib/fit/content";
+import { breadcrumbJsonLd, jsonLdString } from "../../lib/seo/structured-data";
+import { siteOrigin } from "../../lib/site-url";
+import { FitBeacon, FitFinder, MissingModel } from "./finder";
+import { FitFaq, FitNote } from "./fit-ui";
+import { BadgeCheck, CircleHelp, CircleSlash } from "lucide-react";
 import "./fit.css";
+
 export const dynamic = "force-dynamic";
-export const metadata = { title: "התאמת אביזרים לשואבים | תכל׳ס", robots: { index: false, follow: false } };
-export default async function FitPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
- // Keep the pilot private in production until verified purchase options are ready.
- const isAdmin = !!(await adminSession());
- if (process.env.VERCEL_ENV === "production" && !isAdmin) notFound();
- const sp = await searchParams;
- const selected = typeof sp.device === "string" ? sp.device : "";
- const devices = fitDevices();
- const brands = [...new Set(devices.map(d=>d.brand))];
- const device = devices.find(item => item.id === selected);
- const results = device ? findAccessories(device.brand, device.model) : [];
- const catalog = device || isAdmin ? await getCatalog() : null;
- const items = catalog?.items ?? [];
- // Admin-only launch gate: a model goes public only with at least two verified purchase options.
- const readiness = isAdmin ? modelReadiness(items) : [];
- return <PublicShell><main id="main" className="fit-page" dir="rtl">
- <nav className="bl-crumbs" aria-label="מיקום באתר"><Link href="/">בית</Link><span aria-hidden="true">/</span><Link href="/autopilot">כלי קנייה</Link><span aria-hidden="true">/</span><span>התאמת אביזרים</span></nav>
- <section className="fit-hero"><div><span className="fit-kicker">תכל׳ס FIT</span><h1>השואב שלכם.<br/>האביזרים הנכונים.</h1><p>מצאו את חלקי התחזוקה לפי הדגם המדויק, בדקו את מקור היצרן וחפשו אפשרויות רכישה בלי לנחש.</p></div>
- <form action="/fit#fit-results" className="fit-form"><h2>איזה שואב יש לכם?</h2><label htmlFor="fit-device">יצרן ודגם מדויק</label><select id="fit-device" name="device" required defaultValue={device?.id ?? ""}><option value="" disabled>בחרו את הדגם שלכם</option>{brands.map(brand=><optgroup key={brand} label={brand}>{devices.filter(d=>d.brand===brand).map(d=><option key={d.id} value={d.id}>{d.brand} {d.model}</option>)}</optgroup>)}</select><button type="submit" className="fit-submit">מצאו לי אביזרים ←</button><small>{devices.length} דגמים זמינים במאגר הניסוי · ללא הרשמה</small></form></section>
- <div className="fit-steps">{[["בוחרים דגם","לפי שם המכשיר המדויק"],["בודקים התאמה","מקור יצרן ומספר חלק כשקיים"],["קונים חכם","בודקים גרסה ומחיר אצל המוכר"]].map(([title,sub],i)=><div className="fit-step" key={title}><b>{i+1}</b><div><strong>{title}</strong><small>{sub}</small></div></div>)}</div>
- {isAdmin&&<details className="fit-review fit-readiness"><summary>מוכנות להשקה: {readiness.filter(r=>r.ready).length} מתוך {readiness.length} דגמים עם שתי אפשרויות רכישה שנבדקו לפחות · מוצג למנהלים בלבד</summary><ul>{readiness.map(r=><li key={r.id}><span dir="ltr">{r.brand} {r.model}</span>: {r.offers} {r.ready?"✓":""}</li>)}</ul></details>}
- <section id="fit-results" aria-label="תוצאות התאמה">
- {device ? <><header className="fit-results-head"><h2 dir="auto">{device.brand} {device.model}</h2><span>{results.length} סוגי אביזרים במאגר</span></header><div className="fit-results">{results.map(result=>{
- // Shown to shoppers: explicit per-model, per-SKU reviews only (see verifiedOffers). No text match stands in for a review.
- const offers=verifiedOffers(device.brand,device.model,result.query,items);
- const offerIds=new Set(offers.map(o=>o.item.id));
- // Admin review aid only: part number + accessory kind in a published listing. Never shown as an offer.
- const candidates=isAdmin&&result.partNumber?items.filter(item=>!offerIds.has(item.id)&&hasPartNumber(item.title,result.partNumber)&&matchesAccessoryKind(item.title,result.query)).slice(0,6):[];
- return <article className="fit-item" key={result.accessory}><header className="fit-item-head"><span className="fit-item-icon" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><h3>{result.accessory}</h3>{result.partNumber&&<p>מספר חלק: <b className="fit-part" dir="ltr">{result.partNumber}</b></p>}</div></header>
- <div className="fit-status">{offers.length?(offers.length===1?"אפשרות רכישה אחת נבדקה לדגם הזה, כולל הגרסה שהמחיר שייך לה.":offers.length+" אפשרויות רכישה נבדקו לדגם הזה, כולל הגרסה שהמחיר שייך לה."):catalog?.available&&!catalog.partial&&!catalog.warming?"עדיין אין אפשרות רכישה שבדקנו לדגם הזה. אפשר לחפש בקטלוג ולבדוק את הגרסה אצל המוכר.":"אין כרגע נתוני קטלוג מלאים לבדיקה."}</div>
- <div className="fit-actions"><Link className="fit-primary" href={"/search?q="+encodeURIComponent(result.search)}>חיפוש בקטלוג</Link><a href={result.source} target="_blank" rel="noopener noreferrer">מקור היצרן ↗</a></div>
- {offers.length>0&&<div className="bl-grid">{offers.map(({item,review})=><div className="fit-offer" key={item.id}><span className={"fit-origin is-"+review.origin}>{review.origin==="original"?"חלק מקורי של היצרן":"חלק תואם, לא מקורי"}</span><ProductCard item={item}/><small className="fit-variant">המחיר הוא לגרסה <b dir="auto">{review.variantLabel}</b>. בחרו אותה אצל המוכר לפני התשלום.</small></div>)}</div>}
- {candidates.length>0&&<details className="fit-review"><summary>מועמדים לבדיקה ({candidates.length}) · מוצג למנהלים בלבד</summary><ul>{candidates.map(item=><li key={item.id}><span dir="ltr">{item.id}</span> · SKU <span dir="ltr">{item.priceFields?.skuId??"לא ידוע"}</span> · {item.orders??0} מכירות<br/><small dir="auto">{item.title}</small></li>)}</ul><p>אישור נעשה לפי מזהה מוצר, SKU, דגם וסוג אביזר ב־reviewedCompatibleListings.</p></details>}</article>})}</div></>:<div className="fit-empty"><h2>{selected?"לא זיהינו את הדגם":"בואו נמצא את האביזר הבא שלכם"}</h2><p>{selected?"בחרו דגם מהרשימה. לא ננחש התאמה.":"בחרו דגם למעלה כדי להציג מידע על אביזרי תחזוקה."}</p></div>}
- </section><p className="fit-foot">מידע על התאמה אינו אישור למוצר צד שלישי. בדקו תמיד את הגרסה המדויקת. <Link href="/autopilot">לכל כלי הקנייה</Link></p>
- </main></PublicShell>;
+export const metadata: Metadata = {
+  title: `${FIT_NAME}: ${FIT_TITLE} | אביזרים לשואבים רובוטיים`,
+  description: `${FIT_SLOGAN} בוחרים את הדגם המדויק של השואב הרובוטי ומקבלים פילטרים, מברשות, מטליות ושקיות שמתאימים לו, עם מקור ההתאמה לכל מוצר.`,
+  alternates: { canonical: "/fit" },
+};
+
+type SP = Record<string, string | string[] | undefined>;
+export default async function FitPage({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams;
+  // The finder is a plain GET form: a chosen model goes to its own page (one results page per model).
+  const picked = typeof sp.model === "string" ? modelByKey(sp.model) : null;
+  if (picked) {
+    const kind = typeof sp.kind === "string" && isKind(sp.kind) ? sp.kind : null;
+    redirect(modelPath(picked) + (kind ? "?kind=" + kind : ""));
+  }
+  const data = await getFitData();
+  const cov = coverage(data.listings);
+  const origin = siteOrigin();
+  const live = FIT_BRANDS.map((b) => ({ b, models: modelsOf(b.slug).map((m) => ({ m, n: cov.get(modelKey(m))!.total })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n) }));
+  const kindTotals = ACCESSORY_KINDS.map((k) => ({ k, n: FIT_MODELS.reduce((s, m) => s + (cov.get(modelKey(m))!.kinds[k.slug] ?? 0), 0) })).filter((x) => x.n >= SEO_MIN_PRODUCTS);
+  const products = new Set(data.listings.filter((l) => l.matches.length).map((l) => l.store + l.id)).size;
+  return (
+    <PublicShell><main id="main" className="fit-page" dir="rtl">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString([
+        breadcrumbJsonLd(origin, [{ name: "בית", path: "/" }, { name: FIT_NAME, path: "/fit" }]),
+        collectionJsonLd(origin, "/fit", FIT_NAME, FIT_SLOGAN, live.flatMap(({ b, models }) => models.filter((x) => x.n >= SEO_MIN_PRODUCTS).map(({ m }) => ({ name: `אביזרים ל־${b.name} ${m.name}`, path: modelPath(m) })))),
+        faqJsonLd(GENERAL_FAQ),
+      ]) }} />
+      <FitBeacon event="view" />
+      <section className="fit-hero" aria-labelledby="fit-title">
+        <div className="fit-hero-copy">
+          <h1 id="fit-title">{FIT_TITLE}</h1>
+          <p className="fit-slogan"><span className="fit-name" lang="en" dir="ltr">TACHLES <b>FIT</b></span>{FIT_SLOGAN}</p>
+          <p className="fit-lead">בוחרים את הדגם המדויק של השואב הרובוטי, ורואים פילטרים, מברשות, מטליות ושקיות שמתאימים לו. ליד כל מוצר כתוב על מה מבוססת ההתאמה.</p>
+          {products > 0 && <p className="fit-count">{products.toLocaleString("he-IL")} מוצרים משויכים ל־{[...cov.values()].filter((c) => c.total > 0).length} דגמים של Roborock, Dreame ו־Xiaomi</p>}
+        </div>
+        <FitFinder
+          devices={DEVICE_TYPES.map((d) => ({ slug: d.slug, label: d.label }))}
+          brands={FIT_BRANDS.map((b) => ({ slug: b.slug, name: b.name }))}
+          models={FIT_MODELS.map((m) => ({ key: modelKey(m), brand: m.brand, name: m.name }))}
+          kinds={ACCESSORY_KINDS.map((k) => ({ slug: k.slug, label: k.label }))}
+          initial={{ brand: typeof sp.brand === "string" ? sp.brand : undefined }}
+        />
+      </section>
+      <section className="fit-levels" aria-labelledby="fit-levels-title">
+        <h2 id="fit-levels-title">איך אנחנו קובעים התאמה</h2>
+        <ul>
+          <li><BadgeCheck aria-hidden="true" /><div><strong>התאמה מאומתת</strong><p>מספר חלק מעמוד היצרן, או בדיקה ידנית שלנו.</p></div></li>
+          <li><CircleHelp aria-hidden="true" /><div><strong>התאמה אפשרית</strong><p>המוכר מציין את הדגם המדויק בשם המוצר. כדאי לבדוק לפני קנייה.</p></div></li>
+          <li><CircleSlash aria-hidden="true" /><div><strong>לא ידוע</strong><p>אין מספיק מידע. מוצר כזה לא מוצג, עד שנבדוק אותו.</p></div></li>
+        </ul>
+      </section>
+      {live.some((x) => x.models.length) && <section className="fit-directory" aria-labelledby="fit-dir-title">
+        <h2 id="fit-dir-title">דגמים עם אביזרים מתאימים</h2>
+        <div className="fit-dir-grid">{live.filter((x) => x.models.length).map(({ b, models }) => <div key={b.slug}>
+          <h3><Link href={"/fit/" + b.slug}>{b.name}</Link></h3>
+          <ul>{models.slice(0, 14).map(({ m, n }) => <li key={m.slug}><Link href={modelPath(m)}><span dir="ltr">{m.name}</span><small>{n}</small></Link></li>)}</ul>
+        </div>)}</div>
+        {kindTotals.length > 0 && <nav className="fit-links" aria-label="לפי סוג אביזר"><h3>לפי סוג אביזר</h3><ul>{kindTotals.map(({ k }) => <li key={k.slug}><Link href={accessoriesPath(k.slug)}>{k.plural} לשואבים רובוטיים</Link></li>)}</ul></nav>}
+      </section>}
+      <MissingModel />
+      <FitFaq faq={GENERAL_FAQ} />
+      <FitNote />
+    </main></PublicShell>
+  );
 }

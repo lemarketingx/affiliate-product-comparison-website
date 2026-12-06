@@ -30,7 +30,7 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Secrets only in Vercel env vars. Never commit, log or echo keys. Never `NEXT_PUBLIC_` a secret.
 - Never use the mortgage Supabase projects (`mortgai`, `kesher-mortgage-partners`) or the `mortgai` Vercel project.
 - Provider/database error text is never forwarded to visitors; return short codes.
-- `/go/[id]` only redirects to affiliate links stored for a published product; never to a visitor-supplied URL.
+- `/go/[id]` only redirects to affiliate links stored for a published product, or (TACHLES FIT, owner decision 2026-12-06) for a product FIT shows with a model match; never to a visitor-supplied URL.
 
 ## Price policy
 - Show only a provider-returned price, with its source field, currency and observation time.
@@ -40,6 +40,13 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Never label a USD amount as ILS. Never convert a positive-feedback % into stars.
 - Price refresh is a scheduled, budgeted job — never a provider call per page view.
 - KSP offers (`dp_provider_offers`, owner decisions 2026-12-03): the stored KSP price is always shown (never as "verified"); source, update time and the affiliate disclosure appear once per listing (`OfferListingNote`), not on every card. Previous price and discount only when KSP gave a higher list price. An offer whose price was not refreshed for `DEALPILOT_OFFER_PAUSE_DAYS` (default 14) leaves the storefront automatically; admin is alerted from 7 days. Publishing needs price, KSP image, valid name, category and a non-restricted product (`dp_offer_publish_eligible`; pharmacy, tobacco, vape, adult, weapons, alcohol are held). The catalog is paged in the DB (48/page, `dp_offers_public_page`); never load the whole catalog into a page. Owner decisions 2026-12-03: a previous price above 4× the price (discount > 75%) is never shown (stored, not displayed; `discount_pct` is null). Pharmacy offers publish only for known care brands without medical terms (`dp_offer_care_brand`, `dp_offer_medical`). KSP links are `rel="sponsored noopener"` (KSP requires follow links: never add nofollow). KSP images are not stored locally without KSP's written approval. Never scrape KSP or bypass its geo-block. The rules above stay for AliExpress.
+
+## TACHLES FIT (`/fit`, docs/TACHLES-FIT.md)
+- Deterministic matcher only (`lib/fit/match.ts`); reference brands, models, kinds and manufacturer part numbers in `lib/fit/reference.ts`. No AI-generated facts.
+- Levels: verified = manufacturer part number or admin approval; possible = seller names the model (always labelled "בדקו לפני קנייה"); otherwise not shown. Never show possible as certain, never call a part "original" without a decision.
+- Third-party parts (rejected only for brand/sales, >= 100 orders) appear only in FIT, marked; the general catalog rules are unchanged.
+- Model pages are indexed only with >= 3 matching products (`SEO_MIN_PRODUCTS`); filtered views are noindex.
+- Admin: `/admin/fit`, `POST /api/admin/fit`. Matches are re-synced after the daily discover job (no extra provider calls).
 
 ## Data policy
 - A product is identified by (source, product_id); upserts only, no duplicates.

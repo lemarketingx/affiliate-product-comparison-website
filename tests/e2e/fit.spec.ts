@@ -1,0 +1,89 @@
+import { test, expect, type BrowserContext } from "@playwright/test";
+import { encode } from "next-auth/jwt";
+
+// Port 3105: fixture provider + fixture Supabase (pglite running the real migrations).
+// TACHLES FIT end to end on TEST FIXTURE rows 1005000000901–908 (not live evidence).
+const BASE = "http://127.0.0.1:3105";
+test.describe.configure({ mode: "serial" });
+
+async function asAdmin(context: BrowserContext) {
+  const value = await encode({
+    secret: process.env.DEALPILOT_QA_SECRET!,
+    token: { name: "QA administrator", email: "qa@example.invalid", adminGithubId: "123" },
+    maxAge: 600,
+  });
+  await context.addCookies([{ name: "next-auth.session-token", value, domain: "127.0.0.1", path: "/", httpOnly: true, sameSite: "Lax" }]);
+}
+
+test("finder leads to the exact model; seller-named matches are marked possible, the device is excluded", async ({ page }) => {
+  await page.goto(BASE + "/fit");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מה מתאים למכשיר שלי?");
+  await page.locator("#fit-brand").selectOption("dreame");
+  await page.locator("#fit-model").selectOption("dreame/l10s-ultra");
+  await page.getByRole("button", { name: "בואו נראה מה מתאים" }).click();
+  await expect(page).toHaveURL(/\/fit\/dreame\/l10s-ultra$/);
+  const cards = page.locator(".fit-card");
+  await expect(cards).toHaveCount(3);
+  await expect(cards.getByText("התאמה אפשרית: בדקו לפני קנייה")).toHaveCount(3);
+  await expect(cards.getByText("התאמה מאומתת")).toHaveCount(0);
+  await expect(page.getByText("7000Pa")).toHaveCount(0);
+  // The bags row has a 50-hour-old price: withheld, never shown as current.
+  await expect(cards.filter({ hasText: "שקיות אבק תואמות" }).getByText("34.20")).toHaveCount(0);
+});
+
+test("similar model names do not leak and unknown paths are a real 404", async ({ page, request }) => {
+  await page.goto(BASE + "/fit/roborock/s7");
+  await expect(page.locator(".fit-card")).toHaveCount(0);
+  await expect(page.getByText(/אנחנו לא מנחשים התאמה/).first()).toBeVisible();
+  await page.goto(BASE + "/fit/roborock/s7-maxv-ultra");
+  await expect(page.locator(".fit-card")).toHaveCount(1);
+  for (const path of ["/fit/dreame/l99", "/fit/dyson", "/fit/dreame/l10s-ultra/battery", "/fit/accessories/x"])
+    expect((await request.get(BASE + path, { maxRedirects: 0 })).status(), path).toBe(404);
+  const r = await request.get(BASE + "/fit?model=dreame/l10s-ultra&kind=filter", { maxRedirects: 0 });
+  expect(r.status()).toBe(307);
+  expect(r.headers().location).toContain("/fit/dreame/l10s-ultra?kind=filter");
+});
+
+test("a manufacturer part number is a verified match with its source", async ({ page }) => {
+  await page.goto(BASE + "/fit/xiaomi/s10");
+  await expect(page.locator(".fit-card").getByText("התאמה מאומתת").first()).toBeVisible();
+  await expect(page.getByText(/B106GL-ZX/).first()).toBeVisible();
+});
+
+test("/go sends FIT parts to the stored affiliate link only", async ({ request }) => {
+  const ok = await request.get(BASE + "/go/1005000000902?placement=fit&model=dreame/l10s-ultra&kind=filter", { maxRedirects: 0 });
+  expect(ok.status()).toBe(307);
+  expect(new URL(ok.headers().location).hostname).toMatch(/aliexpress\.com$/);
+  const device = await request.get(BASE + "/go/1005000000908?placement=fit", { maxRedirects: 0 });
+  expect(device.status()).toBe(404);
+});
+
+test("model page fits 320px without horizontal scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto(BASE + "/fit/dreame/l10s-ultra");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("admin can reject and restore a match; anonymous callers are refused", async ({ page, context, request }) => {
+  expect((await request.post(BASE + "/api/admin/fit", { data: { action: "sync" } })).status()).toBe(401);
+  await asAdmin(context);
+  await page.goto(BASE + "/admin/fit");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("TACHLES FIT: התאמת אביזרים");
+  await expect(page.getByText(/מותגים: 3/)).toBeVisible();
+  const api = (data: object) => page.request.post(BASE + "/api/admin/fit", { data, headers: { origin: BASE } });
+  expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l99", decision: "reject" })).status()).toBe(400);
+  expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l10s-ultra", decision: "reject" })).status()).toBe(200);
+  await page.goto(BASE + "/fit/dreame/l10s-ultra");
+  await expect(page.locator(".fit-card")).toHaveCount(2);
+  await page.goto(BASE + "/admin/fit");
+  await expect(page.getByText("נדחה").first()).toBeVisible();
+  expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l10s-ultra", decision: "clear" })).status()).toBe(200);
+  await page.goto(BASE + "/fit/dreame/l10s-ultra");
+  await expect(page.locator(".fit-card")).toHaveCount(3);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(BASE + "/admin/fit");
+    await page.screenshot({ path: `test-results/admin-fit-${width}.png`, fullPage: true });
+  }
+});

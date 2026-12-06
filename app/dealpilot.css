@@ -1751,3 +1751,11 @@
     display: none;
   }
 }
+/* TACHLES FIT admin: review rows and the correction form. */
+.dp-fit-match { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.dp-fit-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dp-fit-correct { display: grid; gap: 6px; min-width: 220px; }
+.dp-fit-correct fieldset { display: flex; flex-wrap: wrap; gap: 4px 10px; border: 0; padding: 0; margin: 0; font-size: 12px; }
+.dp-fit-correct select, .dp-fit-correct input:not([type="checkbox"]) { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; }
+.dp-fit-correct-wrap summary { cursor: pointer; font-size: 13px; white-space: nowrap; }
+.dp-fit-correct-wrap[open] summary { margin-bottom: 6px; }

@@ -152,7 +152,7 @@ h1, h2, h3 { color: var(--t-green); text-wrap: balance; }
 :is(.bl-footer, .bl-topline, .dp-promotion-banner, .dp-promotions-hero, .dp-topline, .fit-hero, .sr-hero, .sr-how-band,
   .tc-hero-card, .dpb-campaign, .dpb-category, .fp-ap, .fp-ap-home, .fp-board, .fp-brand-hero, .fp-check, .fp-flap,
   .fp-footer, .fp-lexicon, .fp-mission-board, .fp-preflight, .fp-product-promo, .fp-tower, .sr-compare-this,
-  .fp-campaign, .dpb-campaign-wrap) :is(h1, h2, h3) { color: inherit; }
+  .fp-campaign, .dpb-campaign-wrap, .tc-fit, .fit-model-head) :is(h1, h2, h3) { color: inherit; }
 h1 { font-weight: 800; letter-spacing: -0.02em; }
 h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
 p { text-wrap: pretty; }
@@ -341,3 +341,22 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .tc-hero2 h1 .t-swoosh-wrap { padding-bottom: 0.2em; }
 .bl-footer .t-slogan { font-size: 21px; white-space: nowrap; }
 .bl-footer-note { align-self: start; }
+
+/* ---- TACHLES FIT entry points (home band, navigation) ---- */
+.bl-nav a.is-fit { color: var(--t-green); font-weight: 800; letter-spacing: .02em; }
+.bl-nav a.is-fit::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 6px; border-radius: 50%; background: var(--t-lime); border: 2px solid var(--t-green); box-sizing: content-box; vertical-align: middle; }
+.tc-fit { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; margin-top: 28px;
+  background: var(--t-green); color: var(--t-on-dark); border-radius: var(--t-r-xl); padding: clamp(22px, 3.6vw, 44px); }
+.tc-fit h2 { color: var(--t-on-dark); font-size: clamp(28px, 3.6vw, 44px); font-weight: 900; line-height: 1.08; letter-spacing: -0.025em; }
+.tc-fit-slogan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 10px 0 8px; color: var(--t-lime); font-weight: 800; font-size: clamp(18px, 1.9vw, 22px); }
+.tc-fit-slogan span { font-size: 13px; letter-spacing: .06em; color: var(--t-on-dark-2); border: 1px solid rgb(189 246 106 / .45); border-radius: 999px; padding: 2px 10px; }
+.tc-fit-slogan b { color: var(--t-lime); }
+.tc-fit-copy > p:last-child { color: var(--t-on-dark-2); max-width: 52ch; line-height: 1.6; }
+.tc-fit-act { display: grid; gap: 14px; justify-items: start; }
+.tc-fit-models { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tc-fit-models a { display: inline-flex; min-height: 40px; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid rgb(189 246 106 / .4); color: var(--t-on-dark); font-weight: 700; font-size: 15px; }
+.tc-fit-models a:hover { background: rgb(245 247 244 / .08); border-color: var(--t-lime); }
+.tc-fit-models a:focus-visible, .tc-fit-go:focus-visible { outline: none; box-shadow: var(--t-focus-on-dark); }
+.tc-fit-go { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 20px; border-radius: var(--t-r); background: var(--t-lime); color: var(--t-green-950); font-weight: 800; font-size: 17px; }
+.tc-fit-go:hover { background: var(--t-lime-500); }
+@media (max-width: 820px) { .tc-fit { grid-template-columns: 1fr; } .tc-fit-go { width: 100%; justify-content: center; } }

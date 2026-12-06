@@ -1,6 +1,8 @@
 import { getCatalog } from "../../../lib/aliexpress/catalog";
 import { recordClick, safeSource } from "../../../lib/dealpilot/tracking";
 import { NextResponse, after } from "next/server";
+import { fitListingForRedirect } from "../../../lib/fit/server";
+import { isKind, modelByKey } from "../../../lib/fit/reference";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -12,7 +14,13 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   // Browsing waits briefly, but affiliate clicks can tolerate a longer bounded wait.
   const catalog=await getCatalog({waitMs:15000});
   if (catalog.warming) return new Response("Catalog warming, please retry",{status:503,headers:{"Cache-Control":"no-store","Retry-After":"5"}});
-  const product=catalog.items.find(item=>item.id===id);
+  let product:{id:string;title:string;category:string;affiliateUrl:string|null}|undefined=catalog.items.find(item=>item.id===id);
+  // TACHLES FIT (owner decision 2026-12-06): a third-party part shown on FIT is not in the public
+  // catalog. Its own stored affiliate link is eligible, and only while FIT shows a match for it.
+  if (!product) {
+    const fit=await fitListingForRedirect(id);
+    if (fit) product={id:fit.id,title:fit.title,category:"fit",affiliateUrl:fit.affiliateUrl};
+  }
   // Only link returned by the affiliate API is eligible. Never accept destination URLs from the visitor.
   if (!product?.affiliateUrl) return new Response("Affiliate link unavailable",{status:404,headers:{"Cache-Control":"no-store"}});
   let url:URL;
@@ -26,10 +34,14 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   const params = new URL(request.url).searchParams;
   const source = safeSource(params.get("source"));
   const placement = params.get("placement");
-  const page = placement && ["mission", "plan", "chargers", "watch", "promotions"].includes(placement) ? "/go/" + placement : "/go";
+  // FIT clicks are counted per exact model and accessory kind; both must be known reference values.
+  const fitModel = params.get("model"), fitKind = params.get("kind");
+  const page = placement === "fit"
+    ? "/go/fit" + (fitModel && modelByKey(fitModel) ? "/" + fitModel + (fitKind && isKind(fitKind) ? "/" + fitKind : "") : "")
+    : placement && ["mission", "plan", "chargers", "watch", "promotions"].includes(placement) ? "/go/" + placement : "/go";
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.
-  const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl};
+  const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl!};
   try { after(()=>recordClick(clicked,source,page)); } catch { void recordClick(clicked,source,page); }
   const response=NextResponse.redirect(url,307);
   response.headers.set("Cache-Control","no-store, max-age=0");
