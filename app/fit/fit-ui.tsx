@@ -9,7 +9,7 @@ import { ACCESSORY_KINDS, brandBySlug, KIND_BY_SLUG, relationsFor, type FitModel
 import type { Faq } from "../../lib/fit/content";
 
 const ils = (n: number) => "₪" + n.toLocaleString("he-IL", { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
-const ORIGIN: Record<string, string> = { original: "אביזר מקורי של היצרן", compatible: "אביזר תחליפי, לא של היצרן", unknown: "לא ידוע אם מקורי" };
+const ORIGIN: Record<string, string> = { original: "אביזר מקורי של היצרן", compatible: "חלק תואם לפי המוכר, לא אושר כמקורי", unknown: "לא ידוע אם מקורי" };
 
 function MatchBadge({ r }: { r: FitResult }) {
   if (r.match.level === "verified")

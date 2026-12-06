@@ -70,7 +70,7 @@ export default async function FitAdminPage() {
         <ul className="dp-stat-list">
           <li>מותגים: {FIT_BRANDS.length} · דגמים: {FIT_MODELS.length} · סוגי אביזרים: {ACCESSORY_KINDS.length}</li>
           <li>עם מחיר עדכני (מוצגים לגולשים): {listings.filter((l) => l.matches.length && l.price !== null).length} מתוך {matched.length} מוצרים עם התאמה · השאר ממתינים לבדיקת מחיר</li>
-          <li>מוצרים מועמדים: {listings.length} · מזוהים כאביזר: {listings.filter((l) => l.accessory).length} · עם התאמה לדגם: {matched.length}</li>
+          <li>מוצרים מועמדים: {data.candidates} · מזוהים כאביזר: {listings.filter((l) => l.accessory).length} · עם התאמה לדגם: {matched.length}</li>
           <li>זוגות מוצר–דגם: {verifiedPairs} מאומתים · {possiblePairs} אפשריים · {queue.length} מוצרים ממתינים לבדיקה · {unmatched.length} אביזרים בלי דגם</li>
           <li>דגמים עם עמוד מאונדקס (≥{SEO_MIN_PRODUCTS} מוצרים): {seoModels}</li>
           <li>נתונים נקראו: {d(data.at)} · סנכרון אוטומטי אחרי ייבוא המוצרים היומי</li>

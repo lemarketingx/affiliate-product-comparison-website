@@ -57,6 +57,7 @@ test("devices, liquids, batteries and routers are not accessories", () => {
   assert.equal(c("שואב אבק רובוטי Xiaomi H50, כולל פונקציית שטיפה, עוצמת שאיבה של 10000Pa, ניווט בלייזר LDS").accessory, false);
   assert.equal(c("נוזל ניקוי בנפח 500 מיליליטר עבור Dreame X40 Ultra חלקי חילוף ואביזרים").accessory, false);
   assert.equal(c("סוללת החלפה עבור Xiaomi Roborock S55 S5 MAX 14.4V").accessory, false);
+  assert.equal(c("תמיסת ניקוי רצפה בנפח 480 מיליליטר עבור Roborock S8 Pro Ultra/S7 MaxV Ultra").accessory, false);
   assert.equal(c("נתב שיאומי BE5000 Wi-Fi 7, מגבר אותות, Mi Home").accessory, false);
   assert.equal(c("אביזרים לשואב אבק רובוטי Dreame L40 Ultra / X40 Ultra, שקיות אבק, מסנני HEPA").accessory, true);
 });
@@ -106,4 +107,16 @@ test("FIT URLs: finder redirect and real 404 for unknown brands, models and kind
   assert.deepEqual(fitRoute("/fit/dyson", p()), { notFound: true });
   assert.deepEqual(fitRoute("/fit/accessories/dust-bag", p()), {});
   assert.deepEqual(fitRoute("/fit/accessories/x", p()), { notFound: true });
+});
+
+test("classification is cacheable; the price policy is applied at read time", async () => {
+  const { classifyListings, priceListings } = await import("../lib/fit/listing.ts");
+  const base = { image: null, affiliate_url: "https://s.click.aliexpress.com/e/_x", orders: 500, currency: "ILS", status: "rejected", reject_reasons: ["brand"] };
+  const items = classifyListings([
+    { ...base, product_id: "1005000000011", title: "מסנן HEPA להחלפה עבור Dreame L10s Ultra", price: "29.5", price_observed_at: "2026-12-06T10:00:00Z" },
+    { ...base, product_id: "1005000000012", title: "נתב שיאומי BE5000 Wi-Fi 7, מגבר אותות", price: "199", price_observed_at: "2026-12-06T10:00:00Z" },
+  ], [], []);
+  assert.deepEqual(items.map((i) => i.id), ["1005000000011"], "non-accessories are not kept in the snapshot");
+  assert.equal(priceListings(items, new Date("2026-12-06T20:00:00Z"), 30)[0].price, 29.5);
+  assert.equal(priceListings(items, new Date("2026-12-07T17:00:00Z"), 30)[0].price, null, "31 hours later the same snapshot withholds the price");
 });

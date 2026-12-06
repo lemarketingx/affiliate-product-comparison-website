@@ -29,30 +29,52 @@ export const FIT_MIN_ORDERS = 100;
 /** A model page is published (and indexed) only with at least this many fitting products. */
 export const SEO_MIN_PRODUCTS = 3;
 
-export function buildListings(products: CandidateProduct[], offers: CandidateOffer[], decisions: Decision[], now = new Date(), maxAgeHours = 30): FitListing[] {
-  const out: FitListing[] = [];
+/** A classified listing before the price policy is applied (cacheable: it does not depend on the time). */
+export type ClassifiedListing = Omit<FitListing, "price" | "currency" | "priceStatus" | "observedAt"> & {
+  raw: { price: string | null; currency: string | null; observedAt: string | null };
+};
+
+/** The expensive part (title matching), done once per data refresh. Non-accessories are dropped. */
+export function classifyListings(products: CandidateProduct[], offers: CandidateOffer[], decisions: Decision[]): ClassifiedListing[] {
+  const out: ClassifiedListing[] = [];
   for (const p of products) {
     const c = classify({ id: p.product_id, title: p.title, status: p.status, rejectReasons: p.reject_reasons }, decisions);
-    const shown = displayPrice({ price: p.price === null ? null : String(p.price), currency: p.currency, price_observed_at: p.price_observed_at }, now, maxAgeHours);
+    if (!c.accessory && !c.matches.length) continue;
     out.push({
       store: "aliexpress", id: p.product_id, title: cleanListingTitle(p.title), image: p.image,
-      price: shown.price === null ? null : Number(shown.price), currency: shown.currency, priceStatus: shown.status, observedAt: shown.observedAt,
       orders: p.orders, kinds: c.kinds, origin: c.origin, matches: c.accessory ? c.matches : [], unresolved: c.unresolved, brands: c.brands,
       accessory: c.accessory, affiliateUrl: p.affiliate_url,
+      raw: { price: p.price === null ? null : String(p.price), currency: p.currency, observedAt: p.price_observed_at },
     });
   }
   for (const o of offers) {
     const c = classify({ id: o.external_id, title: o.name }, decisions);
-    const price = Number(o.price);
-    // KSP policy: the stored KSP price is always shown with its update time, never as "verified".
+    if (!c.accessory && !c.matches.length) continue;
     out.push({
       store: "ksp", id: o.external_id, title: o.name, image: o.image_url,
-      price: Number.isFinite(price) && price > 0 ? price : null, currency: "ILS", priceStatus: "current", observedAt: o.observed_at,
       orders: null, kinds: c.kinds, origin: c.origin, matches: c.accessory ? c.matches : [], unresolved: c.unresolved, brands: c.brands,
       accessory: c.accessory, affiliateUrl: o.affiliate_url,
+      raw: { price: String(o.price), currency: "ILS", observedAt: o.observed_at },
     });
   }
   return out;
+}
+
+/** The price policy, applied per request (cheap): AliExpress prices older than maxAgeHours are withheld;
+ *  the stored KSP price is always shown with its update time, never as "verified". */
+export function priceListings(items: ClassifiedListing[], now = new Date(), maxAgeHours = 30): FitListing[] {
+  return items.map(({ raw, ...l }) => {
+    if (l.store === "ksp") {
+      const price = Number(raw.price);
+      return { ...l, price: Number.isFinite(price) && price > 0 ? price : null, currency: "ILS", priceStatus: "current" as const, observedAt: raw.observedAt };
+    }
+    const shown = displayPrice({ price: raw.price, currency: raw.currency, price_observed_at: raw.observedAt }, now, maxAgeHours);
+    return { ...l, price: shown.price === null ? null : Number(shown.price), currency: shown.currency, priceStatus: shown.status, observedAt: shown.observedAt };
+  });
+}
+
+export function buildListings(products: CandidateProduct[], offers: CandidateOffer[], decisions: Decision[], now = new Date(), maxAgeHours = 30): FitListing[] {
+  return priceListings(classifyListings(products, offers, decisions), now, maxAgeHours);
 }
 
 export type FitSort = "match" | "price_asc" | "price_desc";

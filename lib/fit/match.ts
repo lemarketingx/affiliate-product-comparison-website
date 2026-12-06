@@ -57,7 +57,7 @@ const PATTERNS: Pattern[] = FIT_MODELS.flatMap((x) =>
 ).sort((a, b) => b.toks.length - a.toks.length);
 const BRAND_TOKENS = FIT_BRANDS.flatMap((b) => b.aliases.map((a) => ({ brand: b.slug, toks: tokens(a) })));
 
-const NOT_ACCESSORY = /שיניים|toothbrush|אוזני|earbuds?|טלפון|iphone|watch|שעון|סוללה|battery|מנוע|motor|חיישן|sensor|\blds\b|נוזל|detergent|liquid|מטען|charger|פנס/i;
+const NOT_ACCESSORY = /שיניים|toothbrush|אוזני|earbuds?|טלפון|iphone|watch|שעון|סוללה|battery|מנוע|motor|חיישן|sensor|\blds\b|נוזל|תמיסת|תמיסה|detergent|liquid|cleaning solution|מטען|charger|פנס/i;
 const REPLACEMENT = /חלק(?:י)?\s+חילוף|חלפים|חלופי|החלפה|להחלפה|replacement|spare|\bfor\b|עבור|תואם|מתאים|אביזר|accessor|לשואב|לרובוט|למכונת|מצורף\s+ל/i;
 const DEVICE_SIGNS = /\d{3,5}\s?pa\b|יניקה|suction|lidar|ניווט|מיפוי|תחנת\s+ריקון/i;
 

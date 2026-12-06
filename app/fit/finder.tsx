@@ -25,10 +25,13 @@ export function FitFinder({ devices, brands, models: all, kinds, initial = {}, c
   const models = counted ? all.filter((m) => (m.n ?? 0) > 0 || m.key === initial.model) : all;
   const brandList = brands.filter((b) => models.some((m) => m.brand === b.slug));
   const shown = brand ? models.filter((m) => m.brand === brand) : models;
-  const go = (m: string, k: string) => { if (m) router.push(`/fit?model=${encodeURIComponent(m)}${k ? "&kind=" + encodeURIComponent(k) : ""}`); };
+  // Straight to the model page (a model key is "brand/slug"), no redirect round trip. Without JavaScript the
+  // GET form goes to /fit?model=…, which the proxy redirects to the same page.
+  const go = (m: string, k: string) => { if (/^[a-z0-9-]+\/[a-z0-9-]+$/.test(m)) router.push(`/fit/${m}${k ? "?kind=" + encodeURIComponent(k) : ""}`); };
   const step = (i: number) => (compact ? null : <b aria-hidden="true">{i}</b>);
   return (
-    <form action="/fit" method="get" className={"fit-finder" + (compact ? " is-compact" : "")} aria-labelledby="fit-finder-title">
+    <form action="/fit" method="get" className={"fit-finder" + (compact ? " is-compact" : "")} aria-labelledby="fit-finder-title"
+      onSubmit={(e) => { if (model) { e.preventDefault(); go(model, kind); } }}>
       <h2 id="fit-finder-title">{compact ? "החליפו דגם או סוג אביזר" : "בחרו את המכשיר שלכם"}</h2>
       <ol className="fit-steps">
         {!compact && <li>

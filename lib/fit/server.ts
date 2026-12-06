@@ -3,7 +3,7 @@ import { cache } from "react";
 import { revalidateTag, unstable_cache } from "next/cache";
 import { priceMaxAgeHours, rpc, STORE_TAG, storeConfigured } from "../catalog-store/server";
 import type { Decision } from "./match";
-import { buildListings, FIT_MIN_ORDERS, syncRows, type CandidateOffer, type CandidateProduct, type FitListing } from "./listing";
+import { classifyListings, FIT_MIN_ORDERS, priceListings, syncRows, type CandidateOffer, type CandidateProduct, type ClassifiedListing, type FitListing } from "./listing";
 import { isKind, modelByKey } from "./reference";
 
 const NS = process.env.DEALPILOT_CACHE_NAMESPACE ?? "default";
@@ -13,29 +13,29 @@ const pauseDays = () => {
   return Number.isSafeInteger(n) && n >= 1 && n <= 60 ? n : 14;
 };
 
-type Raw = { products: CandidateProduct[]; offers: CandidateOffer[]; decisions: Decision[]; at: string };
-// One cached read for every FIT page (about 300 rows); invalidated after catalog jobs and admin decisions.
-const cachedRaw = unstable_cache(
-  async (): Promise<Raw> => {
-    const [cand, decisions] = await Promise.all([
-      rpc("dp_fit_candidates", { min_orders: FIT_MIN_ORDERS, pause_days: pauseDays() }) as Promise<{ products: CandidateProduct[]; offers: CandidateOffer[] }>,
-      rpc("dp_fit_decisions_list", {}) as Promise<Decision[]>,
-    ]);
-    return { products: cand.products ?? [], offers: cand.offers ?? [], decisions: decisions ?? [], at: new Date().toISOString() };
-  },
-  ["dp-fit-raw-v2", NS],
-  { revalidate: 600, tags: [STORE_TAG, FIT_TAG] },
-);
+type Snapshot = { items: ClassifiedListing[]; candidates: number; decisions: Decision[]; at: string };
+// One cached snapshot for every FIT page: read from the database AND classified once per refresh (every 10 min,
+// after catalog jobs and after admin decisions), so a page view only applies the price policy (about 1 ms).
+// Only accessory listings are kept, with the fields FIT shows (about 150 KB instead of 1.1 MB).
+async function loadSnapshot(): Promise<Snapshot> {
+  const [cand, decisions] = await Promise.all([
+    rpc("dp_fit_candidates", { min_orders: FIT_MIN_ORDERS, pause_days: pauseDays() }) as Promise<{ products: CandidateProduct[]; offers: CandidateOffer[] }>,
+    rpc("dp_fit_decisions_list", {}) as Promise<Decision[]>,
+  ]);
+  const products = cand.products ?? [], offers = cand.offers ?? [];
+  return { items: classifyListings(products, offers, decisions ?? []), candidates: products.length + offers.length, decisions: decisions ?? [], at: new Date().toISOString() };
+}
+const cachedSnapshot = unstable_cache(loadSnapshot, ["dp-fit-snapshot-v3", NS], { revalidate: 600, tags: [STORE_TAG, FIT_TAG] });
 
-export type FitData = { available: boolean; listings: FitListing[]; decisions: Decision[]; at: string | null };
-/** Every FIT listing with its matches, priced or not (admin, sync, /go); per request. Never throws. */
+export type FitData = { available: boolean; listings: FitListing[]; decisions: Decision[]; at: string | null; candidates: number };
+/** Every FIT listing with its matches, priced or not (admin, /go); per request. Never throws. */
 export const getFitAdminData = cache(async (): Promise<FitData> => {
-  if (!storeConfigured()) return { available: false, listings: [], decisions: [], at: null };
+  if (!storeConfigured()) return { available: false, listings: [], decisions: [], at: null, candidates: 0 };
   try {
-    const raw = await cachedRaw();
-    return { available: true, listings: buildListings(raw.products, raw.offers, raw.decisions, new Date(), priceMaxAgeHours()), decisions: raw.decisions, at: raw.at };
+    const snap = await cachedSnapshot();
+    return { available: true, listings: priceListings(snap.items, new Date(), priceMaxAgeHours()), decisions: snap.decisions, at: snap.at, candidates: snap.candidates };
   } catch {
-    return { available: false, listings: [], decisions: [], at: null };
+    return { available: false, listings: [], decisions: [], at: null, candidates: 0 };
   }
 });
 
@@ -57,9 +57,8 @@ export async function syncFitMatches(): Promise<{ ok: boolean; matches?: number;
   if (!storeConfigured()) return { ok: false, code: "STORE_NOT_CONFIGURED" };
   try {
     revalidateTag(FIT_TAG, { expire: 0 });
-    const raw = await cachedRaw();
-    const listings = buildListings(raw.products, raw.offers, raw.decisions, new Date(), priceMaxAgeHours());
-    const r = (await rpc("dp_fit_sync", { matches: syncRows(listings) })) as { matches: number };
+    const snap = await loadSnapshot();
+    const r = (await rpc("dp_fit_sync", { matches: syncRows(priceListings(snap.items)) })) as { matches: number };
     return { ok: true, matches: r.matches };
   } catch (e) {
     return { ok: false, code: e instanceof Error && /^[A-Z0-9_]{3,60}$/.test(e.message) ? e.message : "FIT_SYNC_FAILED" };
