@@ -43,7 +43,7 @@ export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model
         <div className="fit-card-foot">
           <div className="fit-price">
             {l.price !== null ? <><strong dir="ltr">{ils(l.price)}</strong><small>{l.store === "ksp" ? "מחיר KSP" : fresh ?? "מחיר מהחנות"} · סופי בקופה</small></>
-              : <span className="is-none">המחיר לא נבדק ב־30 השעות האחרונות. המחיר המעודכן בחנות.</span>}
+              : <span className="is-none">המחיר בבדיקה חוזרת אצלנו. המחיר העדכני מופיע בחנות.</span>}
           </div>
           <a className="fit-buy" href={href} target="_blank" rel="sponsored noopener" aria-label={`לרכישה ב־${STORE_LABEL[l.store]}: ${title} (נפתח בחלון חדש)`}>
             <StoreIcon size={16} aria-hidden="true" />ל־{STORE_LABEL[l.store]}

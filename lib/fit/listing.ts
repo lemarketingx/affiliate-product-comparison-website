@@ -71,8 +71,8 @@ export function resultsFor(listings: FitListing[], model: string, o: { kind?: Ki
   }
   const price = (r: FitResult) => r.listing.price ?? Number.POSITIVE_INFINITY;
   const byMatch = (a: FitResult, b: FitResult) =>
-    LEVEL_RANK[a.match.level] - LEVEL_RANK[b.match.level] || a.listing.matches.length - b.listing.matches.length
-    || (b.listing.price === null ? -1 : 0) - (a.listing.price === null ? -1 : 0) || (b.listing.orders ?? 0) - (a.listing.orders ?? 0) || a.listing.id.localeCompare(b.listing.id);
+    LEVEL_RANK[a.match.level] - LEVEL_RANK[b.match.level]
+    || (b.listing.price === null ? -1 : 0) - (a.listing.price === null ? -1 : 0) || a.listing.matches.length - b.listing.matches.length || (b.listing.orders ?? 0) - (a.listing.orders ?? 0) || a.listing.id.localeCompare(b.listing.id);
   if (o.sort === "price_asc") rows.sort((a, b) => price(a) - price(b) || byMatch(a, b));
   else if (o.sort === "price_desc") rows.sort((a, b) => (b.listing.price ?? -1) - (a.listing.price ?? -1) || byMatch(a, b));
   else rows.sort(byMatch);

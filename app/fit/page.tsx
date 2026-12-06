@@ -53,7 +53,7 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
         <FitFinder
           devices={DEVICE_TYPES.map((d) => ({ slug: d.slug, label: d.label }))}
           brands={FIT_BRANDS.map((b) => ({ slug: b.slug, name: b.name }))}
-          models={FIT_MODELS.map((m) => ({ key: modelKey(m), brand: m.brand, name: m.name }))}
+          models={FIT_MODELS.map((m) => ({ key: modelKey(m), brand: m.brand, name: m.name, n: cov.get(modelKey(m))?.total ?? 0 }))}
           kinds={ACCESSORY_KINDS.map((k) => ({ slug: k.slug, label: k.label }))}
           initial={{ brand: typeof sp.brand === "string" ? sp.brand : undefined }}
         />

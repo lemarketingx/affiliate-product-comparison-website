@@ -4,12 +4,12 @@ import { notFound } from "next/navigation";
 import { PublicShell } from "../public-shell";
 import { getFitData } from "../../lib/fit/server";
 import { coverage, resultsFor, SEO_MIN_PRODUCTS, type FitSort, type Store } from "../../lib/fit/listing";
-import { FIT_MODELS, findModel, isKind, KIND_BY_SLUG, modelKey, modelLabel, modelsOf, type KindSlug } from "../../lib/fit/reference";
+import { ACCESSORY_KINDS, DEVICE_TYPES, FIT_BRANDS, FIT_MODELS, findModel, isKind, KIND_BY_SLUG, modelKey, modelLabel, modelsOf, type KindSlug } from "../../lib/fit/reference";
 import { collectionJsonLd, faqJsonLd, FIT_NAME, kindPath, modelFaq, modelIntro, modelPath } from "../../lib/fit/content";
 import { breadcrumbJsonLd, jsonLdString } from "../../lib/seo/structured-data";
 import { siteOrigin } from "../../lib/site-url";
 import { FitCard, FitControls, FitFaq, FitNote, kindChips, ManufacturerRefs, brandName } from "./fit-ui";
-import { FitBeacon } from "./finder";
+import { FitBeacon, FitFinder } from "./finder";
 import "./fit.css";
 
 type SP = Record<string, string | string[] | undefined>;
@@ -49,7 +49,8 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
   const kind = kindPage ?? view.kind;
   const data = await getFitData();
   const key = modelKey(m);
-  const c = coverage(data.listings).get(key)!;
+  const cov = coverage(data.listings);
+  const c = cov.get(key)!;
   // A kind page with nothing that fits is not a page.
   if (kindPage && !(c.kinds[kindPage] ?? 0)) notFound();
   const results = resultsFor(data.listings, key, { kind, store: view.store, sort: view.sort });
@@ -66,7 +67,10 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
     ...(kindPage ? [{ name: KIND_BY_SLUG.get(kindPage)!.plural, path: base }] : [])];
   const kindPages = kindChips(c).filter((x) => x.n >= SEO_MIN_PRODUCTS).map((x) => ({ name: `${x.label} ל־${name}`, path: kindPath(m, x.slug) }));
   const storeCounts = (["aliexpress", "ksp"] as Store[]).map((s) => ({ slug: s, n: c.stores[s] ?? 0 })).filter((s) => s.n > 0);
-  const siblings = modelsOf(m.brand).filter((x) => x.slug !== m.slug).map((x) => ({ x, n: coverage(data.listings).get(modelKey(x))!.total })).filter((s) => s.n >= SEO_MIN_PRODUCTS).slice(0, 12);
+  // With no products here, any sibling that has products is a useful next step; otherwise only substantial ones.
+  const siblings = modelsOf(m.brand).filter((x) => x.slug !== m.slug).map((x) => ({ x, n: cov.get(modelKey(x))!.total }))
+    .filter((s) => s.n >= (c.total ? SEO_MIN_PRODUCTS : 1)).sort((a, b) => b.n - a.n).slice(0, 12);
+  const SIBLINGS = siblings.length > 0 ? <nav className="fit-links" aria-label={"דגמים נוספים של " + brandName(m.brand)}><h2>דגמים נוספים של {brandName(m.brand)}</h2><ul>{siblings.map(({ x, n }) => <li key={x.slug}><Link href={modelPath(x)}>{brandName(x.brand)} {x.name} <small>{n}</small></Link></li>)}</ul></nav> : null;
   const h1 = `${k ? k.plural : "אביזרים"} ל־${name}`;
   return (
     <PublicShell><main id="main" className="fit-page" dir="rtl">
@@ -83,12 +87,18 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
           <h1 dir="auto">{h1}</h1>
           <p>{modelIntro(m, c, kind)}</p>
         </div>
-        <dl className="fit-tally" aria-label="סיכום התאמות">
+        {tally.total > 0 && <dl className="fit-tally" aria-label="סיכום התאמות">
           <div><dt>מוצרים מתאימים</dt><dd>{tally.total}</dd></div>
           <div><dt>התאמה מאומתת</dt><dd>{tally.verified}</dd></div>
           <div><dt>התאמה אפשרית</dt><dd>{tally.possible}</dd></div>
-        </dl>
+        </dl>}
       </header>
+      <FitFinder compact
+        devices={DEVICE_TYPES.map((d) => ({ slug: d.slug, label: d.label }))}
+        brands={FIT_BRANDS.map((b) => ({ slug: b.slug, name: b.name }))}
+        models={FIT_MODELS.map((x) => ({ key: modelKey(x), brand: x.brand, name: x.name, n: cov.get(modelKey(x))?.total ?? 0 }))}
+        kinds={ACCESSORY_KINDS.map((x) => ({ slug: x.slug, label: x.label }))}
+        initial={{ brand: m.brand, model: key, kind: kind ?? "" }} />
       <FitBeacon event={results.length ? "search" : "no_results"} model={key} kind={kind ?? undefined} />
       {!data.available && <p className="fit-empty" role="status">נתוני ההתאמה אינם זמינים כרגע. נסו שוב בעוד כמה דקות.</p>}
       {c.total > 0 && <FitControls base={base} kind={kindPage ? null : kind} store={view.store} sort={view.sort}
@@ -97,12 +107,13 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
         {results.length ? results.map((r, i) => <FitCard key={r.listing.store + r.listing.id} r={r} model={key} kind={kind} eager={i < 2} />)
           : data.available && <div className="fit-empty">
             <h2>עדיין אין כאן {k ? k.plural : "אביזרים"} שמתאימים ל־{name}</h2>
-            <p>אנחנו מציגים רק מוצר שהמוכר או היצרן מציינים בו את הדגם המדויק. {kind && c.total > 0 ? <Link href={modelPath(m)}>לכל האביזרים ל־{name}</Link> : <Link href="/fit">לבחירת דגם אחר</Link>}</p>
+            <p>אנחנו מציגים רק מוצר שהמוכר או היצרן מציינים בו את הדגם המדויק, כדי שלא תקנו חלק שלא מתאים. {kind && c.total > 0 ? <Link href={modelPath(m)}>לכל האביזרים ל־{name}</Link> : "בדקו שהדגם נכון (המדבקה בתחתית הרובוט), או בחרו דגם קרוב מהרשימה למטה."}</p>
           </div>}
       </section>
+      {c.total === 0 && SIBLINGS}
       <ManufacturerRefs model={m} />
       {kindPages.length > 0 && !kindPage && <nav className="fit-links" aria-label="לפי סוג אביזר"><h2>לפי סוג אביזר</h2><ul>{kindPages.map((p) => <li key={p.path}><Link href={p.path}>{p.name}</Link></li>)}</ul></nav>}
-      {siblings.length > 0 && <nav className="fit-links" aria-label={"דגמים נוספים של " + brandName(m.brand)}><h2>דגמים נוספים של {brandName(m.brand)}</h2><ul>{siblings.map(({ x, n }) => <li key={x.slug}><Link href={modelPath(x)}>{brandName(x.brand)} {x.name} <small>{n}</small></Link></li>)}</ul></nav>}
+      {c.total > 0 && SIBLINGS}
       <FitFaq faq={faq} />
       <FitNote />
     </main></PublicShell>

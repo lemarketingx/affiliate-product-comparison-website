@@ -58,6 +58,17 @@ test("/go sends FIT parts to the stored affiliate link only", async ({ request }
   expect(device.status()).toBe(404);
 });
 
+test("a model page changes model and kind in place; models without products are not offered", async ({ page }) => {
+  await page.goto(BASE + "/fit/dreame/l10s-ultra");
+  await expect(page.locator("#fit-model option", { hasText: "Roborock S7 " })).toHaveCount(0);
+  await page.locator("#fit-kind").selectOption("filter");
+  await expect(page).toHaveURL(/\/fit\/dreame\/l10s-ultra\?kind=filter$/);
+  await expect(page.locator(".fit-card")).toHaveCount(2);
+  await page.locator("#fit-brand").selectOption("roborock");
+  await page.locator("#fit-model").selectOption("roborock/s8-pro-ultra");
+  await expect(page).toHaveURL(/\/fit\/roborock\/s8-pro-ultra/);
+});
+
 test("model page fits 320px without horizontal scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto(BASE + "/fit/dreame/l10s-ultra");
