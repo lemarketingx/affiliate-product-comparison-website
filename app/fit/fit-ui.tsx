@@ -20,9 +20,8 @@ function MatchBadge({ r }: { r: FitResult }) {
 /** One purchase option. The affiliate link goes through /go (stored link only) and is marked sponsored. */
 export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model: string; kind?: string | null; eager?: boolean }) {
   const l = r.listing;
-  const href = l.store === "ksp"
-    ? `/go/ksp/${l.id}?placement=fit`
-    : `/go/${l.id}?placement=fit&model=${encodeURIComponent(model)}${kind ? "&kind=" + kind : ""}`;
+  const href = (l.store === "ksp" ? `/go/ksp/${l.id}` : `/go/${l.id}`) +
+    `?placement=fit&model=${encodeURIComponent(model)}${kind ? "&kind=" + kind : ""}`;
   const title = l.store === "ksp" ? hebrewGershayim(l.title) : l.title;
   const img = l.image ? (l.store === "aliexpress" ? thumbUrl(l.image) : l.image) : null;
   const kinds = l.kinds.filter((k) => k !== "maintenance_kit" || l.kinds.length === 1).map((k) => KIND_BY_SLUG.get(k)?.label).filter(Boolean);

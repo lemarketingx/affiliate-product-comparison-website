@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { classify, detectKinds, extractModels, normalizeModelText } from "../lib/fit/match.ts";
-import { FIT_MODELS, MANUFACTURER_RELATIONS, modelKey, modelSlug } from "../lib/fit/reference.ts";
+import { FIT_MODELS, MANUFACTURER_RELATIONS, fitClickPage, modelKey, modelSlug } from "../lib/fit/reference.ts";
 
 const models = (title) => extractModels(title).models.sort();
 const c = (title, extra = {}) => classify({ id: "1005000000001", title, ...extra.input }, extra.decisions ?? []);
@@ -272,4 +272,21 @@ test("SEO: no thin or duplicate pages; a kit does not make every part page index
   const two = seoIndex([1, 2, 3].map((i) => L("b" + i, ["dust_bag"], [s8, s8p])).concat(L("x", ["mop"], [s8, s8p])));
   assert.ok(two.has(s8 + "|dust_bag") && !two.has(s8p + "|dust_bag"), "the same kind page under a second model is indexed once");
   assert.equal(seoIndex([L("a", ["filter"], [s8]), L("b", ["filter"], [s8])]).size, 0, "fewer than 3 products: nothing indexed");
+  // Two distinct models whose pages show the same products and the same official parts: indexed once.
+  const { relationsFor, FIT_MODELS: M } = await import("../lib/fit/reference.ts");
+  const bare = M.filter((m) => relationsFor(m.brand, m.slug).length === 0).slice(0, 2).map((m) => m.brand + "/" + m.slug);
+  const same = seoIndex([1, 2, 3].map((i) => L("d" + i, ["filter"], bare)));
+  assert.equal([...same].filter((k) => !k.includes("|")).length, 1, "identical model pages: only the first is indexed");
+  // A model with its own manufacturer parts list has its own content, so it keeps its page.
+  const withRefs = M.filter((m) => relationsFor(m.brand, m.slug).length > 0).slice(0, 1).map((m) => m.brand + "/" + m.slug);
+  const mixed = seoIndex([1, 2, 3].map((i) => L("e" + i, ["filter"], [bare[0], withRefs[0]])));
+  assert.ok(mixed.has(bare[0]) && mixed.has(withRefs[0]), "same products but a distinct official parts list: both indexed");
+});
+
+test("FIT click page: same path for AliExpress and KSP, only known model and kind values", () => {
+  assert.equal(fitClickPage("dreame/l10s-ultra", "filter"), "/go/fit/dreame/l10s-ultra/filter");
+  assert.equal(fitClickPage("dreame/l10s-ultra", null), "/go/fit/dreame/l10s-ultra");
+  assert.equal(fitClickPage("dreame/l10s-ultra", "<b>"), "/go/fit/dreame/l10s-ultra");
+  assert.equal(fitClickPage("evil/x", "filter"), "/go/fit");
+  assert.equal(fitClickPage(null, null), "/go/fit");
 });

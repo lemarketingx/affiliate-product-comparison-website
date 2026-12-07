@@ -360,4 +360,7 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .tc-fit-models a:focus-visible, .tc-fit-go:focus-visible { outline: none; box-shadow: var(--t-focus-on-dark); }
 .tc-fit-go { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 20px; border-radius: var(--t-r); background: var(--t-lime); color: var(--t-green-950); font-weight: 800; font-size: 17px; }
 .tc-fit-go:hover { background: var(--t-lime-500); }
+/* Brand book: deep green on lime. a.tc-fit-go outranks the legacy `.fp a { color: inherit }` (0,1,1),
+   which otherwise paints the section's light text on the lime button (1.2:1). */
+.tc-fit a.tc-fit-go, .tc-fit a.tc-fit-go:hover { color: var(--t-green-950); }
 @media (max-width: 820px) { .tc-fit { grid-template-columns: 1fr; } .tc-fit-go { width: 100%; justify-content: center; } }

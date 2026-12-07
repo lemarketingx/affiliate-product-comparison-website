@@ -56,6 +56,12 @@ export const findModel = (brand: string, slug: string) => FIT_MODELS.find((x) =>
 /** Stable key used in the database and analytics: "<brand>/<model-slug>". */
 export const modelKey = (x: Pick<FitModel, "brand" | "slug">) => x.brand + "/" + x.slug;
 export const modelByKey = (key: string) => FIT_MODELS.find((x) => modelKey(x) === key) ?? null;
+/** Click page for a FIT purchase, the same for AliExpress and KSP (the provider column tells them apart):
+ *  /go/fit/<brand>/<model>/<kind>; only known reference values are kept, anything else is dropped. */
+export function fitClickPage(model: string | null, kind: string | null) {
+  if (!model || !modelByKey(model)) return "/go/fit";
+  return "/go/fit/" + model + (kind && isKind(kind) ? "/" + kind : "");
+}
 export const modelLabel = (x: FitModel) => (brandBySlug(x.brand)?.name ?? x.brand) + " " + x.name;
 
 /** Manufacturer statements: the manufacturer's own page sells this accessory for exactly these models. */

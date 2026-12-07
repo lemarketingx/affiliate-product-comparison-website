@@ -151,6 +151,9 @@ test("a KSP image that fails to load (blocked outside Israel, removed, 403) fall
 test("an outbound click is reported in the admin by provider, source page, category and product", async ({ context, page, request }) => {
   const r = await request.get(BASE + "/go/ksp/" + uin(251) + "?placement=search", { maxRedirects: 0 });
   expect(r.status()).toBe(307);
+  // A KSP purchase from TACHLES FIT is counted under its exact model and accessory kind; unknown values are dropped.
+  expect((await request.get(BASE + "/go/ksp/" + uin(251) + "?placement=fit&model=dreame/l10s-ultra&kind=filter", { maxRedirects: 0 })).status()).toBe(307);
+  expect((await request.get(BASE + "/go/ksp/" + uin(251) + "?placement=fit&model=evil/x&kind=<b>", { maxRedirects: 0 })).status()).toBe(307);
   // A visit to the Israel catalog is counted once per session (anonymous), for click-through rate.
   const viewed = page.waitForRequest((q) => q.url().endsWith("/api/view") && q.method() === "POST");
   await page.goto(BASE + "/deals?market=il");
@@ -161,6 +164,8 @@ test("an outbound click is reported in the admin by provider, source page, categ
     await page.goto(BASE + "/admin/clicks?days=7");
     await expect(page.getByRole("heading", { name: "ביצועים: קליקים, הכנסות ובריאות הקטלוג" })).toBeVisible();
     await expect(page.locator("tr", { hasText: "KSP · חיפוש" }).first()).toBeVisible({ timeout: 1000 });
+    await expect(page.locator("tr", { hasText: "התאמת אביזרים · dreame/l10s-ultra/filter" }).first()).toBeVisible({ timeout: 1000 });
+    await expect(page.getByRole("row", { name: /^התאמת אביזרים \d+$/ }).first()).toBeVisible({ timeout: 1000 });
     await expect(page.getByRole("region", { name: "שיעור הקלקה לפי עמוד" }).getByRole("row", { name: /^KSP · קטלוג ישראל [1-9]/ })).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 15000 });
   await expect(page.getByRole("region", { name: "הכנסות מעמלות והמרות" })).toContainText("אין עדיין נתוני עסקאות");
