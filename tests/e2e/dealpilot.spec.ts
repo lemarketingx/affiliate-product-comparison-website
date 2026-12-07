@@ -198,17 +198,35 @@ test("analytics consent is optional, persistent and off before opt-in", async ({
   const banner = page.locator(".dp-consent");
   await expect(banner).toBeVisible();
   expect(requests).toHaveLength(0);
-  await banner.getByRole("button", { name: "ללא מדידה" }).click();
+  await banner.getByRole("button", { name: "דחה הכל" }).click();
   await expect(banner).toHaveCount(0);
   await page.reload();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("dealpilot_analytics_choice_v2"))).toBe("no");
   await expect(banner).toHaveCount(0);
   expect(requests).toHaveLength(0);
   await page.getByRole("button", { name: "העדפות מדידה" }).first().click();
-  await banner.getByRole("button", { name: "אישור מדידה" }).click();
+  await banner.getByRole("button", { name: "אשר הכל" }).click();
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   await expect(banner).toHaveCount(0);
   await page.getByRole("button", { name: "העדפות מדידה" }).first().click();
-  await banner.getByRole("button", { name: "ללא מדידה" }).click();
+  await banner.getByRole("button", { name: "דחה הכל" }).click();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("dealpilot_analytics_choice_v2"))).toBe("no");
+});
+
+test("privacy settings save optional analytics choice without preselection", async ({ page }) => {
+  await page.route("https://www.googletagmanager.com/**", route => route.fulfill({ status: 200, contentType: "application/javascript", body: "" }));
+  await page.goto("/");
+  const panel = page.locator(".dp-consent");
+  await expect(panel).toBeVisible();
+  await panel.getByText("הגדרות מתקדמות", { exact: true }).click();
+  const checkbox = panel.getByRole("checkbox");
+  await expect(checkbox).not.toBeChecked();
+  await panel.getByRole("button", { name: "שמירת הגדרות" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("dealpilot_analytics_choice_v2"))).toBe("no");
+  await page.getByRole("button", { name: "העדפות מדידה" }).first().click();
+  await panel.getByText("הגדרות מתקדמות", { exact: true }).click();
+  await checkbox.check();
+  await panel.getByRole("button", { name: "שמירת הגדרות" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("dealpilot_analytics_choice_v2"))).toBe("yes");
 });
