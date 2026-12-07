@@ -42,6 +42,8 @@ export const rpc: Rpc = async (fn, args) => {
   if (error) {
     // DP409 = another provider job is running (dp_start_run lock).
     if (error.code === "DP409") throw new Error("RUN_IN_PROGRESS");
+    // Our own raise codes (e.g. FIT_SYNC_EMPTY) are safe to pass on; any other message is not.
+    if (error.code === "P0001" && /^[A-Z][A-Z0-9_]{2,39}$/.test(String(error.message ?? ""))) throw new Error(String(error.message));
     throw new Error("DB_" + String(error.code ?? "ERROR").replace(/[^A-Za-z0-9]/g, "").slice(0, 20));
   }
   return data;

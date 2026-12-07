@@ -12,6 +12,8 @@ const PAGE: Record<string, string> = {
   "/go": "AliExpress · עמוד מוצר", "/go/chargers": "AliExpress · השוואת מטענים", "/go/plan": "AliExpress · תוכנית קנייה",
   "/go/mission": "AliExpress · משימה", "/go/watch": "AliExpress · מעקב מחיר", "/go/promotions": "AliExpress · מבצעים", "/go/promotions-source": "AliExpress · מבצעים (קישור מקור)",
 };
+// FIT purchase clicks: /go/fit/<brand>/<model>/<kind> for both stores (the store is in the provider column).
+const pageLabel = (p: string) => PAGE[p] ?? (p.startsWith("/go/fit") ? "התאמת אביזרים" + (p.length > 8 ? " · " + p.slice(8) : "") : p);
 const catLabel = (c: string | null) => (!c || c === "unknown" ? "לא ידוע" : tcCategory(c)?.label ?? c);
 const DAYS = [7, 30, 90];
 const pct = (num: number, den: number) => (den > 0 ? (Math.round((num / den) * 1000) / 10).toLocaleString("he-IL") + "%" : "—");
@@ -110,7 +112,7 @@ export default async function ClicksPage({ searchParams }: { searchParams: Promi
               <p className="dp-muted">צפייה נספרת פעם אחת לכל ביקור בעמוד שבו מוצגים מוצרים. הספירה התחילה בעדכון של 3.12.2026, ולכן בימים הראשונים השיעור חלקי.</p>
               <div className="dp-table-wrap"><table className="dp-table is-fit">
                 <thead><tr><th scope="col">עמוד</th><th scope="col">צפיות</th><th scope="col">קליקים</th><th scope="col">שיעור הקלקה</th></tr></thead>
-                <tbody>{perf.ctr_by_page.map((r) => <tr key={r.page}><td>{PAGE[r.page] ?? r.page}</td><td>{n(r.views)}</td><td>{n(r.clicks)}</td><td>{r.views ? pct(r.clicks, r.views) : "—"}</td></tr>)}</tbody>
+                <tbody>{perf.ctr_by_page.map((r) => <tr key={r.page}><td>{pageLabel(r.page)}</td><td>{n(r.views)}</td><td>{n(r.clicks)}</td><td>{r.views ? pct(r.clicks, r.views) : "—"}</td></tr>)}</tbody>
               </table></div>
               {perf.ctr_by_product.length > 0 && (
                 <>
@@ -128,7 +130,7 @@ export default async function ClicksPage({ searchParams }: { searchParams: Promi
               <h2 id="clicks-pages">לפי עמוד מקור</h2>
               <div className="dp-table-wrap"><table className="dp-table is-fit">
                 <thead><tr><th scope="col">עמוד</th><th scope="col">קליקים</th></tr></thead>
-                <tbody>{report.by_page.map((p) => <tr key={p.page}><td>{PAGE[p.page] ?? p.page}</td><td>{n(p.clicks)}</td></tr>)}</tbody>
+                <tbody>{report.by_page.map((p) => <tr key={p.page}><td>{pageLabel(p.page)}</td><td>{n(p.clicks)}</td></tr>)}</tbody>
               </table></div>
             </section>
             <section className="dp-panel" aria-labelledby="clicks-cats">

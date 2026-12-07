@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   }
   try {
     if (body.action === "sync") {
-      const r = await syncFitMatches();
+      const r = await syncFitMatches({ allowShrink: true });
       return r.ok ? Response.json(r, { headers }) : fail(r.code ?? "FIT_SYNC_FAILED", 500);
     }
     if (body.action === "decide") {

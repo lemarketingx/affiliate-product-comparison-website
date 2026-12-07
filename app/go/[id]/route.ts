@@ -2,7 +2,7 @@ import { getCatalog } from "../../../lib/aliexpress/catalog";
 import { recordClick, safeSource } from "../../../lib/dealpilot/tracking";
 import { NextResponse, after } from "next/server";
 import { fitListingForRedirect } from "../../../lib/fit/server";
-import { isKind, modelByKey } from "../../../lib/fit/reference";
+import { fitClickPage } from "../../../lib/fit/reference";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -35,9 +35,8 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   const source = safeSource(params.get("source"));
   const placement = params.get("placement");
   // FIT clicks are counted per exact model and accessory kind; both must be known reference values.
-  const fitModel = params.get("model"), fitKind = params.get("kind");
   const page = placement === "fit"
-    ? "/go/fit" + (fitModel && modelByKey(fitModel) ? "/" + fitModel + (fitKind && isKind(fitKind) ? "/" + fitKind : "") : "")
+    ? fitClickPage(params.get("model"), params.get("kind"))
     : placement && ["mission", "plan", "chargers", "watch", "promotions"].includes(placement) ? "/go/" + placement : "/go";
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.

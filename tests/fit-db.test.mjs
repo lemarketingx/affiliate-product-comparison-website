@@ -61,9 +61,9 @@ test("sync replaces stored matches, and FIT products join the price queue", asyn
   const r = await rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"] }] });
   assert.equal(r.matches, 1);
   assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), ["100001"]);
-  await rpc("dp_fit_sync", { matches: [] });
-  assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), []);
-  await assert.rejects(rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "certain", method: "seller_title" }] }), /check constraint/);
+  await rpc("dp_fit_sync", { matches: [{ product_id: "100002", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"] }] });
+  assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), ["100002"], "a product no longer matched leaves the FIT price queue");
+  await assert.rejects(rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "certain", method: "seller_title" }] }), /FIT_SYNC_INVALID/);
   // Each stored match keeps its basis: evidence, the manufacturer's page and the date it was checked.
   await rpc("dp_fit_sync", { matches: [
     { product_id: "100001", model: "roborock/s8", level: "verified", method: "part_number", kinds: ["filter"], evidence: "מק״ט היצרן RR-S7LW-01", source_url: "https://us.roborock.com/products/x", checked_at: "2026-12-06" },
@@ -71,6 +71,38 @@ test("sync replaces stored matches, and FIT products join the price queue", asyn
   ] });
   const rows = (await db.query("select product_id, evidence, source_url, checked_at::text from dp_fit_matches order by product_id")).rows;
   assert.deepEqual(rows.map((r) => [r.product_id, r.source_url, r.checked_at]), [["100001", "https://us.roborock.com/products/x", "2026-12-06"], ["100002", null, null]]);
+});
+
+test("sync refuses empty, partial or malformed input and leaves stored matches and decisions untouched", async () => {
+  const { db, rpc } = await freshDb();
+  const ids = Array.from({ length: 60 }, (_, i) => String(200000 + i));
+  for (const id of ids) await product(db, id);
+  const row = (id, over = {}) => ({ product_id: id, model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"], ...over });
+  assert.equal((await rpc("dp_fit_sync", { matches: ids.map((id) => row(id)) })).matches, 60);
+  await rpc("dp_fit_decide", { product_id: ids[0], model: "roborock/s8", decision: "approve", kinds: ["filter"] });
+  await rpc("dp_fit_decide", { product_id: ids[1], model: "roborock/s8", decision: "reject" });
+  const count = async () => Number((await db.query("select count(*) n from dp_fit_matches")).rows[0].n);
+  const bad = [
+    [{}, /FIT_SYNC_INVALID/],
+    [{ matches: "x" }, /FIT_SYNC_INVALID/],
+    [{ matches: [] }, /FIT_SYNC_EMPTY/],
+    [{ matches: [row(ids[0]), "x"] }, /FIT_SYNC_INVALID/],
+    [{ matches: [row(ids[0], { product_id: "abc" })] }, /FIT_SYNC_INVALID/],
+    [{ matches: [row(ids[0], { model: "Roborock S8" })] }, /FIT_SYNC_INVALID/],
+    [{ matches: [row(ids[0], { level: "verified", method: "seller_title" })] }, /FIT_SYNC_INVALID/, "a seller claim can never be stored as verified"],
+    [{ matches: [row(ids[0], { kinds: ["charger"] })] }, /FIT_SYNC_INVALID/],
+    [{ matches: [row(ids[0], { kinds: "filter" })] }, /FIT_SYNC_INVALID/],
+    [{ matches: [row("999999")] }, /FIT_SYNC_INVALID/, "unknown product"],
+    [{ matches: ids.slice(0, 20).map((id) => row(id)) }, /FIT_SYNC_SHRINK/, "a partial read cannot drop most matches"],
+  ];
+  for (const [args, re, why] of bad) {
+    await assert.rejects(rpc("dp_fit_sync", args), re, why ?? JSON.stringify(args).slice(0, 80));
+    assert.equal(await count(), 60, "nothing changed");
+  }
+  // A deliberate admin re-sync may shrink the set.
+  assert.equal((await rpc("dp_fit_sync", { matches: ids.slice(0, 20).map((id) => row(id)), allow_shrink: true })).matches, 20);
+  const decisions = (await rpc("dp_fit_decisions_list", {})).map((d) => [d.product_id, d.decision]).sort();
+  assert.deepEqual(decisions, [[ids[0], "approve"], [ids[1], "reject"]], "sync never touches admin decisions");
 });
 
 test("anonymous counts and the admin report, including clicks per model and kind", async () => {

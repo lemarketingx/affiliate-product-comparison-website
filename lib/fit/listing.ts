@@ -3,7 +3,7 @@
 import { displayPrice } from "../catalog-store/price-view.ts";
 import { cleanListingTitle } from "../dealpilot/listing-rules.ts";
 import { classify, type Decision, type MatchLevel, type ModelMatch, type Refuted } from "./match.ts";
-import { ACCESSORY_KINDS, FIT_MODELS, modelKey, type KindSlug } from "./reference.ts";
+import { ACCESSORY_KINDS, FIT_MODELS, modelKey, relationsFor, type KindSlug } from "./reference.ts";
 
 export type CandidateProduct = {
   product_id: string; title: string; image: string | null; affiliate_url: string | null; orders: number | null;
@@ -123,10 +123,17 @@ export function coverage(listings: FitListing[]): Map<string, Coverage> {
 export function seoIndex(listings: FitListing[]): Set<string> {
   const out = new Set<string>();
   const kindSeen = new Set<string>(); // the same kind page under two models (identical listings) is indexed once
+  const pageSeen = new Set<string>(); // two models whose pages show the same products AND the same official parts
   for (const m of FIT_MODELS) {
     const key = modelKey(m);
     const mine = listings.filter((l) => l.matches.some((x) => x.model === key));
     if (mine.length < SEO_MIN_PRODUCTS) continue;
+    // A model page is its own page when its products or its manufacturer's parts list differ from an indexed
+    // one; otherwise it stays reachable for shoppers but is not indexed (the first model in reference order is).
+    const refs = relationsFor(m.brand, m.slug).map((r) => r.id).sort().join(",");
+    const page = mine.map((l) => l.id).sort().join(",") + "|" + refs;
+    if (pageSeen.has(page)) continue;
+    pageSeen.add(page);
     out.add(key);
     const seen = new Set([mine.map((l) => l.id).sort().join(",")]);
     for (const k of ACCESSORY_KINDS) {

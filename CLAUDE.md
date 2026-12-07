@@ -46,8 +46,9 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Levels: verified = manufacturer SKU in the listing for the exact model and kind per the manufacturer's own page (`lib/fit/evidence.ts`, built by `scripts/fit-evidence.mjs`) or admin approval; never seller words, orders, ratings, similarity or AI; possible = seller names the model (labelled "תואם לפי הצהרת המוכר: בדקו התאמה לפני הרכישה"); otherwise not shown. Never show possible as certain, never call a part "original" without a decision.
 - Third-party parts (rejected only for brand/sales, >= 100 orders) appear only in FIT, marked; the general catalog rules are unchanged.
 - FIT lists only products with a current price (owner decision 2026-12-06); unpriced matches stay in the price queue and return once re-checked. No match tally on pages.
-- Model pages are indexed only with >= 3 matching products (`SEO_MIN_PRODUCTS`); filtered views are noindex.
-- Admin: `/admin/fit`, `POST /api/admin/fit`. Matches are re-synced after the daily discover job (no extra provider calls).
+- Model pages are indexed only with >= 3 matching products (`SEO_MIN_PRODUCTS`) and content of their own (`seoIndex`: a model whose products and manufacturer parts equal an indexed model's stays reachable, noindex); filtered views are noindex.
+- Admin: `/admin/fit`, `POST /api/admin/fit`. Matches are re-synced after the daily discover job (no extra provider calls). `dp_fit_sync` refuses empty, malformed or unknown-product input and, except for an admin "sync now", a set under half the stored one; admin decisions (`dp_fit_decisions`) are never touched by a sync.
+- FIT purchase clicks (AliExpress and KSP) are recorded as `/go/fit/{brand}/{model}/{kind}`; the provider column tells the store.
 
 ## Data policy
 - A product is identified by (source, product_id); upserts only, no duplicates.

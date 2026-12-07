@@ -18,8 +18,10 @@ Kinds: filters, main brushes, side brushes, mops, dust bags, maintenance kits, s
    in the 4-hourly price re-check queue (`dp_due_for_price`). `dp_fit_decisions` holds admin approve/reject/correct.
 5. **Pages**: `/fit` (finder), `/fit/{brand}`, `/fit/{brand}/{model}`, `/fit/{brand}/{model}/{kind}`,
    `/fit/accessories/{kind}`. Unknown values are a real 404 and the finder is a real 307 (`lib/fit/route.ts` in `proxy.ts`).
-   A model page is indexed only with >= 3 products; it carries Breadcrumb, CollectionPage and FAQ JSON-LD.
-6. **Purchase**: `/go/{id}?placement=fit&model=…&kind=…` → stored affiliate link only. KSP via `/go/ksp/{id}`.
+   A model page is indexed only with >= 3 products and its own content: when two models show the same products and the
+   same manufacturer parts (e.g. Q5 Pro / Q8 Max), only the first in reference order is indexed; the other stays reachable.
+   It carries Breadcrumb, CollectionPage and FAQ JSON-LD.
+6. **Purchase**: `/go/{id}?placement=fit&model=…&kind=…` → stored affiliate link only. KSP via `/go/ksp/{id}?placement=fit&model=…&kind=…`; both are counted as `/go/fit/{model}/{kind}` (provider column = store).
 
 Shoppers see only listings with a current price (owner decision 2026-12-06); the admin sees all.
 
@@ -39,6 +41,12 @@ Shoppers see only listings with a current price (owner decision 2026-12-06); the
 Anonymous daily counts: page views, model searches, zero-result searches, "my model is missing" text (letters/digits,
 <= 40 chars), clicks by model and kind (`/go/fit/{model}/{kind}`). Revenue is shown only from verified commission reports;
 there is none per model today.
+
+## Sync safety (`dp_fit_sync`)
+One transaction. Refused without any change: no array or an empty one (`FIT_SYNC_EMPTY`), a row with a bad id, model,
+kind or level/method pair (seller_title can only be "possible"), or a product that is not in `dp_products` (`FIT_SYNC_INVALID`),
+and fewer than half of >= 50 stored matches (`FIT_SYNC_SHRINK`) unless an admin runs "sync now". Decisions are a separate
+table and are never changed by a sync; the matcher re-applies them every time. Rollback: `supabase/rollbacks/`.
 
 ## Admin (`/admin/fit`)
 Status counts, sync now, search/click stats, review queue (possible matches), accessories without a model (with

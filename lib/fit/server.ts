@@ -52,13 +52,15 @@ export async function fitListingForRedirect(id: string): Promise<FitListing | nu
   return data.listings.find((l) => l.store === "aliexpress" && l.id === id && l.matches.length > 0) ?? null;
 }
 
-/** Stores the current matches (price queue and reports). Called after catalog jobs and admin decisions. */
-export async function syncFitMatches(): Promise<{ ok: boolean; matches?: number; code?: string }> {
+/** Stores the current matches (price queue and reports). Called after catalog jobs and admin decisions.
+ *  The database refuses an empty or malformed set, and (unless allowShrink: an admin's explicit "sync now")
+ *  a set under half of the stored one, so a failed or partial read never wipes FIT. */
+export async function syncFitMatches(opts: { allowShrink?: boolean } = {}): Promise<{ ok: boolean; matches?: number; code?: string }> {
   if (!storeConfigured()) return { ok: false, code: "STORE_NOT_CONFIGURED" };
   try {
     revalidateTag(FIT_TAG, { expire: 0 });
     const snap = await loadSnapshot();
-    const r = (await rpc("dp_fit_sync", { matches: syncRows(priceListings(snap.items)) })) as { matches: number };
+    const r = (await rpc("dp_fit_sync", { matches: syncRows(priceListings(snap.items)), allow_shrink: opts.allowShrink === true })) as { matches: number };
     return { ok: true, matches: r.matches };
   } catch (e) {
     return { ok: false, code: e instanceof Error && /^[A-Z0-9_]{3,60}$/.test(e.message) ? e.message : "FIT_SYNC_FAILED" };
