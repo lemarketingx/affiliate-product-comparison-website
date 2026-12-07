@@ -24,7 +24,7 @@ test("finder leads to the exact model; seller-named matches are marked possible,
   await expect(page).toHaveURL(/\/fit\/dreame\/l10s-ultra$/);
   const cards = page.locator(".fit-card");
   await expect(cards).toHaveCount(2);
-  await expect(cards.getByText("התאמה אפשרית: בדקו לפני קנייה")).toHaveCount(2);
+  await expect(cards.getByText("תואם לפי הצהרת המוכר: בדקו התאמה לפני הרכישה")).toHaveCount(2);
   await expect(cards.getByText("התאמה מאומתת")).toHaveCount(0);
   await expect(page.getByText("7000Pa")).toHaveCount(0);
   // The bags row has a 50-hour-old price: FIT lists only products with a current price, so it is not shown at all.
@@ -92,6 +92,15 @@ test("admin can reject and restore a match; anonymous callers are refused", asyn
   expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l10s-ultra", decision: "clear" })).status()).toBe(200);
   await page.goto(BASE + "/fit/dreame/l10s-ultra");
   await expect(page.locator(".fit-card")).toHaveCount(2);
+  // Click measurement end to end: one more FIT purchase click is counted once, under its exact model and kind.
+  const clicks = async () => {
+    await page.goto(BASE + "/admin/fit");
+    const t = await page.getByText(/^Dreame L10s Ultra · פילטר: \d+$/).textContent().catch(() => null);
+    return t ? Number(t.split(": ")[1]) : 0;
+  };
+  const before = await clicks();
+  expect((await page.request.get(BASE + "/go/1005000000902?placement=fit&model=dreame/l10s-ultra&kind=filter", { maxRedirects: 0 })).status()).toBe(307);
+  await expect.poll(clicks, { timeout: 15000 }).toBe(before + 1);
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(BASE + "/admin/fit");

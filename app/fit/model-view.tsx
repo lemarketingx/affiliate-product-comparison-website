@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicShell } from "../public-shell";
 import { getFitData } from "../../lib/fit/server";
-import { coverage, resultsFor, SEO_MIN_PRODUCTS, type FitSort, type Store } from "../../lib/fit/listing";
+import { coverage, resultsFor, SEO_MIN_PRODUCTS, seoIndex, type FitSort, type Store } from "../../lib/fit/listing";
 import { ACCESSORY_KINDS, DEVICE_TYPES, FIT_BRANDS, FIT_MODELS, findModel, isKind, KIND_BY_SLUG, modelKey, modelLabel, modelsOf, type KindSlug } from "../../lib/fit/reference";
 import { collectionJsonLd, faqJsonLd, FIT_NAME, kindPath, modelFaq, modelIntro, modelPath } from "../../lib/fit/content";
 import { breadcrumbJsonLd, jsonLdString } from "../../lib/seo/structured-data";
@@ -30,14 +30,13 @@ export async function modelMetadata(brand: string, slug: string, kind: KindSlug 
   const data = await getFitData();
   const c = coverage(data.listings).get(modelKey(m))!;
   const k = kind ? KIND_BY_SLUG.get(kind)! : null;
-  const n = k ? c.kinds[k.slug] ?? 0 : c.total;
   const title = `${k ? k.plural : "אביזרים"} ל־${modelLabel(m)}: מה באמת מתאים | ${FIT_NAME}`;
   return {
     title,
     description: modelIntro(m, c, kind).slice(0, 155),
     alternates: { canonical: kind ? kindPath(m, kind) : modelPath(m) },
-    // No thin pages: indexed only with enough fitting products.
-    robots: n >= SEO_MIN_PRODUCTS ? { index: true, follow: true } : { index: false, follow: true },
+    // No thin or duplicate pages: the same rule as the sitemap (lib/fit/listing.ts seoIndex).
+    robots: seoIndex(data.listings).has(modelKey(m) + (k ? "|" + k.slug : "")) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { title, locale: "he_IL", type: "website" },
   };
 }
@@ -61,7 +60,8 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
   const faq = modelFaq(m, c);
   const crumbs = [{ name: "בית", path: "/" }, { name: FIT_NAME, path: "/fit" }, { name: brandName(m.brand), path: "/fit/" + m.brand }, { name: m.name, path: modelPath(m) },
     ...(kindPage ? [{ name: KIND_BY_SLUG.get(kindPage)!.plural, path: base }] : [])];
-  const kindPages = kindChips(c).filter((x) => x.n >= SEO_MIN_PRODUCTS).map((x) => ({ name: `${x.label} ל־${name}`, path: kindPath(m, x.slug) }));
+  const indexed = seoIndex(data.listings);
+  const kindPages = kindChips(c).filter((x) => indexed.has(modelKey(m) + "|" + x.slug)).map((x) => ({ name: `${x.label} ל־${name}`, path: kindPath(m, x.slug) }));
   const storeCounts = (["aliexpress", "ksp"] as Store[]).map((s) => ({ slug: s, n: c.stores[s] ?? 0 })).filter((s) => s.n > 0);
   // With no products here, any sibling that has products is a useful next step; otherwise only substantial ones.
   const siblings = modelsOf(m.brand).filter((x) => x.slug !== m.slug).map((x) => ({ x, n: cov.get(modelKey(x))!.total }))

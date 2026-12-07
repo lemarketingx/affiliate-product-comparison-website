@@ -41,6 +41,85 @@ test("a model belongs to the brand named before it", () => {
   assert.deepEqual(models("filter S8 Pro Ultra"), [], "no brand, no model");
 });
 
+test("similar model names: each exact device, and unlisted variants never fall back to a listed model", () => {
+  const cases = [
+   ["Roborock S8 MaxV Ultra dust bag", ["roborock/s8-maxv-ultra"]],
+   ["Roborock S8 filter", ["roborock/s8"]],
+   ["Roborock S8 Pro Ultra filter", ["roborock/s8-pro-ultra"]],
+   ["Roborock S8+ filter", ["roborock/s8-plus"]],
+   ["Roborock S8 MaxV filter", []],
+   ["Roborock Q Revo filter", ["roborock/q-revo"]],
+   ["Roborock Qrevo S filter", ["roborock/q-revo-s"]],
+   ["Roborock Qrevo Curv filter", []],
+   ["Roborock Qrevo Edge filter", []],
+   ["Roborock Qrevo MaxV filter", ["roborock/q-revo-maxv"]],
+   ["Roborock Qrevo Master filter", []],
+   ["Roborock Q7 Max filter", ["roborock/q7-max"]],
+   ["Roborock Q7 Max+ filter", []],
+   ["Roborock Q7+ filter", ["roborock/q7-plus"]],
+   ["Roborock Q7 M5 filter", []],
+   ["Roborock Q5 Pro+ filter", []],
+   ["Roborock Q5 Max filter", []],
+   ["Roborock Saros 10R mop", ["roborock/saros-10r"]],
+   ["Roborock Saros 10 mop", ["roborock/saros-10"]],
+   ["Roborock Saros 20 mop", []],
+   ["Roborock S7 MaxV+ mop", ["roborock/s7-maxv-plus"]],
+   ["Roborock S7 Max Ultra mop", ["roborock/s7-max-ultra"]],
+   ["Roborock S7 Pro Ultra mop", ["roborock/s7-pro-ultra"]],
+   ["Roborock T7S Plus mop", ["roborock/t7s-plus"]],
+   ["Roborock T7 mop", []],
+   ["Dreame L10s Ultra filter", ["dreame/l10s-ultra"]],
+   ["Dreame L10s Ultra Gen 2 filter", ["dreame/l10s-ultra-gen-2"]],
+   ["Dreame L10s Ultra Gen2 filter", ["dreame/l10s-ultra-gen-2"]],
+   ["Dreame L10s Pro Ultra Heat filter", ["dreame/l10s-pro-ultra-heat"]],
+   ["Dreame L10s Pro Ultra filter", []],
+   ["Dreame L10s Pro filter", ["dreame/l10s-pro"]],
+   ["Dreame L10 Ultra filter", ["dreame/l10-ultra"]],
+   ["Dreame L10 Prime filter", []],
+   ["Dreame L40s Ultra filter", ["dreame/l40s-ultra"]],
+   ["Dreame L40s Pro Ultra filter", ["dreame/l40s-pro-ultra"]],
+   ["Dreame L40 Ultra filter", ["dreame/l40-ultra"]],
+   ["Dreame L40 Ultra Gen 2 filter", []],
+   ["Dreame L40s Ultra AE filter", ["dreame/l40s-ultra-ae"]],
+   ["Dreame X40 Ultra filter", ["dreame/x40-ultra"]],
+   ["Dreame X40 Pro filter", ["dreame/x40-pro"]],
+   ["Dreame X40 Master filter", []],
+   ["Dreame X50 Ultra filter", ["dreame/x50-ultra"]],
+   ["Dreame X50 Ultra Complete filter", []],
+   ["Dreame X50 Master filter", ["dreame/x50-master"]],
+   ["Dreame L50 Ultra filter", ["dreame/l50-ultra"]],
+   ["Dreame L50 Pro Ultra filter", ["dreame/l50-pro-ultra"]],
+   ["Dreame D10 Plus filter", ["dreame/d10-plus"]],
+   ["Dreame D10s Plus filter", []],
+   ["Dreame D9 Max filter", ["dreame/d9-max"]],
+   ["Dreame D9 Pro filter", []],
+   ["Xiaomi X20 filter", ["xiaomi/x20"]],
+   ["Xiaomi X20+ filter", ["xiaomi/x20-plus"]],
+   ["Xiaomi X20 Max filter", ["xiaomi/x20-max"]],
+   ["Xiaomi X20 Pro filter", ["xiaomi/x20-pro"]],
+   ["Xiaomi S10 filter", ["xiaomi/s10"]],
+   ["Xiaomi S10+ filter", ["xiaomi/s10-plus"]],
+   ["Xiaomi S10 Pro filter", []],
+   ["Xiaomi S20+ filter", ["xiaomi/s20-plus"]],
+   ["Xiaomi S40C filter", ["xiaomi/s40c"]],
+   ["Xiaomi S40 filter", []],
+   ["Xiaomi E10 filter", ["xiaomi/e10"]],
+   ["Xiaomi E10C filter", []],
+   ["Xiaomi M30S filter", ["xiaomi/m30s"]],
+   ["Xiaomi M30 Pro filter", ["xiaomi/m30-pro"]],
+   ["Xiaomi M30 filter", []],
+   ["Dreame S10 filter", []],
+   ["Xiaomi X10 Plus filter", ["xiaomi/x10-plus"]],
+  ];
+  for (const [t, exp] of cases) assert.deepEqual(models(t), [...exp].sort(), t);
+  assert.deepEqual(models("חלקי חילוף עבור (Roborock Q7 M5 / Q7 M5+ / Q7 L5 / Q7 TF / Q7B / Q7T+) מברשת צד"), [], "Q7 M5, L5, TF and Q7B are not the Q7");
+});
+
+test("a dust box is a spare part, not a maintenance kit", () => {
+  assert.deepEqual(detectKinds("קופסת איסוף אבק עבור שואב אבק רובוטי Mi, מתאים לדגמים Roborock S5, S6. אביזרים וחלקים, כולל ערכת ניקוי"), ["spare_part"]);
+  assert.deepEqual(detectKinds("קופסת אבק עבור Roborock S7 T7S מיכל חלק חילוף"), ["spare_part"]);
+});
+
 test("Hebrew spellings of suffixes are the same model", () => {
   assert.deepEqual(models("עבור xiaomi רובוט ואקום s10 פלוס מברשת מסנן"), ["xiaomi/s10-plus"]);
   assert.deepEqual(models("חלקים תואמים עבור רובורוק S7 פרו אולטרה"), ["roborock/s7-pro-ultra"]);
@@ -119,4 +198,78 @@ test("classification is cacheable; the price policy is applied at read time", as
   assert.deepEqual(items.map((i) => i.id), ["1005000000011"], "non-accessories are not kept in the snapshot");
   assert.equal(priceListings(items, new Date("2026-12-06T20:00:00Z"), 30)[0].price, 29.5);
   assert.equal(priceListings(items, new Date("2026-12-07T17:00:00Z"), 30)[0].price, null, "31 hours later the same snapshot withholds the price");
+});
+
+test("prefixes and suffixes of unlisted names: Q10 S5 is not the S5, Qrevo S5V is not the Qrevo; plain lists still work", () => {
+  assert.deepEqual(models("Roborock Q10 S5 / Q10 S5+ main brush"), []);
+  assert.deepEqual(models("Roborock Qrevo S5V filter"), []);
+  assert.deepEqual(models("Roborock S7 S70 S75 T7S מיכל אבק"), ["roborock/s7", "roborock/t7s"]);
+  assert.deepEqual(models("עבור רובורוק E3 E4 S4 S4 מקס S5 S6 מסנן"), ["roborock/s5", "roborock/s6"]);
+});
+
+test("official evidence: built only from the manufacturer's own catalog, exact models, no series", async () => {
+  const { buildEvidence } = await import("../lib/fit/evidence-build.ts");
+  const src = { host: "us.roborock.com", brand: "roborock", name: "Roborock US official store", checkedAt: "2026-12-06" };
+  const p = (title, sku, extra = {}) => ({ title, handle: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), product_type: "Accessories", body_html: "", variants: [{ sku }], ...extra });
+  const ev = buildEvidence([
+    p("Roborock Dust Bag*6 pcs for S8 Pro Ultra, S8+, Q7 Series, Q10 S5+", "RR-CDYCX0-Q5-06"),
+    p("Roborock Accessories Pack for Saros 10 (Not compatible with Saros 10R )", "RR-PJLB12-SAROS10-M12"),
+    p("Roborock Main Brush Cover for Qrevo, Qrevo S", "RR-ZSZ0-QREVO-01"),
+    p("Roborock Side Brush for Qrevo Curv Series, Qrevo S5V, Q10 S5", "RR-BS2-QREVOCURV-02"),
+    p("Roborock Official 200ml Floor Cleaning Solution for S8", "RR-QJY200ML-ALL-M01"),
+    p("Roborock S8 Robot Vacuum with Sonic Mop", "RR-S80-M1", { product_type: "Robot Vacuums" }),
+    p("Roborock Washable Filter (x2) for S8 Pro Ultra", "RR-S7LW-01", { body_html: "<p>Compatible models:</p><p>S7, S8 Pro Ultra</p>" }),
+  ], src);
+  const by = Object.fromEntries(ev.map((e) => [e.partNumbers[0], e]));
+  assert.deepEqual(Object.keys(by).sort(), ["RR-CDYCX0-Q5-06", "RR-PJLB12-SAROS10-M12", "RR-S7LW-01", "RR-ZSZ0-QREVO-01"], "robots, liquids and series-only lists give no evidence");
+  assert.deepEqual(by["RR-CDYCX0-Q5-06"].models, ["roborock/s8-plus", "roborock/s8-pro-ultra"], "a series and Q10 S5+ name no exact listed model");
+  assert.deepEqual(by["RR-PJLB12-SAROS10-M12"].excluded, ["roborock/saros-10r"]);
+  assert.deepEqual(by["RR-PJLB12-SAROS10-M12"].kinds, ["maintenance_kit"]);
+  assert.deepEqual(by["RR-ZSZ0-QREVO-01"].kinds, ["spare_part"], "a brush cover is not a brush");
+  assert.deepEqual(by["RR-S7LW-01"].models, ["roborock/s8-pro-ultra"], "title and compatibility line must agree");
+  assert.equal(by["RR-S7LW-01"].url, "https://us.roborock.com/products/" + "roborock-washable-filter-x2-for-s8-pro-ultra");
+});
+
+test("verification: the manufacturer's SKU in the listing verifies exactly its models; nothing else verifies", async () => {
+  const { MANUFACTURER_RELATIONS } = await import("../lib/fit/reference.ts");
+  const rel = MANUFACTURER_RELATIONS.find((r) => r.partNumbers.includes("RR-S7LW-01"));
+  assert.ok(rel && rel.source.startsWith("https://us.roborock.com/products/") && /^\d{4}-\d{2}-\d{2}$/.test(rel.checkedAt));
+  const r = c("פילטר רחיץ RR-S7LW-01 עבור Roborock S8 Pro Ultra / Q7 Max");
+  const verified = r.matches.filter((m) => m.level === "verified").map((m) => m.model).sort();
+  assert.deepEqual(verified, rel.models.map((s) => "roborock/" + s).sort());
+  assert.ok(r.matches.every((m) => m.level !== "verified" || (m.source === rel.source && m.checkedAt === rel.checkedAt && m.method === "part_number")));
+  assert.equal(r.matches.find((m) => m.model === "roborock/q7-max")?.level, "possible", "a seller-added model stays possible");
+  assert.ok(c("מטלית RR-S7LW-01 עבור Roborock S8 Pro Ultra").matches.every((m) => m.level !== "verified"), "the SKU of a filter does not verify a mop");
+  assert.ok(c("פילטר HEPA עבור Roborock S8 Pro Ultra, 5000 הזמנות, דירוג 4.9, מקורי").matches.every((m) => m.level !== "verified"), "seller words, orders and ratings never verify");
+  const kit = c("ערכת אביזרים RR-PJLB12-Saros10-M12 עבור Roborock Saros 10 / Saros 10R: מברשת צד, פילטר, מטלית");
+  assert.deepEqual(kit.matches.map((m) => [m.model, m.level]), [["roborock/saros-10", "verified"]]);
+  assert.deepEqual(kit.refuted.map((x) => x.model), ["roborock/saros-10r"], "a model the manufacturer excludes is removed");
+});
+
+test("evidence registry integrity: exact listed models, official https pages, dated, real SKUs", async () => {
+  const { MANUFACTURER_RELATIONS } = await import("../lib/fit/reference.ts");
+  const keys = new Set(FIT_MODELS.map(modelKey));
+  for (const r of MANUFACTURER_RELATIONS) {
+    for (const m of [...r.models, ...r.excluded]) assert.ok(keys.has(r.brand + "/" + m), r.id + " " + m);
+    assert.match(r.source, /^https:\/\/(us\.roborock\.com|www\.dreametech\.com|www\.mi\.com)\//, r.id);
+    assert.match(r.checkedAt, /^\d{4}-\d{2}-\d{2}$/);
+    for (const pn of r.partNumbers) assert.match(pn, /^[A-Z0-9][A-Z0-9-]{5,40}$/, r.id);
+    assert.ok(!r.models.some((m) => r.excluded.includes(m)), r.id);
+  }
+});
+
+test("SEO: no thin or duplicate pages; a kit does not make every part page indexable", async () => {
+  const { seoIndex } = await import("../lib/fit/listing.ts");
+  const L = (id, kinds, models) => ({ id, kinds, matches: models.map((model) => ({ model, level: "possible" })) });
+  const s8 = "roborock/s8", s8p = "roborock/s8-plus";
+  const kits = [1, 2, 3].map((i) => L("k" + i, ["maintenance_kit", "filter", "side_brush"], [s8, s8p]));
+  const idx = seoIndex([...kits, L("f1", ["filter"], [s8]), L("m1", ["mop"], [s8])]);
+  assert.ok(idx.has(s8) && idx.has(s8 + "|maintenance_kit"));
+  assert.ok(!idx.has(s8 + "|filter"), "3 kits + 1 filter: only one listing is a filter on its own");
+  assert.ok(!idx.has(s8 + "|side_brush") && !idx.has(s8 + "|mop"));
+  assert.ok(idx.has(s8p), "a model page with enough products is indexed");
+  assert.ok(!idx.has(s8p + "|maintenance_kit"), "kit page identical to the model page is not indexed again");
+  const two = seoIndex([1, 2, 3].map((i) => L("b" + i, ["dust_bag"], [s8, s8p])).concat(L("x", ["mop"], [s8, s8p])));
+  assert.ok(two.has(s8 + "|dust_bag") && !two.has(s8p + "|dust_bag"), "the same kind page under a second model is indexed once");
+  assert.equal(seoIndex([L("a", ["filter"], [s8]), L("b", ["filter"], [s8])]).size, 0, "fewer than 3 products: nothing indexed");
 });

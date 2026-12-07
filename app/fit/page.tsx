@@ -62,7 +62,7 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
         <h2 id="fit-levels-title">איך אנחנו קובעים התאמה</h2>
         <ul>
           <li><BadgeCheck aria-hidden="true" /><div><strong>התאמה מאומתת</strong><p>מספר חלק מעמוד היצרן, או בדיקה ידנית שלנו.</p></div></li>
-          <li><CircleHelp aria-hidden="true" /><div><strong>התאמה אפשרית</strong><p>המוכר מציין את הדגם המדויק בשם המוצר. כדאי לבדוק לפני קנייה.</p></div></li>
+          <li><CircleHelp aria-hidden="true" /><div><strong>תואם לפי הצהרת המוכר</strong><p>המוכר מציין את הדגם המדויק בשם המוצר, ולא אימתנו זאת. בדקו התאמה לפני הרכישה.</p></div></li>
           <li><CircleSlash aria-hidden="true" /><div><strong>לא ידוע</strong><p>אין מספיק מידע. מוצר כזה לא מוצג, עד שנבדוק אותו.</p></div></li>
         </ul>
       </section>

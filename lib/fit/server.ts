@@ -25,7 +25,7 @@ async function loadSnapshot(): Promise<Snapshot> {
   const products = cand.products ?? [], offers = cand.offers ?? [];
   return { items: classifyListings(products, offers, decisions ?? []), candidates: products.length + offers.length, decisions: decisions ?? [], at: new Date().toISOString() };
 }
-const cachedSnapshot = unstable_cache(loadSnapshot, ["dp-fit-snapshot-v3", NS], { revalidate: 600, tags: [STORE_TAG, FIT_TAG] });
+const cachedSnapshot = unstable_cache(loadSnapshot, ["dp-fit-snapshot-v4", NS], { revalidate: 600, tags: [STORE_TAG, FIT_TAG] });
 
 export type FitData = { available: boolean; listings: FitListing[]; decisions: Decision[]; at: string | null; candidates: number };
 /** Every FIT listing with its matches, priced or not (admin, /go); per request. Never throws. */

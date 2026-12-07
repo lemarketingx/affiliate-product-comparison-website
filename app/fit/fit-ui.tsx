@@ -14,7 +14,7 @@ const ORIGIN: Record<string, string> = { original: "אביזר מקורי של �
 function MatchBadge({ r }: { r: FitResult }) {
   if (r.match.level === "verified")
     return <span className="fit-badge is-verified"><BadgeCheck size={16} aria-hidden="true" />התאמה מאומתת</span>;
-  return <span className="fit-badge is-possible"><CircleHelp size={16} aria-hidden="true" />התאמה אפשרית: בדקו לפני קנייה</span>;
+  return <span className="fit-badge is-possible"><CircleHelp size={16} aria-hidden="true" />תואם לפי הצהרת המוכר: בדקו התאמה לפני הרכישה</span>;
 }
 
 /** One purchase option. The affiliate link goes through /go (stored link only) and is marked sponsored. */
@@ -33,7 +33,7 @@ export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model
       <div className="fit-card-body">
         <MatchBadge r={r} />
         <h3 dir="auto">{title}</h3>
-        <p className="fit-evidence"><Info size={14} aria-hidden="true" /><span>{r.match.evidence}{r.match.source && <> · <a href={r.match.source} target="_blank" rel="noopener noreferrer">עמוד היצרן</a></>}</span></p>
+        <p className="fit-evidence"><Info size={14} aria-hidden="true" /><span>{r.match.evidence}{r.match.source && <> · <a href={r.match.source} target="_blank" rel="noopener noreferrer">עמוד היצרן</a></>}{r.match.checkedAt && <> · נבדק {new Date(r.match.checkedAt).toLocaleDateString("he-IL")}</>}</span></p>
         <ul className="fit-facts">
           <li>{ORIGIN[l.origin]}</li>
           {kinds.length > 0 && <li>{l.kinds.includes("maintenance_kit") && l.kinds.length > 1 ? "ערכה: " : ""}{kinds.join(", ")}</li>}
@@ -95,8 +95,9 @@ export function ManufacturerRefs({ model }: { model: FitModel }) {
   return (
     <section className="fit-refs" aria-labelledby="fit-refs-title">
       <h2 id="fit-refs-title">מה היצרן אומר</h2>
-      <ul>{refs.map((r) => <li key={r.source + r.kind}>
-        <strong>{r.accessory}</strong>{r.partNumber && <> · מספר חלק <span dir="ltr" className="fit-part">{r.partNumber}</span></>}
+      <p className="fit-refs-note">חלקים שהיצרן עצמו מוכר לדגם הזה. מודעה שמופיע בה אותו מק״ט מסומנת כהתאמה מאומתת.</p>
+      <ul>{refs.map((r) => <li key={r.id}>
+        <strong>{r.accessory}</strong>{r.partNumber && <> · מק״ט <span dir="ltr" className="fit-part">{r.partNumber}</span></>}
         <a href={r.source} target="_blank" rel="noopener noreferrer">לעמוד היצרן<ExternalLink size={14} aria-hidden="true" /></a>
         <small>נבדק {new Date(r.checkedAt).toLocaleDateString("he-IL")}</small>
       </li>)}</ul>
@@ -114,7 +115,7 @@ export function FitFaq({ faq }: { faq: Faq[] }) {
 }
 
 export function FitNote() {
-  return <p className="fit-note">המידע על התאמה מבוסס על המקור שמצוין בכל מוצר. התאמה אפשרית אינה אישור: בדקו את רשימת הדגמים בעמוד המוכר לפני התשלום. חלק מהקישורים הם קישורי שותפים, ותכל׳ס עשויה לקבל עמלה בלי עלות נוספת לכם. <Link href="/disclosure">גילוי נאות</Link></p>;
+  return <p className="fit-note">המידע על התאמה מבוסס על המקור שמצוין בכל מוצר. "תואם לפי הצהרת המוכר" אינו אישור שלנו: בדקו את רשימת הדגמים בעמוד המוכר לפני התשלום. חלק מהקישורים הם קישורי שותפים, ותכל׳ס עשויה לקבל עמלה בלי עלות נוספת לכם. <Link href="/disclosure">גילוי נאות</Link></p>;
 }
 
 export const kindChips = (c: { kinds: Partial<Record<KindSlug, number>> }) =>

@@ -2,7 +2,7 @@
 // "what fits this exact model?" with sorting and filters. No I/O.
 import { displayPrice } from "../catalog-store/price-view.ts";
 import { cleanListingTitle } from "../dealpilot/listing-rules.ts";
-import { classify, type Decision, type MatchLevel, type ModelMatch } from "./match.ts";
+import { classify, type Decision, type MatchLevel, type ModelMatch, type Refuted } from "./match.ts";
 import { ACCESSORY_KINDS, FIT_MODELS, modelKey, type KindSlug } from "./reference.ts";
 
 export type CandidateProduct = {
@@ -19,7 +19,7 @@ export type FitListing = {
   store: Store; id: string; title: string; image: string | null;
   price: number | null; currency: string | null; priceStatus: "current" | "stale" | "unknown"; observedAt: string | null;
   orders: number | null; kinds: KindSlug[]; origin: "original" | "compatible" | "unknown";
-  matches: ModelMatch[]; unresolved: string[]; brands: string[]; accessory: boolean;
+  matches: ModelMatch[]; unresolved: string[]; refuted: Refuted[]; brands: string[]; accessory: boolean;
   /** Stored affiliate URL; used only by /go after host checks, never rendered. */
   affiliateUrl: string | null;
 };
@@ -42,7 +42,7 @@ export function classifyListings(products: CandidateProduct[], offers: Candidate
     if (!c.accessory && !c.matches.length) continue;
     out.push({
       store: "aliexpress", id: p.product_id, title: cleanListingTitle(p.title), image: p.image,
-      orders: p.orders, kinds: c.kinds, origin: c.origin, matches: c.accessory ? c.matches : [], unresolved: c.unresolved, brands: c.brands,
+      orders: p.orders, kinds: c.kinds, origin: c.origin, matches: c.accessory ? c.matches : [], unresolved: c.unresolved, refuted: c.refuted, brands: c.brands,
       accessory: c.accessory, affiliateUrl: p.affiliate_url,
       raw: { price: p.price === null ? null : String(p.price), currency: p.currency, observedAt: p.price_observed_at },
     });
@@ -52,7 +52,7 @@ export function classifyListings(products: CandidateProduct[], offers: Candidate
     if (!c.accessory && !c.matches.length) continue;
     out.push({
       store: "ksp", id: o.external_id, title: o.name, image: o.image_url,
-      orders: null, kinds: c.kinds, origin: c.origin, matches: c.accessory ? c.matches : [], unresolved: c.unresolved, brands: c.brands,
+      orders: null, kinds: c.kinds, origin: c.origin, matches: c.accessory ? c.matches : [], unresolved: c.unresolved, refuted: c.refuted, brands: c.brands,
       accessory: c.accessory, affiliateUrl: o.affiliate_url,
       raw: { price: String(o.price), currency: "ILS", observedAt: o.observed_at },
     });
@@ -114,8 +114,38 @@ export function coverage(listings: FitListing[]): Map<string, Coverage> {
   }
   return map;
 }
+/**
+ * Pages worth indexing (no thin or duplicate pages): a model page with >= SEO_MIN_PRODUCTS products; an accessory-kind
+ * page of a model only with >= SEO_MIN_PRODUCTS listings of that kind itself (a maintenance kit counts for the kit page
+ * only, not for every part it contains) and a product set that differs from the model page and from the kind pages
+ * before it, or from the same kind page of an earlier model. Keys: "brand/model" and "brand/model|kind".
+ */
+export function seoIndex(listings: FitListing[]): Set<string> {
+  const out = new Set<string>();
+  const kindSeen = new Set<string>(); // the same kind page under two models (identical listings) is indexed once
+  for (const m of FIT_MODELS) {
+    const key = modelKey(m);
+    const mine = listings.filter((l) => l.matches.some((x) => x.model === key));
+    if (mine.length < SEO_MIN_PRODUCTS) continue;
+    out.add(key);
+    const seen = new Set([mine.map((l) => l.id).sort().join(",")]);
+    for (const k of ACCESSORY_KINDS) {
+      const shown = mine.filter((l) => l.kinds.includes(k.slug));
+      const own = shown.filter((l) => k.slug === "maintenance_kit" || !l.kinds.includes("maintenance_kit"));
+      const sig = shown.map((l) => l.id).sort().join(",");
+      if (own.length < SEO_MIN_PRODUCTS || seen.has(sig) || kindSeen.has(k.slug + ":" + sig)) continue;
+      seen.add(sig);
+      kindSeen.add(k.slug + ":" + sig);
+      out.add(key + "|" + k.slug);
+    }
+  }
+  return out;
+}
 export const kindsOrdered = (c: Coverage) => ACCESSORY_KINDS.filter((k) => (c.kinds[k.slug] ?? 0) > 0);
 
 /** Rows for dp_fit_sync: every match FIT can show. */
 export const syncRows = (listings: FitListing[]) =>
-  listings.filter((l) => l.store === "aliexpress").flatMap((l) => l.matches.map((m) => ({ product_id: l.id, model: m.model, level: m.level, method: m.method, kinds: l.kinds })));
+  listings.filter((l) => l.store === "aliexpress").flatMap((l) => l.matches.map((m) => ({
+    product_id: l.id, model: m.model, level: m.level, method: m.method, kinds: l.kinds,
+    evidence: m.evidence, source_url: m.source ?? null, checked_at: m.checkedAt ?? null,
+  })));

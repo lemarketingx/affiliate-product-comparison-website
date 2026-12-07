@@ -43,7 +43,7 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 
 ## TACHLES FIT (`/fit`, docs/TACHLES-FIT.md)
 - Deterministic matcher only (`lib/fit/match.ts`); reference brands, models, kinds and manufacturer part numbers in `lib/fit/reference.ts`. No AI-generated facts.
-- Levels: verified = manufacturer part number or admin approval; possible = seller names the model (always labelled "בדקו לפני קנייה"); otherwise not shown. Never show possible as certain, never call a part "original" without a decision.
+- Levels: verified = manufacturer SKU in the listing for the exact model and kind per the manufacturer's own page (`lib/fit/evidence.ts`, built by `scripts/fit-evidence.mjs`) or admin approval; never seller words, orders, ratings, similarity or AI; possible = seller names the model (labelled "תואם לפי הצהרת המוכר: בדקו התאמה לפני הרכישה"); otherwise not shown. Never show possible as certain, never call a part "original" without a decision.
 - Third-party parts (rejected only for brand/sales, >= 100 orders) appear only in FIT, marked; the general catalog rules are unchanged.
 - FIT lists only products with a current price (owner decision 2026-12-06); unpriced matches stay in the price queue and return once re-checked. No match tally on pages.
 - Model pages are indexed only with >= 3 matching products (`SEO_MIN_PRODUCTS`); filtered views are noindex.

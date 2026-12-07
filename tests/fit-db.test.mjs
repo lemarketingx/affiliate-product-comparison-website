@@ -64,6 +64,13 @@ test("sync replaces stored matches, and FIT products join the price queue", asyn
   await rpc("dp_fit_sync", { matches: [] });
   assert.deepEqual(await rpc("dp_due_for_price", { limit: 10 }), []);
   await assert.rejects(rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "certain", method: "seller_title" }] }), /check constraint/);
+  // Each stored match keeps its basis: evidence, the manufacturer's page and the date it was checked.
+  await rpc("dp_fit_sync", { matches: [
+    { product_id: "100001", model: "roborock/s8", level: "verified", method: "part_number", kinds: ["filter"], evidence: "מק״ט היצרן RR-S7LW-01", source_url: "https://us.roborock.com/products/x", checked_at: "2026-12-06" },
+    { product_id: "100002", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"], evidence: "המוכר מציין", source_url: "javascript:alert(1)", checked_at: "yesterday" },
+  ] });
+  const rows = (await db.query("select product_id, evidence, source_url, checked_at::text from dp_fit_matches order by product_id")).rows;
+  assert.deepEqual(rows.map((r) => [r.product_id, r.source_url, r.checked_at]), [["100001", "https://us.roborock.com/products/x", "2026-12-06"], ["100002", null, null]]);
 });
 
 test("anonymous counts and the admin report, including clicks per model and kind", async () => {
@@ -91,4 +98,21 @@ test("FIT tables are closed to anon and authenticated", async () => {
   }
   const { rows } = await db.query(`select has_function_privilege('anon', 'public.dp_fit_track(jsonb)', 'execute') a`);
   assert.equal(rows[0].a, false);
+});
+
+test("evidence migration: backward compatible, service role only, and the rollback restores the old sync", async () => {
+  const { db, rpc } = await freshDb();
+  await product(db, "100001");
+  // An older app version sends no evidence keys: still accepted, columns stay null.
+  assert.equal((await rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"] }] })).matches, 1);
+  assert.deepEqual((await db.query("select evidence, source_url, checked_at from dp_fit_matches")).rows, [{ evidence: null, source_url: null, checked_at: null }]);
+  for (const role of ["anon", "authenticated"]) {
+    const r = (await db.query(`select has_function_privilege('${role}', 'public.dp_fit_sync(jsonb)', 'execute') ok`)).rows[0];
+    assert.equal(r.ok, false, role);
+  }
+  await db.exec(await readFile(new URL("../supabase/rollbacks/20261207140000_fit_match_evidence.down.sql", import.meta.url), "utf8"));
+  const cols = (await db.query("select column_name from information_schema.columns where table_name = 'dp_fit_matches' order by ordinal_position")).rows.map((r) => r.column_name);
+  assert.deepEqual(cols, ["product_id", "model", "level", "method", "kinds", "matched_at"]);
+  // After rollback the new app's payload (with evidence keys) still syncs.
+  assert.equal((await rpc("dp_fit_sync", { matches: [{ product_id: "100001", model: "roborock/s8", level: "possible", method: "seller_title", kinds: ["filter"], evidence: "x", source_url: "https://us.roborock.com/p", checked_at: "2026-12-06" }] })).matches, 1);
 });

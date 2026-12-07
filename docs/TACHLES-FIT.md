@@ -10,8 +10,10 @@ Kinds: filters, main brushes, side brushes, mops, dust bags, maintenance kits, s
 2. **Classification** (`lib/fit/match.ts`, pure): accessory kind, exact models, origin. Longest model name wins and a
    following variant word/number rejects the match (S7 ≠ S7 MaxV, Q Revo ≠ Qrevo 5AE). Models belong to the brand named
    before them. Devices, liquids, batteries and non-vacuum items are excluded.
-3. **Levels**: `verified` = manufacturer part number (from `lib/preflight/accessory-fit.ts`) for the matching kind, or an
-   admin approval; `possible` = the seller names the model; anything else is not shown.
+3. **Levels**: `verified` = the manufacturer's own SKU / part number appears in the listing, the listing is that kind
+   of accessory, and the manufacturer's page names the exact model (evidence registry, below); or an admin approval.
+   `possible` = the seller names the model; anything else is not shown. Seller words, orders, ratings, "original",
+   similarity to the official part and AI output never verify. A model the manufacturer excludes for that SKU is removed.
 4. **Storage**: `dp_fit_matches` (re-synced after the daily discover cron and after each admin decision) puts FIT items
    in the 4-hourly price re-check queue (`dp_due_for_price`). `dp_fit_decisions` holds admin approve/reject/correct.
 5. **Pages**: `/fit` (finder), `/fit/{brand}`, `/fit/{brand}/{model}`, `/fit/{brand}/{model}/{kind}`,
@@ -20,6 +22,18 @@ Kinds: filters, main brushes, side brushes, mops, dust bags, maintenance kits, s
 6. **Purchase**: `/go/{id}?placement=fit&model=…&kind=…` → stored affiliate link only. KSP via `/go/ksp/{id}`.
 
 Shoppers see only listings with a current price (owner decision 2026-12-06); the admin sees all.
+
+## Verification evidence (TACHLES FIT VERIFY, 2026-12-06)
+- `scripts/fit-evidence.mjs` reads the manufacturers' own public store catalogs (`us.roborock.com`, `www.dreametech.com`,
+  Shopify `products.json`, ≤ 6 requests, paced) and writes `lib/fit/evidence.ts` with `lib/fit/evidence-build.ts`
+  (pure text rules, no AI). Each record: brand, kinds, exact models, excluded models, SKUs, page URL, quoted
+  compatibility text, source, check date. "… Series", "all …" and unlisted variants (Q10 S5, Qrevo S5V) are dropped;
+  the title's "for …" list and the body's compatibility line must agree. Older hand-checked Xiaomi pages
+  (`lib/preflight/accessory-fit.ts`) are merged in `lib/fit/reference.ts` (`MANUFACTURER_RELATIONS`).
+- Refresh: run the script, review the diff, commit. No runtime provider calls; pages and sync read the code.
+- Each stored match keeps `evidence`, `source_url` and `checked_at` (`dp_fit_matches`, migration
+  `20261207140000_fit_match_evidence.sql`). Model pages list the manufacturer's parts ("מה היצרן אומר").
+- Not reachable from the build container: `mi.com`, `roborock.com` (global), `dreame.tech`, `support.roborock.com`.
 
 ## Measurement (`dp_fit_events`, `dp_click_events`)
 Anonymous daily counts: page views, model searches, zero-result searches, "my model is missing" text (letters/digits,
@@ -36,6 +50,7 @@ Add it to `lib/fit/reference.ts` (aliases, model names, kind regex), add a test 
 run `npm test`. New candidate rows need search terms in `lib/dealpilot/categories.ts`.
 
 ## Limits
-- Real titles rarely carry manufacturer part numbers, so most matches are `possible` until reviewed.
+- Real titles rarely carry manufacturer part numbers (0 of 465 candidates on 2026-12-06), so matches stay `possible`
+  until a listing carries an official SKU or an admin approves it.
 - Seller titles can be wrong; that is why `possible` is labelled "בדקו לפני קנייה".
 - FIT pages show nothing until migration `20261207120000_fit_engine.sql` is applied to the production database.

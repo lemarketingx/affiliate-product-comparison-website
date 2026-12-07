@@ -1,15 +1,15 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
 import { fitStats, getFitAdminData, type FitStats } from "../../../../lib/fit/server";
-import { coverage, FIT_MIN_ORDERS, SEO_MIN_PRODUCTS, STORE_LABEL, type FitListing } from "../../../../lib/fit/listing";
-import { ACCESSORY_KINDS, FIT_BRANDS, FIT_MODELS, KIND_BY_SLUG, modelByKey, modelKey, modelLabel, modelsOf } from "../../../../lib/fit/reference";
+import { coverage, FIT_MIN_ORDERS, SEO_MIN_PRODUCTS, seoIndex, STORE_LABEL, type FitListing } from "../../../../lib/fit/listing";
+import { ACCESSORY_KINDS, FIT_BRANDS, FIT_MODELS, KIND_BY_SLUG, MANUFACTURER_RELATIONS, modelByKey, modelKey, modelLabel, modelsOf } from "../../../../lib/fit/reference";
 import { modelPath } from "../../../../lib/fit/content";
 import { CorrectForm, DecideButtons, SyncButton } from "./actions";
 
 export const dynamic = "force-dynamic";
 const label = (key: string) => { const m = modelByKey(key); return m ? modelLabel(m) : key || "—"; };
 const kindLabel = (k: string) => KIND_BY_SLUG.get(k as never)?.label ?? (k || "כל הסוגים");
-const LEVEL = { verified: "מאומתת", possible: "אפשרית" } as const;
+const LEVEL = { verified: "מאומתת", possible: "לפי הצהרת המוכר" } as const;
 const ORIGIN = { original: "מקורי", compatible: "תחליפי", unknown: "לא ידוע" } as const;
 const d = (iso: string | null) => iso ? new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jerusalem" }).format(new Date(iso)) : "—";
 
@@ -47,9 +47,14 @@ export default async function FitAdminPage() {
   const modelOptions = FIT_MODELS.map((m) => ({ value: modelKey(m), label: modelLabel(m) }));
   const kindOptions = ACCESSORY_KINDS.map((k) => ({ value: k.slug, label: k.label }));
   const t = stats?.totals ?? {};
-  const searches = t.search ?? 0;
-  const resultRate = searches ? Math.round((100 * (searches - (t.no_results ?? 0))) / searches) : null;
-  const seoModels = [...cov.values()].filter((c) => c.total >= SEO_MIN_PRODUCTS).length;
+  // A model-page view counts once: "search" when it had products, "no_results" when it had none.
+  const searches = (t.search ?? 0) + (t.no_results ?? 0);
+  const resultRate = searches ? Math.round((100 * (t.search ?? 0)) / searches) : null;
+  const evidenceModels = new Set(MANUFACTURER_RELATIONS.flatMap((r) => r.models.map((m) => r.brand + "/" + m))).size;
+  const lastChecked = MANUFACTURER_RELATIONS.map((r) => r.checkedAt).sort().at(-1) ?? "—";
+  const refutedPairs = listings.reduce((n, l) => n + l.refuted.length, 0);
+  const indexed = seoIndex(listings);
+  const seoModels = FIT_MODELS.filter((m) => indexed.has(modelKey(m))).length;
 
   return (
     <>
@@ -57,7 +62,7 @@ export default async function FitAdminPage() {
         <div>
           <h1>TACHLES FIT: התאמת אביזרים</h1>
           <p className="dp-muted">
-            מנוע התאמה דטרמיניסטי: התאמה אפשרית כשהמוכר מציין את הדגם, מאומתת רק עם מספר חלק של היצרן או אישור ידני כאן. סף הזמנות ל־FIT: {FIT_MIN_ORDERS}.
+            מנוע התאמה דטרמיניסטי: "תואם לפי הצהרת המוכר" כשהמוכר מציין את הדגם, מאומתת רק עם מספר חלק של היצרן או אישור ידני כאן. סף הזמנות ל־FIT: {FIT_MIN_ORDERS}.
             קליק אינו רכישה; הכנסה מוצגת רק מדוח עמלות מאומת.
           </p>
         </div>
@@ -71,7 +76,9 @@ export default async function FitAdminPage() {
           <li>מותגים: {FIT_BRANDS.length} · דגמים: {FIT_MODELS.length} · סוגי אביזרים: {ACCESSORY_KINDS.length}</li>
           <li>עם מחיר עדכני (מוצגים לגולשים): {listings.filter((l) => l.matches.length && l.price !== null).length} מתוך {matched.length} מוצרים עם התאמה · השאר ממתינים לבדיקת מחיר</li>
           <li>מוצרים מועמדים: {data.candidates} · מזוהים כאביזר: {listings.filter((l) => l.accessory).length} · עם התאמה לדגם: {matched.length}</li>
-          <li>זוגות מוצר–דגם: {verifiedPairs} מאומתים · {possiblePairs} אפשריים · {queue.length} מוצרים ממתינים לבדיקה · {unmatched.length} אביזרים בלי דגם</li>
+          <li>זוגות מוצר–דגם: {verifiedPairs} מאומתים · {possiblePairs} לפי הצהרת המוכר · {queue.length} מוצרים שאפשר לבדוק (לא חובה) · {unmatched.length} אביזרים בלי דגם</li>
+          <li>מאגר אסמכתאות של היצרנים: {MANUFACTURER_RELATIONS.length} עמודי אביזר רשמיים · {evidenceModels} מתוך {FIT_MODELS.length} דגמים עם מק״ט רשמי לפחות לאביזר אחד · נבדק לאחרונה {lastChecked}</li>
+          <li>התאמות שנפסלו לפי ראיה (החרגת יצרן או דחייה ידנית): {refutedPairs}</li>
           <li>דגמים עם עמוד מאונדקס (≥{SEO_MIN_PRODUCTS} מוצרים): {seoModels}</li>
           <li>נתונים נקראו: {d(data.at)} · סנכרון אוטומטי אחרי ייבוא המוצרים היומי</li>
         </ul>
@@ -102,7 +109,8 @@ export default async function FitAdminPage() {
       </section>
 
       <section className="dp-panel">
-        <h2>תור בדיקה: התאמות אפשריות ({queue.length})</h2>
+        <h2>בדיקה ידנית (רשות): התאמות לפי הצהרת המוכר ({queue.length})</h2>
+        <p className="dp-muted">אין חובה לעבור על הרשימה. התאמות אלה מוצגות לגולשים עם התווית "תואם לפי הצהרת המוכר: בדקו התאמה לפני הרכישה". אישור כאן הופך התאמה למאומתת, דחייה מסירה אותה.</p>
         <p className="dp-muted">אישור הופך את ההתאמה למאומתת (ידנית). אשרו רק אחרי בדיקה בעמוד המוכר או מול היצרן. דחייה מסירה את המוצר מעמוד הדגם.</p>
         <div className="dp-table-wrap"><table className="dp-table">
           <thead><tr><th>מוצר</th><th>דגמים</th><th>תיקון</th></tr></thead>
@@ -160,7 +168,7 @@ export default async function FitAdminPage() {
         {FIT_BRANDS.map((b) => (
           <details key={b.slug}>
             <summary>{b.name} · {modelsOf(b.slug).length} דגמים · {modelsOf(b.slug).filter((m) => (cov.get(modelKey(m))?.total ?? 0) > 0).length} עם מוצרים</summary>
-            <ul>{modelsOf(b.slug).map((m) => { const c = cov.get(modelKey(m))!; return <li key={m.slug}>{m.name}: {c.total} מוצרים ({c.verified} מאומתים, {c.possible} אפשריים){c.total >= SEO_MIN_PRODUCTS ? " · עמוד מאונדקס" : ""}</li>; })}</ul>
+            <ul>{modelsOf(b.slug).map((m) => { const c = cov.get(modelKey(m))!; return <li key={m.slug}>{m.name}: {c.total} מוצרים ({c.verified} מאומתים, {c.possible} לפי הצהרת המוכר){indexed.has(modelKey(m)) ? " · עמוד מאונדקס" : ""}</li>; })}</ul>
           </details>
         ))}
         <p>סוגים: {ACCESSORY_KINDS.map((k) => k.label).join(" · ")}</p>
