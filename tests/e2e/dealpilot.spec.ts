@@ -186,3 +186,29 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
     await expect(page.locator("main h1")).toHaveCount(1);
   });
 }
+
+
+test("analytics consent is optional, persistent and off before opt-in", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("https://www.googletagmanager.com/**", async route => {
+    requests.push(route.request().url());
+    await route.fulfill({ status: 200, contentType: "application/javascript", body: "" });
+  });
+  await page.goto("/");
+  const banner = page.locator(".dp-consent");
+  await expect(banner).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await banner.getByRole("button", { name: "ללא מדידה" }).click();
+  await expect(banner).toHaveCount(0);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("dealpilot_analytics_choice_v2"))).toBe("no");
+  await expect(banner).toHaveCount(0);
+  expect(requests).toHaveLength(0);
+  await page.getByRole("button", { name: "העדפות מדידה" }).first().click();
+  await banner.getByRole("button", { name: "אישור מדידה" }).click();
+  await expect.poll(() => requests.length).toBeGreaterThan(0);
+  await expect(banner).toHaveCount(0);
+  await page.getByRole("button", { name: "העדפות מדידה" }).first().click();
+  await banner.getByRole("button", { name: "ללא מדידה" }).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("dealpilot_analytics_choice_v2"))).toBe("no");
+});
