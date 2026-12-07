@@ -1,5 +1,5 @@
 import "server-only";
-import { unstable_cache } from "next/cache";
+import { revalidateTag, unstable_cache } from "next/cache";
 import { after } from "next/server";
 import { AffiliateError, callAffiliateMethod, configured } from "./affiliate";
 import {
@@ -343,11 +343,23 @@ async function build(): Promise<BannerSnapshot> {
 
 // Route bundles can minify the function body differently. Binding it keeps the
 // serialized callback identifier stable so the cron warms the storefront cache.
-const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v8-provider-links", NS], { revalidate: 3600 });
+export const BANNER_TAG = "dealpilot-banners";
+const cached = unstable_cache(build.bind(null), ["dealpilot-banners-v8-provider-links", NS], { revalidate: 3600, tags: [BANNER_TAG] });
 let inflight: Promise<BannerSnapshot> | null = null;
 export async function getBannerSnapshot(): Promise<BannerSnapshot> {
   inflight ??= cached().finally(() => { inflight = null; });
   return inflight;
+}
+
+/** Scheduled refresh (cron only). The cache serves a stale snapshot while it rebuilds in the background, so a
+ *  run after a quiet night got a snapshot older than the storefront accepts (503, campaigns hidden). When the
+ *  cached snapshot is too old, expire it and wait for one fresh build (same paced, budgeted calls). */
+export async function refreshBannerSnapshot(): Promise<BannerSnapshot> {
+  const snap = await getBannerSnapshot();
+  // The clock is read after the (possibly just built) snapshot arrives, so a new one is never "from the future".
+  if (freshCampaignSnapshot(snap.checkedAt, Date.now())) return snap;
+  revalidateTag(BANNER_TAG, { expire: 0 });
+  return cached();
 }
 
 type OfficialBanner = Pick<Banner, "id" | "title" | "image" | "endsAt">;

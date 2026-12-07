@@ -1,6 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { configured } from "../../../../lib/aliexpress/affiliate";
-import { getBannerSnapshot } from "../../../../lib/aliexpress/banners";
+import { refreshBannerSnapshot } from "../../../../lib/aliexpress/banners";
 import { freshCampaignSnapshot } from "../../../../lib/aliexpress/promo-parse";
 import { isCatalogJob, runCatalogJobs, storeConfigured } from "../../../../lib/catalog-store/server";
 import { syncFitMatches } from "../../../../lib/fit/server";
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
   const jobParam = new URL(request.url).searchParams.get("job");
   if (jobParam === "promotions") {
     try {
-      const snapshot = await getBannerSnapshot();
+      const snapshot = await refreshBannerSnapshot();
       return json({ checkedAt: snapshot.checkedAt, campaigns: snapshot.promosFound,
         campaignListsWithProducts: snapshot.campaignProducts.filter((campaign) => campaign.products.length > 0).length,
         errors: snapshot.errors }, freshCampaignSnapshot(snapshot.checkedAt, Date.now()) && (snapshot.promosFound > 0 || !Object.keys(snapshot.errors).length) ? 200 : 503);
