@@ -14,7 +14,7 @@ const ORIGIN: Record<string, string> = { original: "אביזר מקורי של �
 function MatchBadge({ r }: { r: FitResult }) {
   if (r.match.level === "verified")
     return <span className="fit-badge is-verified"><BadgeCheck size={16} aria-hidden="true" />התאמה מאומתת</span>;
-  return <span className="fit-badge is-possible"><CircleHelp size={16} aria-hidden="true" />התאמה אפשרית: בדקו לפני קנייה</span>;
+  return <span className="fit-badge is-possible"><CircleHelp size={16} aria-hidden="true" />תואם לפי הצהרת המוכר: בדקו התאמה לפני הרכישה</span>;
 }
 
 /** One purchase option. The affiliate link goes through /go (stored link only) and is marked sponsored. */
@@ -115,7 +115,7 @@ export function FitFaq({ faq }: { faq: Faq[] }) {
 }
 
 export function FitNote() {
-  return <p className="fit-note">המידע על התאמה מבוסס על המקור שמצוין בכל מוצר. התאמה אפשרית אינה אישור: בדקו את רשימת הדגמים בעמוד המוכר לפני התשלום. חלק מהקישורים הם קישורי שותפים, ותכל׳ס עשויה לקבל עמלה בלי עלות נוספת לכם. <Link href="/disclosure">גילוי נאות</Link></p>;
+  return <p className="fit-note">המידע על התאמה מבוסס על המקור שמצוין בכל מוצר. "תואם לפי הצהרת המוכר" אינו אישור שלנו: בדקו את רשימת הדגמים בעמוד המוכר לפני התשלום. חלק מהקישורים הם קישורי שותפים, ותכל׳ס עשויה לקבל עמלה בלי עלות נוספת לכם. <Link href="/disclosure">גילוי נאות</Link></p>;
 }
 
 export const kindChips = (c: { kinds: Partial<Record<KindSlug, number>> }) =>
