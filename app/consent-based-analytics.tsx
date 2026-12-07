@@ -109,8 +109,8 @@ export function ConsentBasedAnalytics() {
   }, []);
 
   if (!ready || isAdmin) return null;
-  // No unsolicited prompt. New visitors remain untracked until they explicitly opt in via the footer.
-  const showBanner = open;
+  // Prompt once for a new visitor. Both choices are explicit; no analytics before opt-in.
+  const showBanner = open || choice === null;
 
   return (
     <>
