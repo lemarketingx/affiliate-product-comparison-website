@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 import { siteOrigin } from "../lib/site-url";
 import { getFitData } from "../lib/fit/server";
-import { coverage, SEO_MIN_PRODUCTS } from "../lib/fit/listing";
+import { coverage, SEO_MIN_PRODUCTS, seoIndex } from "../lib/fit/listing";
 import { ACCESSORY_KINDS, FIT_MODELS, modelKey } from "../lib/fit/reference";
 import { accessoriesPath, kindPath, modelPath } from "../lib/fit/content";
 
@@ -42,14 +42,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (fit.available) {
       paths.add("/fit");
       const cov = coverage(fit.listings);
+      const indexed = seoIndex(fit.listings);
       const kindTotals = new Map<string, number>();
       for (const m of FIT_MODELS) {
         const c = cov.get(modelKey(m))!;
-        if (c.total >= SEO_MIN_PRODUCTS) { paths.add(modelPath(m)); paths.add("/fit/" + m.brand); }
+        if (indexed.has(modelKey(m))) { paths.add(modelPath(m)); paths.add("/fit/" + m.brand); }
         for (const k of ACCESSORY_KINDS) {
-          const n = c.kinds[k.slug] ?? 0;
-          kindTotals.set(k.slug, (kindTotals.get(k.slug) ?? 0) + n);
-          if (n >= SEO_MIN_PRODUCTS) paths.add(kindPath(m, k.slug));
+          kindTotals.set(k.slug, (kindTotals.get(k.slug) ?? 0) + (c.kinds[k.slug] ?? 0));
+          if (indexed.has(modelKey(m) + "|" + k.slug)) paths.add(kindPath(m, k.slug));
         }
       }
       for (const k of ACCESSORY_KINDS) if ((kindTotals.get(k.slug) ?? 0) >= SEO_MIN_PRODUCTS) paths.add(accessoriesPath(k.slug));

@@ -114,6 +114,33 @@ export function coverage(listings: FitListing[]): Map<string, Coverage> {
   }
   return map;
 }
+/**
+ * Pages worth indexing (no thin or duplicate pages): a model page with >= SEO_MIN_PRODUCTS products; an accessory-kind
+ * page of a model only with >= SEO_MIN_PRODUCTS listings of that kind itself (a maintenance kit counts for the kit page
+ * only, not for every part it contains) and a product set that differs from the model page and from the kind pages
+ * before it, or from the same kind page of an earlier model. Keys: "brand/model" and "brand/model|kind".
+ */
+export function seoIndex(listings: FitListing[]): Set<string> {
+  const out = new Set<string>();
+  const kindSeen = new Set<string>(); // the same kind page under two models (identical listings) is indexed once
+  for (const m of FIT_MODELS) {
+    const key = modelKey(m);
+    const mine = listings.filter((l) => l.matches.some((x) => x.model === key));
+    if (mine.length < SEO_MIN_PRODUCTS) continue;
+    out.add(key);
+    const seen = new Set([mine.map((l) => l.id).sort().join(",")]);
+    for (const k of ACCESSORY_KINDS) {
+      const shown = mine.filter((l) => l.kinds.includes(k.slug));
+      const own = shown.filter((l) => k.slug === "maintenance_kit" || !l.kinds.includes("maintenance_kit"));
+      const sig = shown.map((l) => l.id).sort().join(",");
+      if (own.length < SEO_MIN_PRODUCTS || seen.has(sig) || kindSeen.has(k.slug + ":" + sig)) continue;
+      seen.add(sig);
+      kindSeen.add(k.slug + ":" + sig);
+      out.add(key + "|" + k.slug);
+    }
+  }
+  return out;
+}
 export const kindsOrdered = (c: Coverage) => ACCESSORY_KINDS.filter((k) => (c.kinds[k.slug] ?? 0) > 0);
 
 /** Rows for dp_fit_sync: every match FIT can show. */

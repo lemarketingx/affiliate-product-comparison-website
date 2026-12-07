@@ -257,3 +257,19 @@ test("evidence registry integrity: exact listed models, official https pages, da
     assert.ok(!r.models.some((m) => r.excluded.includes(m)), r.id);
   }
 });
+
+test("SEO: no thin or duplicate pages; a kit does not make every part page indexable", async () => {
+  const { seoIndex } = await import("../lib/fit/listing.ts");
+  const L = (id, kinds, models) => ({ id, kinds, matches: models.map((model) => ({ model, level: "possible" })) });
+  const s8 = "roborock/s8", s8p = "roborock/s8-plus";
+  const kits = [1, 2, 3].map((i) => L("k" + i, ["maintenance_kit", "filter", "side_brush"], [s8, s8p]));
+  const idx = seoIndex([...kits, L("f1", ["filter"], [s8]), L("m1", ["mop"], [s8])]);
+  assert.ok(idx.has(s8) && idx.has(s8 + "|maintenance_kit"));
+  assert.ok(!idx.has(s8 + "|filter"), "3 kits + 1 filter: only one listing is a filter on its own");
+  assert.ok(!idx.has(s8 + "|side_brush") && !idx.has(s8 + "|mop"));
+  assert.ok(idx.has(s8p), "a model page with enough products is indexed");
+  assert.ok(!idx.has(s8p + "|maintenance_kit"), "kit page identical to the model page is not indexed again");
+  const two = seoIndex([1, 2, 3].map((i) => L("b" + i, ["dust_bag"], [s8, s8p])).concat(L("x", ["mop"], [s8, s8p])));
+  assert.ok(two.has(s8 + "|dust_bag") && !two.has(s8p + "|dust_bag"), "the same kind page under a second model is indexed once");
+  assert.equal(seoIndex([L("a", ["filter"], [s8]), L("b", ["filter"], [s8])]).size, 0, "fewer than 3 products: nothing indexed");
+});
