@@ -677,3 +677,31 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
   .tc-path2-title { grid-area: title; } .tc-path2-media { grid-area: media; aspect-ratio: auto; height: 150px; } .tc-path2 strong { grid-area: name; } .tc-path2-sub { grid-area: sub; } .tc-path2 small { grid-area: count; } }
 .tc-hero-lead { margin-top: 18px; }
 .tc-cat-row { grid-auto-columns: minmax(92px, 120px); justify-content: start; }
+
+
+/* Branded cookie preferences: equal prominence for accepting and declining. */
+.dp-consent.dp-consent-panel {
+  max-width: 420px; margin-inline-start: 0; margin-inline-end: auto;
+  padding: 22px; gap: 14px; border-radius: 12px; background: #fff; color: #17251f;
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+}
+.dp-consent-heading { display: flex; justify-content: space-between; align-items: center; color: #0b3d2e; }
+.dp-consent-brand { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
+.dp-consent-panel h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+.dp-consent-panel p { font-size: 14px; line-height: 1.65; }
+.dp-consent-details { border-block: 1px solid #dce5df; padding-block: 9px; }
+.dp-consent-details summary { cursor: pointer; font-weight: 700; padding: 5px 0; min-height: 36px; }
+.dp-consent-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.dp-consent-option small { display: block; color: #52645a; font-size: 12px; }
+.dp-consent-option span { font-size: 12px; color: #52645a; white-space: nowrap; }
+.dp-consent-option input { width: 22px; height: 22px; min-height: 0; flex-shrink: 0; accent-color: #0b3d2e; }
+.dp-consent-panel .dp-consent-note { color: #52645a; font-size: 12px; }
+.dp-consent-more { color: #0b3d2e; font-size: 13px; text-decoration: underline; width: fit-content; }
+.dp-consent-panel .dp-consent-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.dp-consent-panel .dp-consent-actions button { min-height: 46px; min-width: 0; padding: 8px 5px; border: 1px solid #0b3d2e; border-radius: 6px; background: #0b3d2e; color: #fff; font-size: 13px; line-height: 1.4; }
+.dp-consent-panel .dp-consent-actions button:hover { background: #176047; }
+.dp-consent-panel :is(summary, input, a):focus-visible { outline: 2px solid #176047; outline-offset: 3px; }
+@media (max-width: 719px) {
+  .dp-consent.dp-consent-panel { padding: 16px; gap: 11px; max-width: min(420px, calc(100vw - 16px)); }
+  body:has(.bl-buybar:not([hidden])) .dp-consent.dp-consent-panel { max-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
+}

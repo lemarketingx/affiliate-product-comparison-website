@@ -102,11 +102,12 @@ export function ConsentBasedAnalytics() {
   // The footer "העדפות מדידה" button reopens the banner (no floating button
   // that would cover the mobile buy bar).
   const [open, setOpen] = useState(false);
+  const [analyticsPreference, setAnalyticsPreference] = useState(false);
   useEffect(() => {
-    const reopen = () => setOpen(true);
+    const reopen = () => { setAnalyticsPreference(choice === "yes"); setOpen(true); };
     window.addEventListener(CONSENT_OPEN_EVENT, reopen);
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, reopen);
-  }, []);
+  }, [choice]);
 
   if (!ready || isAdmin) return null;
   // Prompt once for a new visitor. Both choices are explicit; no analytics before opt-in.
@@ -114,16 +115,24 @@ export function ConsentBasedAnalytics() {
 
   return (
     <>
-    {showBanner && <section className="dp-consent" aria-label="העדפות מדידה">
-      <p>
-        {choice === "yes" ? "מדידת השימוש באתר (Google Analytics) מאושרת כרגע. אפשר לבטל בכל עת." :
-         choice === "no" ? "מדידת השימוש באתר כבויה כרגע." :
-         "האם לאפשר מדידת שימוש באתר באמצעות Google Analytics? הבחירה אינה משפיעה על הגלישה."}
-      </p>
+    {showBanner && <section className="dp-consent dp-consent-panel" aria-labelledby="dp-privacy-title">
+      <div className="dp-consent-heading">
+        <span className="dp-consent-brand">תכל׳ס</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
+      </div>
+      <h2 id="dp-privacy-title">הגדרות פרטיות ועוגיות</h2>
+      <p>אנחנו משתמשים בעוגיות מדידה של Google Analytics, רק באישורך, כדי להבין כיצד משתמשים באתר ולשפר את חוויית הגלישה. אפשר לשנות את הבחירה בכל עת.</p>
+      <details className="dp-consent-details">
+        <summary>הגדרות מתקדמות</summary>
+        <div className="dp-consent-option"><div><strong>עוגיות חיוניות</strong><small>נדרשות לתפעול האתר ושמירת ההעדפות.</small></div><span>פעיל תמיד</span></div>
+        <label className="dp-consent-option"><div><strong>עוגיות מדידה</strong><small>סטטיסטיקת שימוש באמצעות Google Analytics.</small></div><input type="checkbox" checked={analyticsPreference} onChange={e => setAnalyticsPreference(e.target.checked)} /></label>
+        <p className="dp-consent-note">עוגיות פרסום והתאמה אישית אינן מופעלות.</p>
+      </details>
+      <a className="dp-consent-more" href="/privacy">מידע נוסף ומדיניות פרטיות</a>
       <div className="dp-consent-actions">
-        <button type="button" className="dp-consent-yes" onClick={() => { choose("yes"); setOpen(false); }}>אישור מדידה</button>
-        <button type="button" className="dp-consent-no" onClick={() => { choose("no"); setOpen(false); }}>ללא מדידה</button>
-        <a href="/privacy">פרטיות</a>
+        <button type="button" className="dp-consent-yes" onClick={() => { choose("yes"); setOpen(false); }}>אשר הכל</button>
+        <button type="button" className="dp-consent-no" onClick={() => { choose("no"); setOpen(false); }}>דחה הכל</button>
+        <button type="button" className="dp-consent-save" onClick={() => { choose(analyticsPreference ? "yes" : "no"); setOpen(false); }}>שמירת הגדרות</button>
       </div>
     </section>}
     {choice === "yes" && configured && <Script
