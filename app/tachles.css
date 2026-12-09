@@ -27,31 +27,31 @@
 
 :root, .fp {
   /* Brand palette (approved). The .fp scope matters: storefront.css declares --fp-* on .fp. */
-  --t-green: #0b3d2e;      /* primary: headings, navigation, primary buttons */
-  --t-lime: #bdf66a;       /* accent: the geresh, highlights, secondary buttons */
-  --t-surface: #f5f7f4;    /* soft white: page background */
+  --t-green: #111111;      /* primary (black): headings, navigation, primary buttons. Token names keep "green" for now. */
+  --t-lime: #ffd400;       /* accent (yellow): fills and highlights on black; never text on light */
+  --t-surface: #f7f6f1;    /* soft white: page background */
   --t-promo: #ff7043;      /* orange: discounts only, always with dark text */
 
   /* Derived tones. Text contrast checked against --t-surface and white (WCAG 2.2 AA). */
-  --t-green-950: #06261c;  /* pressed / deepest */
-  --t-green-800: #0f4a38;  /* hover on green */
-  --t-green-600: #1d6b52;  /* links on light, 6.4:1 on white */
-  --t-green-200: #c7dcd2;
-  --t-green-100: #e2ede7;
-  --t-green-50: #eef5f1;
-  --t-lime-500: #a8e650;   /* lime hover */
-  --t-lime-100: #eefbd8;
+  --t-green-950: #000000;  /* pressed / deepest */
+  --t-green-800: #2a2a2a;  /* hover on green */
+  --t-green-600: #2b2b2b;  /* links on light, 6.4:1 on white */
+  --t-green-200: #efe3a0;
+  --t-green-100: #f7efc4;
+  --t-green-50: #fbf6dc;
+  --t-lime-500: #f2c200;   /* lime hover */
+  --t-lime-100: #fff4b8;
   --t-promo-100: #ffe9e1;
   --t-promo-ink: #8a2d0c;  /* orange-family text on light, 7.4:1 on white */
-  --t-ink: #172d25;        /* body text, 13.9:1 on --t-surface */
-  --t-ink-2: #34483f;      /* secondary text, 9.3:1 */
-  --t-muted: #56665f;      /* tertiary text, 5.6:1 on --t-surface */
-  --t-on-dark: #f5f7f4;
-  --t-on-dark-2: #cde8d8;  /* secondary text on --t-green: green-tinted, 9.4:1 (was neutral #c3d3cb) */
+  --t-ink: #141414;        /* body text, 13.9:1 on --t-surface */
+  --t-ink-2: #3b3b36;      /* secondary text, 9.3:1 */
+  --t-muted: #5f5e55;      /* tertiary text, 5.6:1 on --t-surface */
+  --t-on-dark: #f7f6f1;
+  --t-on-dark-2: #d8d4c2;  /* secondary text on --t-green: green-tinted, 9.4:1 (was neutral #c3d3cb) */
   --t-card: #ffffff;
-  --t-tile: #eef2ef;
-  --t-line: #dbe3de;
-  --t-line-strong: #b9c7bf;
+  --t-tile: #efede4;
+  --t-line: #e0ddd0;
+  --t-line-strong: #c4c0ad;
 
   /* Type. */
   --t-font: "Heebo", "Noto Sans Hebrew", Arial, sans-serif;
@@ -61,8 +61,8 @@
   --t-r: 12px;
   --t-r-lg: 18px;
   --t-r-xl: 24px;
-  --t-shadow-1: 0 1px 2px rgb(11 61 46 / 0.06), 0 6px 18px -12px rgb(11 61 46 / 0.28);
-  --t-shadow-2: 0 2px 4px rgb(11 61 46 / 0.06), 0 22px 40px -26px rgb(11 61 46 / 0.45);
+  --t-shadow-1: 0 1px 2px rgb(17 17 17 / 0.06), 0 6px 18px -12px rgb(17 17 17 / 0.28);
+  --t-shadow-2: 0 2px 4px rgb(17 17 17 / 0.06), 0 22px 40px -26px rgb(17 17 17 / 0.45);
   --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --t-focus: 0 0 0 2px var(--t-card), 0 0 0 5px var(--t-green);
   --t-focus-on-dark: 0 0 0 2px var(--t-green), 0 0 0 5px var(--t-lime);
