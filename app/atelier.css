@@ -227,3 +227,7 @@ a.bl-cta { color: var(--at-ink); }
 /* Slider stage: no white frame around transparent illustrations. */
 .bl-home .dpb-stage-item { border: 0; background: transparent; box-shadow: none; }
 .bl-home .dpb-stage-item img { object-fit: contain; }
+
+/* Raster logos ship on a white box; multiply lets the tile colour show through. Light tiles only. */
+.fp-brands-page .fp-directory-logo[src$=".png"],
+.sr-wall-tile .dp-brand-wordmark[src$=".png"] { mix-blend-mode: multiply; }
