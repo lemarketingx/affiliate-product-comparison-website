@@ -50,7 +50,7 @@
    Price-tag identity: yellow and black, hard edges, hard shadows, big type.
    Concept: the bottom line. Every product is a tag, every section is numbered.
    =================================================================== */
-:root { --at-ink: #0b1f3a; --at-cta: #ff6a1a; --at-cta-hover: #e85a0c; --at-paper: #ffffff; --at-gray: #f1f3f6; --at-tint: #dbe4f0; --at-mid: #1c3f75; --at-shadow: 5px 5px 0 var(--at-ink); }
+:root { --at-ink: #111111; --at-cta: #f5c518; --at-cta-hover: #dcae00; --at-paper: #ffffff; --at-gray: #eceef0; --at-tint: #dfe2e6; --at-mid: #b87333; --at-shadow: 5px 5px 0 var(--at-ink); }
 body { background: var(--at-paper); }
 
 /* Hero slab */
@@ -67,7 +67,7 @@ body { background: var(--at-paper); }
 .bl-home .tc-hero2 h1 .t-swoosh { display: none; }
 .bl-home .tc-hero2 h1 > span:first-child { animation: at-rise 480ms var(--ease-out) 60ms both; }
 @keyframes at-bar { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
-.bl-home .tc-hero-lead { color: #dbe4f0; font-weight: 500; font-size: clamp(16px, 1.5vw, 20px); max-width: 46ch; animation: at-rise 480ms var(--ease-out) 380ms both; }
+.bl-home .tc-hero-lead { color: var(--t-green-100); font-weight: 500; font-size: clamp(16px, 1.5vw, 20px); max-width: 46ch; animation: at-rise 480ms var(--ease-out) 380ms both; }
 .bl-home .tc-hero-cta { animation: at-rise 480ms var(--ease-out) 460ms both; }
 .bl-home .tc-hero-cta .t-btn { border-radius: 6px; border: 3px solid var(--at-cta); box-shadow: 4px 4px 0 rgb(0 0 0 / 0.35); font-weight: 800;
   transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms ease; }
@@ -76,7 +76,7 @@ body { background: var(--at-paper); }
 .bl-home .tc-hero-cta .t-btn.is-ghost { background: transparent; color: #fff !important; border-color: #fff; }
 .bl-home .tc-hero-cta .t-btn.is-ghost:hover { background: rgb(255 255 255 / 0.12); }
 .bl-home .tc-hero-cta .t-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 rgb(0 0 0 / 0.35); }
-.bl-home .tc-collage { background: #14335f; border-radius: 6px; }
+.bl-home .tc-collage { background: var(--t-green-800); border-radius: 6px; }
 .bl-home .tc-collage-item { border: 3px solid #fff; border-radius: 6px; background: #fff; animation: at-settle 520ms var(--ease-out) both; }
 .bl-home .tc-collage-item.is-0 { animation-delay: 200ms; } .bl-home .tc-collage-item.is-1 { animation-delay: 280ms; }
 .bl-home .tc-collage-item.is-2 { animation-delay: 360ms; } .bl-home .tc-collage-item.is-3 { animation-delay: 440ms; }
