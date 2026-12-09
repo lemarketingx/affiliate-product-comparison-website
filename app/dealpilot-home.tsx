@@ -81,19 +81,19 @@ async function HomeCollections({ ranked, live }: {
     ranked.filter(p => {const b = brandOf(p); return b && slugs.includes(b.slug) && imageOf(p);})
       .slice(0, 3).map(p => p.image!).filter(Boolean);
   const slides: PromoSlide[] = [];
-  if (live.has("tech")) slides.push({key:"tech-brands",eyebrow:"מותגים שעושים את ההבדל",title:"טכנולוגיה עם שם מוכר.",subtitle:"מטענים, אביזרי מחשב ומוצרי סלולר של מותגים מזוהים מהקטלוג שלנו.",notice:"זהו אוסף מוצרים, לא מבצע עם הנחה מובטחת.",label:"גלו מותגי טכנולוגיה",href:"/categories/tech",external:false,tone:"midnight",images:imagesFor(["ugreen","baseus","anker","xiaomi"])});
-  if (live.has("home")) slides.push({key:"smart-home",eyebrow:"חיים חכמים יותר",title:"מחדשים את הבית, חכם.",subtitle:"מוצרי בית חכם ומותגי ניקיון מוכרים, עם בדיקת עלות לפני הקנייה.",notice:"המחיר, המשלוח והזמינות הסופיים מוצגים בקופה.",label:"למותגים לבית",href:"/categories/home",external:false,tone:"emerald",images:imagesFor(["dreame","roborock","reolink","yeelight"])});
+  if (live.has("tech")) slides.push({key:"tech-brands",eyebrow:"מותגים שעושים את ההבדל",title:"טכנולוגיה עם שם מוכר.",subtitle:"מטענים, אביזרי מחשב ומוצרי סלולר של מותגים מזוהים מהקטלוג שלנו.",notice:"זהו אוסף מוצרים, לא מבצע עם הנחה מובטחת.",label:"גלו מותגי טכנולוגיה",href:"/categories/tech",external:false,tone:"midnight",images:["charger","cable","powerbank"].map(stageImg)});
+  if (live.has("home")) slides.push({key:"smart-home",eyebrow:"חיים חכמים יותר",title:"מחדשים את הבית, חכם.",subtitle:"מוצרי בית חכם ומותגי ניקיון מוכרים, עם בדיקת עלות לפני הקנייה.",notice:"המחיר, המשלוח והזמינות הסופיים מוצגים בקופה.",label:"למותגים לבית",href:"/categories/home",external:false,tone:"emerald",images:["robot-vacuum","camera","smart-bulb"].map(stageImg)});
   // More slides from real catalog state. No discount or saving is ever claimed; counts come from the store.
   const ksp = await getOfferFacets({});
   if (ksp.total > 0) {
-    slides.push({key:"il",eyebrow:"קונים בישראל",title:"מוצרים מחנות בארץ, בלי לחכות למשלוח מרחוק.",subtitle:`${ksp.total.toLocaleString("he-IL")} מוצרים מ־KSP, עם סינון לפי קטגוריה, מותג ותקציב.`,notice:"המחיר, המשלוח והזמינות נקבעים בחנות.",label:"לקטלוג הישראלי",href:"/deals?market=il",external:false,tone:"ruby",images:[],badge:"IL"});
-    slides.push({key:"budget",eyebrow:"לפי תקציב",title:"יודעים כמה רוצים להוציא? מתחילים משם.",subtitle:"עד ₪100, ₪100–300, ₪300–1,000 או מעל. בלחיצה אחת.",notice:"זהו סינון לפי מחיר, לא הצעה מיוחדת.",label:"לסינון לפי תקציב",href:"/deals?market=il&max=100",external:false,tone:"festival",images:[],badge:"₪"});
+    slides.push({key:"il",eyebrow:"קונים בישראל",title:"מוצרים מחנות בארץ, בלי לחכות למשלוח מרחוק.",subtitle:`${ksp.total.toLocaleString("he-IL")} מוצרים מ־KSP, עם סינון לפי קטגוריה, מותג ותקציב.`,notice:"המחיר, המשלוח והזמינות נקבעים בחנות.",label:"לקטלוג הישראלי",href:"/deals?market=il",external:false,tone:"ruby",images:["powerbank","charger","speaker"].map(stageImg),badge:"IL"});
+    slides.push({key:"budget",eyebrow:"לפי תקציב",title:"יודעים כמה רוצים להוציא? מתחילים משם.",subtitle:"עד ₪100, ₪100–300, ₪300–1,000 או מעל. בלחיצה אחת.",notice:"זהו סינון לפי מחיר, לא הצעה מיוחדת.",label:"לסינון לפי תקציב",href:"/deals?market=il&max=100",external:false,tone:"festival",images:["earbuds","cable","smart-bulb"].map(stageImg),badge:"₪"});
   }
   if (ksp.sale > 0) slides.push({key:"sale",eyebrow:"מוצרים במבצע",title:"מוצרים שהמחיר שלהם ירד בחנות.",subtitle:`${ksp.sale.toLocaleString("he-IL")} מוצרים מסומנים במבצע כרגע בקטלוג הישראלי.`,notice:"המבצע והמחיר הקובע מוצגים בחנות.",label:"למוצרים במבצע",href:"/deals?market=il&sale=1",external:false,tone:"midnight",images:[],badge:"%"});
-  slides.push({key:"brands",eyebrow:"קיר המותגים",title:"מה כל מותג מוכר? לוחצים ורואים.",subtitle:"מותגים מ־KSP ומ־AliExpress במקום אחד, עם סינון לפי קטגוריה.",notice:"לוגואים לזיהוי בלבד, ללא קשר או שיוך למותגים.",label:"לקיר המותגים",href:"/brands",external:false,tone:"emerald",images:[],badge:"A–Z"});
+  slides.push({key:"brands",eyebrow:"קיר המותגים",title:"מה כל מותג מוכר? לוחצים ורואים.",subtitle:"מותגים מ־KSP ומ־AliExpress במקום אחד, עם סינון לפי קטגוריה.",notice:"לוגואים לזיהוי בלבד, ללא קשר או שיוך למותגים.",label:"לקיר המותגים",href:"/brands",external:false,tone:"emerald",images:["headphones","smartwatch","speaker"].map(stageImg),badge:"A–Z"});
   // Evergreen slide so the hero never renders empty (the dated 11.11 slide ended 2026-11-19
   // and left a blank hero whenever no category was live). Makes no offer or price claim.
-  if (!slides.length) slides.push({key:"catalog",eyebrow:"קונים בישראל או מחו״ל",title:"מותגים שאתם מכירים. בודקים לפני שקונים.",subtitle:"מוצרים ממותגים מוכרים, עם מחיר מהספק, זמן הבדיקה שלו והערכת מס יבוא לישראל.",notice:"זהו אוסף מוצרים, לא מבצע. המחיר והמשלוח הסופיים מוצגים בקופה של AliExpress.",label:"לכל המוצרים",href:"/deals",external:false,tone:"midnight",images:imagesFor(["ugreen","baseus","anker","xiaomi"])});
+  if (!slides.length) slides.push({key:"catalog",eyebrow:"קונים בישראל או מחו״ל",title:"מותגים שאתם מכירים. בודקים לפני שקונים.",subtitle:"מוצרים ממותגים מוכרים, עם מחיר מהספק, זמן הבדיקה שלו והערכת מס יבוא לישראל.",notice:"זהו אוסף מוצרים, לא מבצע. המחיר והמשלוח הסופיים מוצגים בקופה של AliExpress.",label:"לכל המוצרים",href:"/deals",external:false,tone:"midnight",images:["charger","cable","powerbank"].map(stageImg)});
   return <div className="bl-wrap dpb-hero-shell"><CampaignCarousel slides={slides}/></div>;
 }
 
@@ -196,20 +196,17 @@ function heroPicks(items: CatalogItem[], n: number, skip = 0) {
   return out.slice(skip, skip + n);
 }
 
+/** Decorative generic product illustrations (AI-generated, unbranded; see docs/BRAND-ASSETS.md). Not listings: no links, no prices. */
+const stageImg = (n: string) => `/media/products/${n}.webp`;
+
 async function HeroCollage({ data }: { data: HomeCatalogData }) {
-  const { items } = await data;
-  // Category tiles instead of product photos: no copied listing images, only real counts from our catalog.
-  const tiles = groups.map((g) => ({ g, n: items.filter((p) => { const b = brandOf(p); return b && (g.brands as readonly string[]).includes(b.slug); }).length }))
-    .filter((t) => t.n > 0).slice(0, 4);
-  if (!tiles.length) return <div className="tc-collage is-empty" aria-hidden="true"><span className="tc-collage-mark"><BrandSymbol size={88}/></span></div>;
-  return <div className="tc-collage tc-tiles" data-count={tiles.length}>
-    {tiles.map(({ g, n }, i) => { const Icon = g.icon; return (
-      <Link key={g.key} href={"/categories/" + g.key} className={"tc-tile is-" + i}>
-        <Icon size={34} strokeWidth={1.75} aria-hidden="true"/>
-        <strong>{g.label}</strong>
-        <span>{g.sub}</span>
-        <em>{n.toLocaleString("he-IL")} מוצרים</em>
-      </Link>); })}
+  await data;
+  const picks = ["earbuds", "headphones", "smartwatch", "speaker", "charger"];
+  return <div className="tc-collage tc-stage" aria-hidden="true">
+    {picks.map((n, i) => (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img key={n} className={"tc-stage-item is-" + i} src={stageImg(n)} alt="" width={450} height={450} loading={i === 1 ? "eager" : "lazy"} decoding="async"/>
+    ))}
   </div>;
 }
 

@@ -119,3 +119,6 @@ Identification only, no affiliation implied. Files unmodified.
 | Nokia | `nokia.svg` | mark | Simple Icons 15.22.0 (current) (`icons/nokia.svg`) | CC0-1.0 | Nokia's trademark |
 | Honor | `honor.svg` | mark | Simple Icons 15.22.0 (current) (`icons/honor.svg`) | CC0-1.0 | Honor's trademark |
 | Fitbit | `fitbit.svg` | mark | Simple Icons 15.22.0 (current) (`icons/fitbit.svg`) | CC0-1.0 | Fitbit's trademark |
+
+## 2026-12-09 batch
+Owner-supplied archive (logos and generic product pictures). Full source table with URLs and licence notes: `docs/BRAND-ASSETS-2026-12-09-sources.md`. Official-site files carry no separate reuse licence; they identify the brand only. Product pictures in `public/media/products/` are AI-generated generic illustrations, not products sold on the site; they are decorative and never link to a listing.
