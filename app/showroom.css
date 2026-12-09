@@ -685,7 +685,7 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
   padding: 22px; gap: 14px; border-radius: 12px; background: #fff; color: #17251f;
   max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
 }
-.dp-consent-heading { display: flex; justify-content: space-between; align-items: center; color: #111111; }
+.dp-consent-heading { display: flex; justify-content: space-between; align-items: center; color: #0b1f3a; }
 .dp-consent-brand { font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
 .dp-consent-panel h2 { margin: 0; font-size: 18px; line-height: 1.4; }
 .dp-consent-panel p { font-size: 14px; line-height: 1.65; }
@@ -694,11 +694,11 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .dp-consent-option { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .dp-consent-option small { display: block; color: #52645a; font-size: 12px; }
 .dp-consent-option span { font-size: 12px; color: #52645a; white-space: nowrap; }
-.dp-consent-option input { width: 22px; height: 22px; min-height: 0; flex-shrink: 0; accent-color: #111111; }
+.dp-consent-option input { width: 22px; height: 22px; min-height: 0; flex-shrink: 0; accent-color: #0b1f3a; }
 .dp-consent-panel .dp-consent-note { color: #52645a; font-size: 12px; }
-.dp-consent-more { color: #111111; font-size: 13px; text-decoration: underline; width: fit-content; }
+.dp-consent-more { color: #0b1f3a; font-size: 13px; text-decoration: underline; width: fit-content; }
 .dp-consent-panel .dp-consent-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.dp-consent-panel .dp-consent-actions button { min-height: 46px; min-width: 0; padding: 8px 5px; border: 1px solid #111111; border-radius: 6px; background: #111111; color: #fff; font-size: 13px; line-height: 1.4; }
+.dp-consent-panel .dp-consent-actions button { min-height: 46px; min-width: 0; padding: 8px 5px; border: 1px solid #0b1f3a; border-radius: 6px; background: #0b1f3a; color: #fff; font-size: 13px; line-height: 1.4; }
 .dp-consent-panel .dp-consent-actions button:hover { background: #176047; }
 .dp-consent-panel :is(summary, input, a):focus-visible { outline: 2px solid #176047; outline-offset: 3px; }
 @media (max-width: 719px) {

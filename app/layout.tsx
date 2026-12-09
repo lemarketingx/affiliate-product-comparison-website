@@ -34,7 +34,7 @@ export default function RootLayout({
   return (
     <html lang="he" dir="rtl">
       <head>
-        <meta name="theme-color" content="#111111" />
+        <meta name="theme-color" content="#0b1f3a" />
         {/* The page h1 is the LCP element: fetch its bold Hebrew face with the HTML, not after the CSS. */}
         <link rel="preload" href="/fonts/heebo/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>

@@ -27,6 +27,8 @@ import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { productsCount } from "../lib/dealpilot/copy";
+import { buildBrandDirectory } from "../lib/dealpilot/brand-directory";
+import { getOfferFacets } from "../lib/providers/server";
 import { HomePromotions } from "./promotion-products";
 import { PathThumbs } from "./path-thumbs";
 import { HomeFit, HomeFitChips } from "./fit/home-fit";
@@ -94,14 +96,16 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
 
 async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; usdRate: HomeData["usdRate"]; middle?: React.ReactNode }) {
   const { items, brandCounts, available, byCount } = await data;
+  // The brand wall lists brands from both sources: the AliExpress catalog and KSP offers.
+  const wall = buildBrandDirectory(brandCounts, (await getOfferFacets({})).brand);
   // Technology first (owner decision 2026-12-06), best sellers first inside each group.
   const ranked = techFirst([...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0)));
   const featured = ranked.slice(0, 8);
   const live = liveCategorySlugs(items);
 
   // Moving strip: only brands with listed products, and the provider's best sellers.
-  const logoItems: MarqueeItem[] = available.map((b) => ({
-    key: b.slug, href: "/brands/" + b.slug, label: b.name + " - " + brandCounts.get(b.slug) + " מוצרים",
+  const logoItems: MarqueeItem[] = wall.map((b) => ({
+    key: b.slug, href: "/brands/" + b.slug, label: b.name + " - " + b.total + " מוצרים",
     node: <BrandLogo slug={b.slug} name={b.name} />,
   }));
   const sellerItems: MarqueeItem[] = ranked.filter((p) => p.image && (p.orders ?? 0) > 0).slice(0, 12).map((p) => ({
@@ -144,9 +148,9 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
       ) : <div className="bl-empty-note">ממתינים למוצרים ממותגים שעברו בדיקה.</div>}
     </section>
     <section className="bl-wrap dpb-brands" aria-labelledby="dpb-brands-title">
-      <div className="bl-section-head"><div><h2 id="dpb-brands-title">המותגים שאתם מכירים</h2><p>מוצרים שמזוהים עם מותגים מוכרים ב־AliExpress. מוכר מורשה ומקוריות טרם אומתו.</p></div><Link href="/brands" className="bl-more">לעמוד המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
-      {available.length ? <div className="dpb-logo-grid">{available.slice(0,12).map(b =>
-        <Link className="dpb-logo-tile" key={b.slug} href={"/brands/"+b.slug} aria-label={b.name + " - " + productsCount(brandCounts.get(b.slug) ?? 0)}><BrandLogo slug={b.slug} name={b.name}/><small aria-hidden="true">{productsCount(brandCounts.get(b.slug) ?? 0)}</small></Link>
+      <div className="bl-section-head"><div><h2 id="dpb-brands-title">המותגים שאתם מכירים</h2><p>מותגים מחנויות בישראל (KSP) ומחו״ל (AliExpress). לוחצים על מותג ורואים את כל המוצרים שלו. מוכר מורשה ומקוריות טרם אומתו.</p></div><Link href="/brands" className="bl-more">לעמוד המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
+      {wall.length ? <div className="dpb-logo-grid">{wall.slice(0,18).map(b =>
+        <Link className="dpb-logo-tile" key={b.slug} href={"/brands/"+b.slug} aria-label={b.name + " - " + productsCount(b.total)}><BrandLogo slug={b.slug} name={b.name}/><small aria-hidden="true">{productsCount(b.total)}</small></Link>
       )}</div> : <div className="bl-empty-note">הקטלוג הממותג מתרענן. נציג רק מוצרים שעברו סינון.</div>}
     </section>
     <HomeMarquee label="מותגים ומוצרים נמכרים בקטלוג (נתוני מכירות של הספק)" rows={[{ key: "brands", items: logoItems }, { key: "sellers", items: sellerItems, reverse: true }]}/>
