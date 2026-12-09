@@ -177,14 +177,26 @@ a.bl-cta { color: var(--at-ink); }
 @media (prefers-reduced-motion: reduce) { .bl-cta, .sr-brand-chip, .fp-tabs button { transition: none; } .bl-cta:active { transform: none; } }
 
 /* ===== Brand wall: category filter, source counts ===== */
-.at-cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
-.at-cat-chips a { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; padding: 6px 14px; border: 2px solid var(--at-ink); border-radius: 6px; background: #fff; color: var(--at-ink); font-weight: 800; text-decoration: none;
-  transition: transform 160ms var(--ease-out), background-color 160ms ease; }
-.at-cat-chips a span { font: 700 12px/1 "IBM Plex Mono", ui-monospace, monospace; padding: 3px 6px; border-radius: 4px; background: var(--at-gray); }
-.at-cat-chips a[aria-current="true"] { background: var(--at-ink); color: #fff; }
-.at-cat-chips a[aria-current="true"] span { background: rgb(255 255 255 / 0.18); }
-@media (hover: hover) and (pointer: fine) { .at-cat-chips a:hover { background: var(--at-tint); } .at-cat-chips a[aria-current="true"]:hover { background: var(--at-ink); } }
+.at-cat-chips { display: flex; gap: 8px; margin: 20px 0 24px; padding: 4px 2px 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.at-cat-chips::-webkit-scrollbar { display: none; }
+@media (min-width: 900px) { .at-cat-chips { flex-wrap: wrap; overflow: visible; padding-bottom: 4px; } }
+.at-cat-chips a { position: relative; flex: none; scroll-snap-align: start; display: inline-flex; gap: 10px; align-items: center; min-height: 44px; padding: 0 8px 0 16px; border: 1px solid #cfd3d9; border-radius: 999px; background: #fff; color: var(--at-ink); font-size: 15px; font-weight: 700; line-height: 1; text-decoration: none; box-shadow: 0 1px 0 rgb(17 17 17 / 0.04);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, color 160ms ease; }
+.at-chip-count { min-width: 28px; padding: 5px 8px; border-radius: 999px; background: var(--at-gray); font: 700 12px/1 "IBM Plex Mono", ui-monospace, monospace; text-align: center; transition: background-color 160ms ease, color 160ms ease; }
+.at-cat-chips a[aria-current="true"] { background: var(--at-ink); border-color: var(--at-ink); color: #fff; box-shadow: 0 6px 16px rgb(17 17 17 / 0.22); }
+.at-cat-chips a[aria-current="true"] .at-chip-count { background: var(--at-cta); color: var(--at-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .at-cat-chips a:hover { transform: translateY(-1px); border-color: var(--at-ink); box-shadow: 0 6px 14px rgb(17 17 17 / 0.12); }
+  .at-cat-chips a[aria-current="true"]:hover { box-shadow: 0 8px 18px rgb(17 17 17 / 0.28); }
+}
 .at-cat-chips a:active { transform: scale(0.97); }
+.at-cat-chips a:focus-visible { outline: 3px solid var(--at-cta); outline-offset: 2px; box-shadow: 0 0 0 5px var(--at-ink); }
+.at-cat-chips a[data-busy="true"] .at-chip-count { color: transparent; position: relative; }
+.at-cat-chips a[data-busy="true"] .at-chip-count::after { content: ""; position: absolute; inset: 0; margin: auto; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--at-ink); border-top-color: transparent; animation: at-chip-spin 700ms linear infinite; }
+@keyframes at-chip-spin { to { transform: rotate(360deg); } }
+.at-chip-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.fp-brands-page .fp-brand-grid { transition: opacity 180ms ease; }
+.fp-brands-page:has(.at-cat-chips[data-pending="true"]) .fp-brand-grid { opacity: 0.45; }
 .at-brand-sells { margin: 22px 0 8px; }
 .at-brand-sells h2 { font-weight: 900; margin: 0 0 4px; }
 .at-brand-sells p { margin: 0; color: var(--t-muted); }
@@ -193,7 +205,7 @@ a.bl-cta { color: var(--at-ink); }
   transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .fp-brands-page .fp-brand-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--at-ink); } }
 .fp-brands-page .fp-brand-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--at-ink); }
-@media (prefers-reduced-motion: reduce) { .at-cat-chips a, .fp-brands-page .fp-brand-card { transition: none; } .fp-brands-page .fp-brand-card:hover, .fp-brands-page .fp-brand-card:active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .at-cat-chips a, .fp-brands-page .fp-brand-card { transition: none; } .at-cat-chips a:hover, .at-cat-chips a:active { transform: none; } .at-cat-chips a[data-busy="true"] .at-chip-count::after { animation: none; } .fp-brands-page .fp-brand-card:hover, .fp-brands-page .fp-brand-card:active { transform: none; } }
 
 /* Quick budget chips in the Israel catalog filters */
 .tc-budget { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
@@ -231,3 +243,39 @@ a.bl-cta { color: var(--at-ink); }
 /* Raster logos ship on a white box; multiply lets the tile colour show through. Light tiles only. */
 .fp-brands-page .fp-directory-logo[src$=".png"],
 .sr-wall-tile .dp-brand-wordmark[src$=".png"] { mix-blend-mode: multiply; }
+
+/* ---------- Brand tiles (home wall and brands page): modern card, press and loading feedback ---------- */
+.fp-brands-page .fp-brand-card,
+.bl-home .dpb-logo-tile, .sr-home .dpb-logo-tile, .dpb-logo-tile {
+  position: relative; overflow: hidden; isolation: isolate;
+  border: 1px solid #dfe3e8; border-radius: 18px; background: #fff;
+  box-shadow: 0 1px 2px rgb(17 17 17 / 0.05), 0 8px 20px -14px rgb(17 17 17 / 0.28);
+  transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out), border-color 180ms ease;
+}
+.fp-brands-page .fp-brand-card { min-height: 176px; padding: 18px 16px 16px; display: grid; grid-template-rows: 64px auto auto; justify-items: center; align-content: center; gap: 8px; text-align: center; }
+.fp-brands-page .fp-brand-card-logo { width: 100%; height: 64px; border-radius: 12px; background: var(--at-gray); display: grid; place-items: center; padding: 0 14px; transition: background-color 180ms ease; }
+.fp-brands-page .fp-brand-card .fp-directory-logo { max-height: 34px; max-width: 100%; }
+.fp-brands-page .fp-brand-card-name { text-align: center; font-size: 17px; font-weight: 800; color: var(--at-ink); }
+.fp-brands-page .fp-brand-card .at-brand-sources { justify-content: center; }
+.fp-brands-page .fp-brand-card .at-brand-sources span { padding: 3px 8px; border-radius: 999px; background: var(--at-gray); font-weight: 700; }
+.at-card-arrow { position: absolute; top: 12px; inset-inline-start: 12px; padding: 4px; width: 26px; height: 26px; border-radius: 999px; background: var(--at-ink); color: var(--at-cta); opacity: 0; transform: translate(4px, 4px) scale(0.9); transition: opacity 180ms ease, transform 180ms var(--ease-out); }
+@media (hover: none) { .at-card-arrow { opacity: 0.9; transform: none; } }
+.bl-home .dpb-logo-tile, .sr-home .dpb-logo-tile, .dpb-logo-tile { min-height: 96px; }
+@media (hover: hover) and (pointer: fine) {
+  .fp-brands-page .fp-brand-card:hover, .bl-home .dpb-logo-tile:hover, .sr-home .dpb-logo-tile:hover, .dpb-logo-tile:hover {
+    transform: translateY(-3px); border-color: var(--at-ink); box-shadow: 0 2px 4px rgb(17 17 17 / 0.06), 0 18px 30px -16px rgb(17 17 17 / 0.4); }
+  .fp-brands-page .fp-brand-card:hover .at-card-arrow { opacity: 1; transform: none; }
+  .fp-brands-page .fp-brand-card:hover .fp-brand-card-logo { background: var(--at-tint); }
+}
+.fp-brands-page .fp-brand-card:active, .bl-home .dpb-logo-tile:active, .sr-home .dpb-logo-tile:active, .dpb-logo-tile:active { transform: scale(0.97); transition-duration: 90ms; }
+.fp-brands-page .fp-brand-card:focus-visible, .dpb-logo-tile:focus-visible { outline: 3px solid var(--at-cta); outline-offset: 2px; box-shadow: 0 0 0 5px var(--at-ink); }
+/* Loading mark: a gold bar sweeps along the card bottom from the click until the next page arrives. */
+.at-link-pending { position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: var(--at-cta); transform: scaleX(0); transform-origin: right; opacity: 0; pointer-events: none; }
+.at-link-pending[data-pending="true"] { opacity: 1; animation: at-pending-bar 1.1s var(--ease-out) infinite; }
+@keyframes at-pending-bar { 0% { transform: scaleX(0); transform-origin: right; } 55% { transform: scaleX(1); transform-origin: right; } 56% { transform: scaleX(1); transform-origin: left; } 100% { transform: scaleX(0); transform-origin: left; } }
+.fp-brand-card:has([data-pending="true"]), .dpb-logo-tile:has([data-pending="true"]) { border-color: var(--at-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .fp-brands-page .fp-brand-card, .dpb-logo-tile, .at-card-arrow { transition: none; }
+  .fp-brands-page .fp-brand-card:hover, .dpb-logo-tile:hover, .fp-brands-page .fp-brand-card:active, .dpb-logo-tile:active { transform: none; }
+  .at-link-pending[data-pending="true"] { animation: none; transform: none; }
+}
