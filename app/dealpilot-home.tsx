@@ -198,13 +198,18 @@ function heroPicks(items: CatalogItem[], n: number, skip = 0) {
 
 async function HeroCollage({ data }: { data: HomeCatalogData }) {
   const { items } = await data;
-  const picks = heroPicks(items, 5);
-  if (!picks.length) return <div className="tc-collage is-empty" aria-hidden="true"><span className="tc-collage-mark"><BrandSymbol size={88}/></span></div>;
-  return <div className="tc-collage" data-count={picks.length}>
-    {picks.map((p, i) => <Link key={p.id} href={"/products/" + p.id} className={"tc-collage-item is-" + i} aria-label={productDisplayTitle(p.title, brandOf(p)?.name ?? null)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={thumbUrl(p.image!, i === 0 ? 640 : 350)} alt="" loading={i === 0 ? "eager" : "lazy"} decoding="async" referrerPolicy="no-referrer"/>
-    </Link>)}
+  // Category tiles instead of product photos: no copied listing images, only real counts from our catalog.
+  const tiles = groups.map((g) => ({ g, n: items.filter((p) => { const b = brandOf(p); return b && (g.brands as readonly string[]).includes(b.slug); }).length }))
+    .filter((t) => t.n > 0).slice(0, 4);
+  if (!tiles.length) return <div className="tc-collage is-empty" aria-hidden="true"><span className="tc-collage-mark"><BrandSymbol size={88}/></span></div>;
+  return <div className="tc-collage tc-tiles" data-count={tiles.length}>
+    {tiles.map(({ g, n }, i) => { const Icon = g.icon; return (
+      <Link key={g.key} href={"/categories/" + g.key} className={"tc-tile is-" + i}>
+        <Icon size={34} strokeWidth={1.75} aria-hidden="true"/>
+        <strong>{g.label}</strong>
+        <span>{g.sub}</span>
+        <em>{n.toLocaleString("he-IL")} מוצרים</em>
+      </Link>); })}
   </div>;
 }
 

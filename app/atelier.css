@@ -201,3 +201,16 @@ a.bl-cta { color: var(--at-ink); }
 .tc-budget-chip[aria-current="true"] { background: var(--at-cta); }
 .tc-budget-chip:active { transform: scale(0.97); }
 @media (hover: hover) and (pointer: fine) { .tc-budget-chip:hover { background: var(--at-tint); } .tc-budget-chip[aria-current="true"]:hover { background: var(--at-cta-hover); } }
+
+/* Hero: category tiles in place of product photos (no copied listing images). */
+.bl-home .tc-collage.tc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px; aspect-ratio: auto; min-height: 308px; background: var(--t-tile); }
+.bl-home .tc-tile { position: static; grid-area: auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; min-height: 120px; background: #fff; border: 2px solid var(--at-ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--at-ink); color: var(--at-ink); text-decoration: none; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); animation: at-settle 520ms var(--ease-out) both; }
+.bl-home .tc-tile svg { color: var(--at-mid); margin-bottom: auto; }
+.bl-home .tc-tile strong { font-size: 18px; line-height: 1.2; }
+.bl-home .tc-tile span { font-size: 13px; color: var(--t-ink-2); }
+.bl-home .tc-tile em { font-style: normal; font-weight: 700; font-size: 13px; font-family: var(--font-mono, ui-monospace, monospace); }
+.bl-home .tc-tile.is-0 { animation-delay: 200ms; } .bl-home .tc-tile.is-1 { animation-delay: 280ms; } .bl-home .tc-tile.is-2 { animation-delay: 360ms; } .bl-home .tc-tile.is-3 { animation-delay: 440ms; }
+.bl-home .tc-tile:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .bl-home .tc-tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--at-ink); } }
+@media (prefers-reduced-motion: reduce) { .bl-home .tc-tile { animation: none; transition: none; } }
+.bl-home .tc-collage.tc-tiles { grid-template-rows: none; grid-auto-rows: minmax(130px, 1fr); align-content: center; height: auto; max-height: 340px; }
