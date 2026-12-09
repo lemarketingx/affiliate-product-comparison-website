@@ -17,6 +17,7 @@ import { PublicShell } from "./public-shell";
 import BrandLogo from "./brand-logo";
 import CampaignCarousel, { type PromoSlide } from "./campaign-carousel";
 import { ProductCard } from "./product-card";
+import { LinkPending } from "./link-pending";
 import HomeMarquee, { type MarqueeItem } from "./home-marquee";
 import { thumbUrl } from "../lib/dealpilot/thumb";
 import { techFirst } from "../lib/aliexpress/catalog-view";
@@ -158,7 +159,7 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
     <section className="bl-wrap dpb-brands" aria-labelledby="dpb-brands-title">
       <div className="bl-section-head"><div><h2 id="dpb-brands-title">המותגים שאתם מכירים</h2><p>מותגים מחנויות בישראל (KSP) ומחו״ל (AliExpress). לוחצים על מותג ורואים את כל המוצרים שלו. מוכר מורשה ומקוריות טרם אומתו.</p></div><Link href="/brands" className="bl-more">לעמוד המותגים <ArrowUpLeft size={16} aria-hidden="true"/></Link></div>
       {wall.length ? <div className="dpb-logo-grid">{wall.slice(0,18).map(b =>
-        <Link className="dpb-logo-tile" key={b.slug} href={"/brands/"+b.slug} aria-label={b.name + " - " + productsCount(b.total)}><BrandLogo slug={b.slug} name={b.name}/><small aria-hidden="true">{productsCount(b.total)}</small></Link>
+        <Link className="dpb-logo-tile" key={b.slug} href={"/brands/"+b.slug} aria-label={b.name + " - " + productsCount(b.total)}><BrandLogo slug={b.slug} name={b.name}/><small aria-hidden="true">{productsCount(b.total)}</small><LinkPending/></Link>
       )}</div> : <div className="bl-empty-note">הקטלוג הממותג מתרענן. נציג רק מוצרים שעברו סינון.</div>}
     </section>
     <HomeMarquee label="מותגים ומוצרים נמכרים בקטלוג (נתוני מכירות של הספק)" rows={[{ key: "brands", items: logoItems }, { key: "sellers", items: sellerItems, reverse: true }]}/>

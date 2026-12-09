@@ -587,8 +587,8 @@ a.bl-card-brand:hover .dp-brand-name { color: var(--dp-brand-accent, #334155); }
 .bl-marquee-row { overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
           mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.bl-marquee-belt { display: flex; width: max-content; animation: bl-marquee 48s linear infinite; will-change: transform; }
-.bl-marquee-row.is-reverse .bl-marquee-belt { animation-direction: reverse; animation-duration: 60s; }
+.bl-marquee-belt { display: flex; width: max-content; animation: bl-marquee var(--bl-dur, 80s) linear infinite; will-change: transform; }
+.bl-marquee-row.is-reverse .bl-marquee-belt { animation-direction: reverse; }
 /* WCAG 2.2.2: hovering, focusing or the pause button stops the motion. */
 .bl-marquee:hover .bl-marquee-belt, .bl-marquee:focus-within .bl-marquee-belt, .bl-marquee.is-paused .bl-marquee-belt { animation-play-state: paused; }
 .bl-marquee-track { display: flex; gap: 12px; margin: 0; padding: 0 6px; list-style: none; }

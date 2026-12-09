@@ -7,7 +7,8 @@ import { isTcSlug, tcCategory } from "../../lib/providers/taxonomy";
 import { PublicShell } from "../public-shell";
 import BrandLogo from "../brand-logo";
 import { BrandCategoryChips } from "../brand-category-chips";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, ArrowUpLeft } from "lucide-react";
+import { LinkPending } from "../link-pending";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "מותגים מוכרים בישראל ומחו״ל | תכל׳ס", alternates: { canonical: "/brands" }, description: "מוצרים של מותגים מזוהים בחנויות בישראל (KSP) ומחו״ל (AliExpress). בוחרים מותג ורואים את כל המוצרים שלו, לפי קטגוריה." };
 
@@ -43,6 +44,8 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
           {b.kspCount > 0 && <span>{b.kspCount.toLocaleString("he-IL")} ב־KSP</span>}
           {b.aliCount > 0 && <span>{b.aliCount.toLocaleString("he-IL")} ב־AliExpress</span>}
         </small>
+        <ArrowUpLeft className="at-card-arrow" size={18} aria-hidden="true" />
+        <LinkPending />
       </Link>)}
     </div> : <div className="fp-empty"><h2>אין כרגע מותגים בקטגוריה הזו</h2><p>נסו קטגוריה אחרת, או <Link href="/brands">חזרו לכל המותגים</Link>.</p></div>}
     <p className="fp-fine">מוצגים רק מותגים שיש להם כרגע מוצרים בקטלוג. מחיר סופי, משלוח וזמינות נקבעים בחנות.</p>

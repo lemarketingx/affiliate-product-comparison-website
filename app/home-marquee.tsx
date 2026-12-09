@@ -4,13 +4,22 @@
 // pause control WCAG 2.2.2 asks for. Reduced motion: no motion, the strip scrolls.
 import Link from "next/link";
 import { Pause, Play } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 export type MarqueeItem = { key: string; href: string; label: string; node: ReactNode };
 
 /** Seller pills have a 64px image and text, so 12 span a full desktop width.
  * Avoid doubling the image-heavy sellers row when exactly 12 items exist. */
 const MIN_PER_TRACK = 12;
+
+/** Constant calm speed whatever the number of items: seconds per item, so a longer
+ * strip never runs faster. Brand tiles are 168px wide, seller pills about 250px. */
+const SECONDS_PER_ITEM = { brands: 6.5, sellers: 9 } as const;
+function beltSeconds(count: number, key: string, reverse?: boolean) {
+  const reps = Math.max(1, Math.ceil(MIN_PER_TRACK / count));
+  const per = key === "sellers" ? SECONDS_PER_ITEM.sellers : SECONDS_PER_ITEM.brands;
+  return Math.round(Math.max(60, reps * count * per * (reverse ? 1.2 : 1)));
+}
 
 function Track({ items, copy }: { items: MarqueeItem[]; copy?: boolean }) {
   const reps = Math.max(1, Math.ceil(MIN_PER_TRACK / items.length));
@@ -41,7 +50,7 @@ export default function HomeMarquee({ rows, label }: { rows: { key: string; item
     <section className={"bl-marquee" + (paused ? " is-paused" : "")} aria-label={label}>
       {live.map((r) => (
         <div className={"bl-marquee-row" + (r.reverse ? " is-reverse" : "")} key={r.key} data-row={r.key}>
-          <div className="bl-marquee-belt">
+          <div className="bl-marquee-belt" style={{ "--bl-dur": beltSeconds(r.items.length, r.key, r.reverse) + "s" } as CSSProperties}>
             <Track items={r.items} />
             <Track items={r.items} copy />
           </div>
