@@ -60,3 +60,12 @@ npm run test:e2e    # Playwright; use the preinstalled Chromium, do not run `pla
 - Every change: typecheck + unit tests + build. UI changes: Playwright/browser screenshots at 320–1920px.
 - Fixture tests prove code paths, not live integrations. Report live checks as PASS only with real evidence; otherwise BLOCKED / NOT TESTED.
 - Never weaken or delete a correct test to make it pass.
+
+## Standing rule: website design and build
+Whenever a task builds, designs, redesigns or restyles any page or site (layout, visuals, UI, motion), always do the following. Owner-authorized permanent rule that applies to every site.
+- Invoke the `taste-skill` skill (`.claude/skills/taste-skill`) for design direction and the anti-slop checks.
+- Invoke the `emil-design-eng` skill (`.claude/skills/emil-design-eng`) for interaction, animation and UI polish.
+- If a Figma link or file is involved, use the Figma MCP (`figma` in `.mcp.json`).
+- Verify in a real browser with the Playwright MCP (`playwright` in `.mcp.json`) or the existing `npm run test:e2e`: screenshots at 320–1920px, no console errors. Use the preinstalled Chromium; do not run `playwright install`.
+- The skills never override this file's rules: Hebrew RTL, mobile-first, price policy, no invented prices/discounts/ratings, affiliate disclosure, security. If they conflict, this file wins.
+- Do not mix this site's data or credentials with the mortgage site.
