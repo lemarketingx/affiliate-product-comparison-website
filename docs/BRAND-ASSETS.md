@@ -161,3 +161,12 @@ Owner-supplied archive (logos and generic product pictures). Full source table w
 | Vichy | `vichy.svg` | [https://www.vichy.fr/](https://www.vichy.fr/) (inline SVG) | Official website asset. No separate reuse licence verified. |
 | Lenor | `lenor.svg` | [https://www.lenor.co.uk/en-gb](https://www.lenor.co.uk/en-gb) (inline SVG) | Official website asset. No separate reuse licence verified. |
 | Bioderma | `bioderma.svg` | [https://www.bioderma.com/](https://www.bioderma.com/) (inline SVG) | Official website asset. No separate reuse licence verified. |
+| AKG | `akg.svg` | https://commons.wikimedia.org/wiki/File:AKG_logo.svg | Public domain (Commons); includes the "by HARMAN" line | Marked trademark; rights may apply |
+| Canon | `canon.svg` | https://myid.canon/prd/1.1.38.1/canonid-assets/svg/Canon.svg | Official Canon ID asset; no separate reuse licence verified | Canon's trademark |
+| Garnier | `garnier.svg` | https://commons.wikimedia.org/wiki/File:Garnier_wordmark.svg | Public domain (Commons) | Trademark rights may apply |
+| Gillette | `gillette.svg` | https://commons.wikimedia.org/wiki/File:Gillette_logo.svg | Public domain (Commons) | Trademark rights may apply |
+| Nespresso | `nespresso.svg` | https://commons.wikimedia.org/wiki/File:Nespresso_logo_(wordmark).svg | Public domain (Commons) | Trademark rights may apply |
+| Omron | `omron.svg` | https://websitedesignsystem.healthcare.omron.com/img/OMRON-logo.svg | Official website asset; no separate reuse licence verified | Omron's trademark |
+| Onkyo | `onkyo.svg` | https://commons.wikimedia.org/wiki/File:Onkyo_(logo).svg | Public domain (Commons) | Trademark rights may apply |
+| Tefal | `tefal.svg` | https://commons.wikimedia.org/wiki/File:Tefal_logo.svg | Public domain (Commons) | Trademark rights may apply |
+| Yamaha | `yamaha.svg` | https://commons.wikimedia.org/wiki/File:Yamaha_logo_text.svg | Public domain (Commons) | Trademark rights may apply |
