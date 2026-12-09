@@ -45,3 +45,98 @@
   .bl-card:hover, .bl-card:active, .bl-card:hover .bl-card-media img, .bl-card:hover .bl-card-action { transform: none; }
   .bl-card::after { display: none; }
 }
+
+/* ===================================================================
+   Price-tag identity: yellow and black, hard edges, hard shadows, big type.
+   Concept: the bottom line. Every product is a tag, every section is numbered.
+   =================================================================== */
+:root { --at-ink: #111111; --at-y: #ffd400; --at-paper: #f7f6f1; --at-shadow: 5px 5px 0 var(--at-ink); }
+body { background: var(--at-paper); }
+
+/* Hero slab */
+.bl-home .tc-hero-card {
+  background: var(--at-y); color: var(--at-ink); border: 3px solid var(--at-ink); border-radius: 10px;
+  box-shadow: 10px 10px 0 var(--at-ink); position: relative; overflow: hidden;
+}
+.bl-home .tc-hero2 h1 { color: var(--at-ink); font-weight: 900; font-size: clamp(44px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.045em; }
+.bl-home .tc-hero2 h1 > span { display: block; }
+.bl-home .tc-hero2 h1 .tc-hero-hl {
+  display: inline-block; width: fit-content; background: var(--at-ink); color: var(--at-y);
+  padding: 0.02em 0.14em 0.08em; margin-top: 0.1em; font-size: 1em; animation: at-bar 640ms var(--ease-out) 260ms both;
+}
+.bl-home .tc-hero2 h1 .t-swoosh { display: none; }
+.bl-home .tc-hero2 h1 > span:first-child { animation: at-rise 480ms var(--ease-out) 60ms both; }
+@keyframes at-bar { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.bl-home .tc-hero-lead { color: var(--at-ink); font-weight: 600; font-size: clamp(16px, 1.5vw, 20px); max-width: 46ch; animation: at-rise 480ms var(--ease-out) 380ms both; }
+.bl-home .tc-hero-cta { animation: at-rise 480ms var(--ease-out) 460ms both; }
+.bl-home .tc-hero-cta .t-btn { border-radius: 6px; border: 3px solid var(--at-ink); box-shadow: 4px 4px 0 var(--at-ink); font-weight: 800;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms ease; }
+.bl-home .tc-hero-cta .t-btn.is-lime { background: var(--at-ink); color: var(--at-y) !important; }
+.bl-home .tc-hero-cta .t-btn.is-lime:hover { background: #2a2a2a; }
+.bl-home .tc-hero-cta .t-btn.is-ghost { background: var(--at-paper); color: var(--at-ink) !important; border-color: var(--at-ink); }
+.bl-home .tc-hero-cta .t-btn.is-ghost:hover { background: #fff; }
+.bl-home .tc-hero-cta .t-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--at-ink); }
+.bl-home .tc-collage { background: var(--at-ink); border-radius: 6px; }
+.bl-home .tc-collage-item { border: 3px solid var(--at-y); border-radius: 6px; background: #fff; animation: at-settle 520ms var(--ease-out) both; }
+.bl-home .tc-collage-item.is-0 { animation-delay: 200ms; } .bl-home .tc-collage-item.is-1 { animation-delay: 280ms; }
+.bl-home .tc-collage-item.is-2 { animation-delay: 360ms; } .bl-home .tc-collage-item.is-3 { animation-delay: 440ms; }
+.bl-home .tc-collage-mark { color: var(--at-y); }
+
+/* Warning-tape ticker under the hero */
+.bl-home .tc-hero2 { position: relative; padding-bottom: 34px; }
+.bl-home .tc-hero2::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 6px; height: 16px; border-block: 3px solid var(--at-ink);
+  background: repeating-linear-gradient(-45deg, var(--at-ink) 0 14px, var(--at-y) 14px 28px); background-size: 40px 100%;
+  animation: at-tape 1.6s linear infinite;
+}
+@keyframes at-tape { to { background-position: 40px 0; } }
+
+/* Numbered sections */
+.sr-home { counter-reset: at-sec; }
+.sr-home .bl-section-head h2 { font-weight: 900; letter-spacing: -0.03em; }
+.sr-home .bl-section-head h2::before {
+  counter-increment: at-sec; content: counter(at-sec, decimal-leading-zero); display: inline-block; vertical-align: middle;
+  margin-inline-end: 12px; padding: 3px 9px 2px; background: var(--at-ink); color: var(--at-y); border-radius: 4px;
+  font: 700 0.45em/1.4 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.04em;
+}
+
+/* Product = price tag */
+.bl-card { border: 2px solid var(--at-ink); border-radius: 8px; box-shadow: var(--at-shadow); background: #fff; }
+.bl-card:hover { border-color: var(--at-ink); box-shadow: var(--at-shadow); }
+.bl-card-media { background: #fff4b8; border-bottom: 2px solid var(--at-ink); }
+.bl-card-body { border-top: 0; position: relative; }
+.bl-card-body::before { content: ""; position: absolute; inset-inline: 0; top: -2px; border-top: 2px dashed var(--at-ink); opacity: 0; }
+.dp-product-price strong { font: 800 clamp(24px, 2.2vw, 30px)/1.1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: -0.03em; }
+.bl-card-action { display: block; margin: 4px -14px -14px; padding: 12px 14px; background: var(--at-ink); color: var(--at-y) !important; font-weight: 800; text-align: start; border: 0; }
+.bl-card-foot { display: block; }
+.bl-card-action:hover { background: var(--at-y); color: var(--at-ink) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .bl-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--at-ink); }
+  .bl-card:hover .bl-card-action { transform: none; }
+}
+.bl-card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--at-ink); }
+.bl-card::after { display: none; }
+
+/* Category chips and path cards */
+.tc-cat, .tc-path2, .dpb-category { border: 2px solid var(--at-ink) !important; border-radius: 8px !important; box-shadow: 4px 4px 0 var(--at-ink); background: #fff !important;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms ease; }
+.tc-cat:hover, .tc-path2:hover { background: var(--at-y) !important; box-shadow: 6px 6px 0 var(--at-ink) !important; }
+@media (hover: hover) and (pointer: fine) { .tc-cat:hover, .tc-path2:hover { transform: translate(-2px, -2px); } }
+.tc-cat:active, .tc-path2:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--at-ink) !important; }
+
+/* Brand strip: yellow band between black rules */
+.sr-home .bl-marquee { background: var(--at-y); border-block: 3px solid var(--at-ink); }
+.sr-home .bl-marquee-track a { border: 2px solid var(--at-ink); border-radius: 6px; background: #fff; }
+
+/* Disclosure stays visible: a black-outlined note, not hidden */
+.bl-trust { border: 2px solid var(--at-ink); border-radius: 8px; background: #fff; box-shadow: 4px 4px 0 var(--at-ink); }
+
+@media (max-width: 640px) {
+  .bl-home .tc-hero-card { box-shadow: 5px 5px 0 var(--at-ink); }
+  .bl-card, .bl-trust { box-shadow: 3px 3px 0 var(--at-ink); }
+  .bl-home .tc-hero2 h1 { font-size: clamp(40px, 13vw, 64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-home .tc-hero2::after, .bl-home .tc-hero2 h1 > span, .bl-home .tc-hero2 h1 .tc-hero-hl, .bl-home .tc-hero-lead, .bl-home .tc-hero-cta, .bl-home .tc-collage-item { animation: none; }
+  .bl-card:hover, .bl-card:active, .tc-cat:hover, .tc-path2:hover { transform: none; }
+}
