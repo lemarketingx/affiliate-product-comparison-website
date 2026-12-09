@@ -59,3 +59,63 @@ These brands keep the monogram (first letter and name).
 - Soundcore: the Commons files are CC BY-SA 4.0 photos or PNGs.
 - **No free file was found** (Simple Icons and Commons, searched 2026-11-17) for UGREEN, Baseus, ROCKBROS, QCY, Edifier, Redmi, 70mai, VIOFO, DDPAI, Roborock, Yeelight, Reolink, Amazfit, Naturehike, Ulanzi or Toocki.
   - These need a logo file from the brand itself (press kit or brand-asset page) or the owner's decision to use the logo from the brand's official site.
+
+## KSP brands from Simple Icons (CC0, owner request 2026-12-09)
+Identification only, no affiliation implied. Files unmodified.
+
+| Brand | File | Kind | Source | Copyright licence | Trademark |
+|---|---|---|---|---|---|
+| Samsung | `samsung.svg` | mark | Simple Icons 15.22.0 (current) (`icons/samsung.svg`) | CC0-1.0 | Samsung's trademark |
+| Apple | `apple.svg` | mark | Simple Icons 15.22.0 (current) (`icons/apple.svg`) | CC0-1.0 | Apple's trademark |
+| Sony | `sony.svg` | mark | Simple Icons 15.22.0 (current) (`icons/sony.svg`) | CC0-1.0 | Sony's trademark |
+| JBL | `jbl.svg` | mark | Simple Icons 15.22.0 (current) (`icons/jbl.svg`) | CC0-1.0 | JBL's trademark |
+| Bosch | `bosch.svg` | mark | Simple Icons 15.22.0 (current) (`icons/bosch.svg`) | CC0-1.0 | Bosch's trademark |
+| LG | `lg.svg` | mark | Simple Icons 15.22.0 (current) (`icons/lg.svg`) | CC0-1.0 | LG's trademark |
+| Lenovo | `lenovo.svg` | mark | Simple Icons 15.22.0 (current) (`icons/lenovo.svg`) | CC0-1.0 | Lenovo's trademark |
+| ASUS | `asus.svg` | mark | Simple Icons 15.22.0 (current) (`icons/asus.svg`) | CC0-1.0 | ASUS's trademark |
+| Acer | `acer.svg` | mark | Simple Icons 15.22.0 (current) (`icons/acer.svg`) | CC0-1.0 | Acer's trademark |
+| Dell | `dell.svg` | mark | Simple Icons 15.22.0 (current) (`icons/dell.svg`) | CC0-1.0 | Dell's trademark |
+| MSI | `msi.svg` | mark | Simple Icons 15.22.0 (current) (`icons/msi.svg`) | CC0-1.0 | MSI's trademark |
+| TP-Link | `tp-link.svg` | mark | Simple Icons 15.22.0 (current) (`icons/tplink.svg`) | CC0-1.0 | TP-Link's trademark |
+| Sennheiser | `sennheiser.svg` | mark | Simple Icons 15.22.0 (current) (`icons/sennheiser.svg`) | CC0-1.0 | Sennheiser's trademark |
+| Bose | `bose.svg` | mark | Simple Icons 15.22.0 (current) (`icons/bose.svg`) | CC0-1.0 | Bose's trademark |
+| Huawei | `huawei.svg` | mark | Simple Icons 15.22.0 (current) (`icons/huawei.svg`) | CC0-1.0 | Huawei's trademark |
+| OnePlus | `oneplus.svg` | mark | Simple Icons 15.22.0 (current) (`icons/oneplus.svg`) | CC0-1.0 | OnePlus's trademark |
+| Google | `google.svg` | mark | Simple Icons 15.22.0 (current) (`icons/google.svg`) | CC0-1.0 | Google's trademark |
+| Garmin | `garmin.svg` | mark | Simple Icons 15.22.0 (current) (`icons/garmin.svg`) | CC0-1.0 | Garmin's trademark |
+| Logitech | `logitech.svg` | mark | Simple Icons 11.14.0 (`icons/logitech.svg`) | CC0-1.0 | Logitech's trademark |
+| Razer | `razer.svg` | mark | Simple Icons 15.22.0 (current) (`icons/razer.svg`) | CC0-1.0 | Razer's trademark |
+| Corsair | `corsair.svg` | mark | Simple Icons 15.22.0 (current) (`icons/corsair.svg`) | CC0-1.0 | Corsair's trademark |
+| SteelSeries | `steelseries.svg` | mark | Simple Icons 15.22.0 (current) (`icons/steelseries.svg`) | CC0-1.0 | SteelSeries's trademark |
+| HyperX | `hyperx.svg` | mark | Simple Icons 15.22.0 (current) (`icons/hyperx.svg`) | CC0-1.0 | HyperX's trademark |
+| SanDisk | `sandisk.svg` | mark | Simple Icons 11.14.0 (`icons/sandisk.svg`) | CC0-1.0 | SanDisk's trademark |
+| Seagate | `seagate.svg` | mark | Simple Icons 15.22.0 (current) (`icons/seagate.svg`) | CC0-1.0 | Seagate's trademark |
+| Nikon | `nikon.svg` | mark | Simple Icons 15.22.0 (current) (`icons/nikon.svg`) | CC0-1.0 | Nikon's trademark |
+| Fujifilm | `fujifilm.svg` | mark | Simple Icons 15.22.0 (current) (`icons/fujifilm.svg`) | CC0-1.0 | Fujifilm's trademark |
+| DJI | `dji.svg` | mark | Simple Icons 15.22.0 (current) (`icons/dji.svg`) | CC0-1.0 | DJI's trademark |
+| Insta360 | `insta360.svg` | mark | Simple Icons 15.22.0 (current) (`icons/insta360.svg`) | CC0-1.0 | Insta360's trademark |
+| Beats | `beats.svg` | mark | Simple Icons 15.22.0 (current) (`icons/beats.svg`) | CC0-1.0 | Beats's trademark |
+| Nintendo | `nintendo.svg` | mark | Simple Icons 11.14.0 (`icons/nintendo.svg`) | CC0-1.0 | Nintendo's trademark |
+| Microsoft | `microsoft.svg` | mark | Simple Icons 11.14.0 (`icons/microsoft.svg`) | CC0-1.0 | Microsoft's trademark |
+| Panasonic | `panasonic.svg` | mark | Simple Icons 15.22.0 (current) (`icons/panasonic.svg`) | CC0-1.0 | Panasonic's trademark |
+| Delonghi | `delonghi.svg` | mark | Simple Icons 15.22.0 (current) (`icons/delonghi.svg`) | CC0-1.0 | Delonghi's trademark |
+| Ecovacs | `ecovacs.svg` | mark | Simple Icons 15.22.0 (current) (`icons/ecovacs.svg`) | CC0-1.0 | Ecovacs's trademark |
+| iRobot | `irobot.svg` | mark | Simple Icons 15.22.0 (current) (`icons/irobot.svg`) | CC0-1.0 | iRobot's trademark |
+| Netgear | `netgear.svg` | mark | Simple Icons 15.22.0 (current) (`icons/netgear.svg`) | CC0-1.0 | Netgear's trademark |
+| Imou | `imou.svg` | mark | Simple Icons 15.22.0 (current) (`icons/imou.svg`) | CC0-1.0 | Imou's trademark |
+| Sonos | `sonos.svg` | mark | Simple Icons 15.22.0 (current) (`icons/sonos.svg`) | CC0-1.0 | Sonos's trademark |
+| Denon | `denon.svg` | mark | Simple Icons 15.22.0 (current) (`icons/denon.svg`) | CC0-1.0 | Denon's trademark |
+| Audio-Technica | `audio-technica.svg` | mark | Simple Icons 15.22.0 (current) (`icons/audiotechnica.svg`) | CC0-1.0 | Audio-Technica's trademark |
+| Godox | `godox.svg` | mark | Simple Icons 15.22.0 (current) (`icons/godox.svg`) | CC0-1.0 | Godox's trademark |
+| Elgato | `elgato.svg` | mark | Simple Icons 15.22.0 (current) (`icons/elgato.svg`) | CC0-1.0 | Elgato's trademark |
+| Wacom | `wacom.svg` | mark | Simple Icons 15.22.0 (current) (`icons/wacom.svg`) | CC0-1.0 | Wacom's trademark |
+| Epson | `epson.svg` | mark | Simple Icons 15.22.0 (current) (`icons/epson.svg`) | CC0-1.0 | Epson's trademark |
+| Intel | `intel.svg` | mark | Simple Icons 15.22.0 (current) (`icons/intel.svg`) | CC0-1.0 | Intel's trademark |
+| AMD | `amd.svg` | mark | Simple Icons 15.22.0 (current) (`icons/amd.svg`) | CC0-1.0 | AMD's trademark |
+| Cooler Master | `cooler-master.svg` | mark | Simple Icons 15.22.0 (current) (`icons/coolermaster.svg`) | CC0-1.0 | Cooler Master's trademark |
+| NZXT | `nzxt.svg` | mark | Simple Icons 15.22.0 (current) (`icons/nzxt.svg`) | CC0-1.0 | NZXT's trademark |
+| Oppo | `oppo.svg` | mark | Simple Icons 15.22.0 (current) (`icons/oppo.svg`) | CC0-1.0 | Oppo's trademark |
+| Motorola | `motorola.svg` | mark | Simple Icons 15.22.0 (current) (`icons/motorola.svg`) | CC0-1.0 | Motorola's trademark |
+| Nokia | `nokia.svg` | mark | Simple Icons 15.22.0 (current) (`icons/nokia.svg`) | CC0-1.0 | Nokia's trademark |
+| Honor | `honor.svg` | mark | Simple Icons 15.22.0 (current) (`icons/honor.svg`) | CC0-1.0 | Honor's trademark |
+| Fitbit | `fitbit.svg` | mark | Simple Icons 15.22.0 (current) (`icons/fitbit.svg`) | CC0-1.0 | Fitbit's trademark |

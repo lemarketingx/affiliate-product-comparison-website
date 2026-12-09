@@ -32,6 +32,61 @@ const logos: Record<string, { file: string; kind: "wordmark" | "mark" }> = {
   soundpeats: { file: "/brands/soundpeats.png", kind: "wordmark" },
   yeelight: { file: "/brands/yeelight.png", kind: "wordmark" },
   moondrop: { file: "/brands/moondrop.svg", kind: "mark" },
+  // Simple Icons (CC0), added 2026-12-09 for KSP brands; trademarks stay with the brands.
+  samsung: { file: "/brands/samsung.svg", kind: "mark" },
+  apple: { file: "/brands/apple.svg", kind: "mark" },
+  sony: { file: "/brands/sony.svg", kind: "mark" },
+  jbl: { file: "/brands/jbl.svg", kind: "mark" },
+  bosch: { file: "/brands/bosch.svg", kind: "mark" },
+  lg: { file: "/brands/lg.svg", kind: "mark" },
+  lenovo: { file: "/brands/lenovo.svg", kind: "mark" },
+  asus: { file: "/brands/asus.svg", kind: "mark" },
+  acer: { file: "/brands/acer.svg", kind: "mark" },
+  dell: { file: "/brands/dell.svg", kind: "mark" },
+  msi: { file: "/brands/msi.svg", kind: "mark" },
+  "tp-link": { file: "/brands/tp-link.svg", kind: "mark" },
+  sennheiser: { file: "/brands/sennheiser.svg", kind: "mark" },
+  bose: { file: "/brands/bose.svg", kind: "mark" },
+  huawei: { file: "/brands/huawei.svg", kind: "mark" },
+  oneplus: { file: "/brands/oneplus.svg", kind: "mark" },
+  google: { file: "/brands/google.svg", kind: "mark" },
+  garmin: { file: "/brands/garmin.svg", kind: "mark" },
+  logitech: { file: "/brands/logitech.svg", kind: "mark" },
+  razer: { file: "/brands/razer.svg", kind: "mark" },
+  corsair: { file: "/brands/corsair.svg", kind: "mark" },
+  steelseries: { file: "/brands/steelseries.svg", kind: "mark" },
+  hyperx: { file: "/brands/hyperx.svg", kind: "mark" },
+  sandisk: { file: "/brands/sandisk.svg", kind: "mark" },
+  seagate: { file: "/brands/seagate.svg", kind: "mark" },
+  nikon: { file: "/brands/nikon.svg", kind: "mark" },
+  fujifilm: { file: "/brands/fujifilm.svg", kind: "mark" },
+  dji: { file: "/brands/dji.svg", kind: "mark" },
+  "insta360": { file: "/brands/insta360.svg", kind: "mark" },
+  beats: { file: "/brands/beats.svg", kind: "mark" },
+  nintendo: { file: "/brands/nintendo.svg", kind: "mark" },
+  microsoft: { file: "/brands/microsoft.svg", kind: "mark" },
+  panasonic: { file: "/brands/panasonic.svg", kind: "mark" },
+  delonghi: { file: "/brands/delonghi.svg", kind: "mark" },
+  ecovacs: { file: "/brands/ecovacs.svg", kind: "mark" },
+  irobot: { file: "/brands/irobot.svg", kind: "mark" },
+  netgear: { file: "/brands/netgear.svg", kind: "mark" },
+  imou: { file: "/brands/imou.svg", kind: "mark" },
+  sonos: { file: "/brands/sonos.svg", kind: "mark" },
+  denon: { file: "/brands/denon.svg", kind: "mark" },
+  "audio-technica": { file: "/brands/audio-technica.svg", kind: "mark" },
+  godox: { file: "/brands/godox.svg", kind: "mark" },
+  elgato: { file: "/brands/elgato.svg", kind: "mark" },
+  wacom: { file: "/brands/wacom.svg", kind: "mark" },
+  epson: { file: "/brands/epson.svg", kind: "mark" },
+  intel: { file: "/brands/intel.svg", kind: "mark" },
+  amd: { file: "/brands/amd.svg", kind: "mark" },
+  "cooler-master": { file: "/brands/cooler-master.svg", kind: "mark" },
+  nzxt: { file: "/brands/nzxt.svg", kind: "mark" },
+  oppo: { file: "/brands/oppo.svg", kind: "mark" },
+  motorola: { file: "/brands/motorola.svg", kind: "mark" },
+  nokia: { file: "/brands/nokia.svg", kind: "mark" },
+  honor: { file: "/brands/honor.svg", kind: "mark" },
+  fitbit: { file: "/brands/fitbit.svg", kind: "mark" },
 };
 
 const palettes: Record<string, { accent: string; tint: string }> = {
@@ -90,7 +145,7 @@ export default function BrandLogo({ slug, name, compact = false, directory = fal
   } as CSSProperties;
 
   if (directory) {
-    if (!logo) return null;
+    if (!logo) return <span className="fp-directory-logo is-monogram" aria-hidden="true" style={style}>{name.trim().slice(0, 1).toUpperCase()}</span>;
     return <img src={logo.file} alt="" className={"fp-directory-logo is-" + logo.kind} decoding="async" onError={() => setBroken(true)} />;
   }
 

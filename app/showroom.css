@@ -705,3 +705,4 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
   .dp-consent.dp-consent-panel { padding: 16px; gap: 11px; max-width: min(420px, calc(100vw - 16px)); }
   body:has(.bl-buybar:not([hidden])) .dp-consent.dp-consent-panel { max-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
 }
+.fp-directory-logo.is-monogram { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--dp-brand-tint, #edf2f7); color: var(--dp-brand-accent, #0b1f3a); font: 800 17px/1 var(--font-sans, inherit); }
