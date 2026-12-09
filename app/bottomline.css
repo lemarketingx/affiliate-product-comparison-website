@@ -34,7 +34,7 @@
   font-family: var(--bl-sans);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
-.bl-card:hover { border-color: var(--bl-ink); box-shadow: 0 14px 30px -22px rgb(11 61 46 / 0.4); }
+.bl-card:hover { border-color: var(--bl-ink); box-shadow: 0 14px 30px -22px rgb(17 17 17 / 0.4); }
 .bl-card:focus-within { border-color: var(--bl-ink); }
 .bl-card-media { display: block; aspect-ratio: 1; background: #f1f1ec; }
 .bl-card-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -146,7 +146,7 @@ a.bl-card-brand:hover { color: var(--bl-paper); }
   .bl-buybar {
     display: flex; position: fixed; inset-inline: 0; bottom: 0; z-index: 30; gap: 12px;
     align-items: center; justify-content: space-between; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--bl-paper); border-top: 1px solid var(--bl-line); box-shadow: 0 -8px 24px -18px rgb(11 61 46 / 0.4);
+    background: var(--bl-paper); border-top: 1px solid var(--bl-line); box-shadow: 0 -8px 24px -18px rgb(17 17 17 / 0.4);
   }
   .bl-buybar strong { font: 700 20px var(--bl-mono); }
   .bl-buybar .bl-cta { padding: 10px 18px; min-height: 44px; }
@@ -192,7 +192,7 @@ a.bl-brand.is-light { color: var(--bl-paper); }
 .bl-menu { display: none; position: relative; }
 .bl-menu summary { list-style: none; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--bl-line); border-radius: 10px; background: #fff; }
 .bl-menu summary::-webkit-details-marker { display: none; }
-.bl-menu nav { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); background: #fff; border: 1px solid var(--bl-line); border-radius: 12px; box-shadow: 0 18px 40px -20px rgb(11 61 46 / 0.4); display: grid; min-width: 200px; padding: 6px; z-index: 50; }
+.bl-menu nav { position: absolute; inset-inline-end: 0; top: calc(100% + 8px); background: #fff; border: 1px solid var(--bl-line); border-radius: 12px; box-shadow: 0 18px 40px -20px rgb(17 17 17 / 0.4); display: grid; min-width: 200px; padding: 6px; z-index: 50; }
 .bl-menu nav a { color: var(--bl-ink); text-decoration: none; padding: 12px 14px; border-radius: 8px; font-weight: 500; }
 .bl-menu nav a:hover { background: #f1f1ec; }
 @media (max-width: 899px) {

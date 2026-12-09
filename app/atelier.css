@@ -1,0 +1,233 @@
+/* Storefront motion layer. Transform/opacity only, ease-out, under 300ms for UI,
+   hover gated to fine pointers, everything rests under reduced motion.
+   Does not touch prices, disclosure text or layout. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* Hero: enters once on load, copy first, then the picture. */
+@keyframes at-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes at-settle { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+.bl-home .dpb-campaign-copy > * { animation: at-rise 420ms var(--ease-out) both; }
+.bl-home .dpb-campaign-copy > :nth-child(1) { animation-delay: 40ms; }
+.bl-home .dpb-campaign-copy > :nth-child(2) { animation-delay: 100ms; }
+.bl-home .dpb-campaign-copy > :nth-child(3) { animation-delay: 170ms; }
+.bl-home .dpb-campaign-copy > :nth-child(n+4) { animation-delay: 230ms; }
+.bl-home .dpb-campaign-graphic { animation: at-settle 520ms var(--ease-out) 120ms both; }
+
+/* Product card: press, lift, zoom, spotlight. */
+.bl-card {
+  transition: border-color 160ms ease, box-shadow 220ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.bl-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; border-radius: inherit;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.55), transparent 70%);
+  mix-blend-mode: soft-light; transition: opacity 200ms ease;
+}
+.bl-card-media { overflow: hidden; }
+.bl-card-media img { transition: transform 320ms var(--ease-out); }
+.dp-product-price strong { background: linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0 2px; transition: background-size 260ms var(--ease-out); padding-bottom: 2px; }
+.bl-card-action { display: inline-block; transition: transform 200ms var(--ease-out); }
+.bl-card:active { transform: scale(0.985); transition-duration: 100ms; }
+
+@media (hover: hover) and (pointer: fine) {
+  .bl-card:hover { transform: translateY(-2px); }
+  .bl-card:hover::after { opacity: 1; }
+  .bl-card:hover .bl-card-media img { transform: scale(1.03); }
+  .bl-card:hover .dp-product-price strong:not(.is-none) { background-size: 100% 2px; background-position: 0 100%; }
+  .bl-card:hover .bl-card-action { transform: translateX(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-home .dpb-campaign-copy > *, .bl-home .dpb-campaign-graphic { animation: none; }
+  .bl-card, .bl-card-media img, .bl-card-action, .dp-product-price strong { transition: none; }
+  .bl-card:hover, .bl-card:active, .bl-card:hover .bl-card-media img, .bl-card:hover .bl-card-action { transform: none; }
+  .bl-card::after { display: none; }
+}
+
+/* ===================================================================
+   Price-tag identity: yellow and black, hard edges, hard shadows, big type.
+   Concept: the bottom line. Every product is a tag, every section is numbered.
+   =================================================================== */
+:root { --at-ink: #111111; --at-cta: #f5c518; --at-cta-hover: #dcae00; --at-paper: #ffffff; --at-gray: #eceef0; --at-tint: #dfe2e6; --at-mid: #b87333; --at-shadow: 5px 5px 0 var(--at-ink); }
+body { background: var(--at-paper); }
+
+/* Hero slab */
+.bl-home .tc-hero-card {
+  background: var(--at-ink); color: #fff; border: 3px solid var(--at-ink); border-radius: 10px;
+  box-shadow: 10px 10px 0 var(--at-mid); position: relative; overflow: hidden;
+}
+.bl-home .tc-hero2 h1 { color: #fff; font-weight: 900; font-size: clamp(44px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.025em; }
+.bl-home .tc-hero2 h1 > span { display: block; }
+.bl-home .tc-hero2 h1 .tc-hero-hl {
+  display: inline-block; width: fit-content; background: #fff; color: var(--at-ink);
+  padding: 0.02em 0.14em 0.08em; margin-top: 0.1em; font-size: 1em; animation: at-bar 640ms var(--ease-out) 260ms both;
+}
+.bl-home .tc-hero2 h1 .t-swoosh { display: none; }
+.bl-home .tc-hero2 h1 > span:first-child { animation: at-rise 480ms var(--ease-out) 60ms both; }
+@keyframes at-bar { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+.bl-home .tc-hero-lead { color: var(--t-green-100); font-weight: 500; font-size: clamp(16px, 1.5vw, 20px); max-width: 46ch; animation: at-rise 480ms var(--ease-out) 380ms both; }
+.bl-home .tc-hero-cta { animation: at-rise 480ms var(--ease-out) 460ms both; }
+.bl-home .tc-hero-cta .t-btn { border-radius: 6px; border: 3px solid var(--at-cta); box-shadow: 4px 4px 0 rgb(0 0 0 / 0.35); font-weight: 800;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms ease; }
+.bl-home .tc-hero-cta .t-btn.is-lime { background: var(--at-cta); color: var(--at-ink) !important; }
+.bl-home .tc-hero-cta .t-btn.is-lime:hover { background: var(--at-cta-hover); border-color: var(--at-cta-hover); }
+.bl-home .tc-hero-cta .t-btn.is-ghost { background: transparent; color: #fff !important; border-color: #fff; }
+.bl-home .tc-hero-cta .t-btn.is-ghost:hover { background: rgb(255 255 255 / 0.12); }
+.bl-home .tc-hero-cta .t-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 rgb(0 0 0 / 0.35); }
+.bl-home .tc-collage { background: var(--t-tile); border-radius: 6px; }
+.bl-home .tc-collage-item { border: 0; border-radius: 0; background: transparent; box-shadow: none; animation: at-settle 520ms var(--ease-out) both; }
+.bl-home .tc-collage-item.is-0 { animation-delay: 200ms; } .bl-home .tc-collage-item.is-1 { animation-delay: 280ms; }
+.bl-home .tc-collage-item.is-2 { animation-delay: 360ms; } .bl-home .tc-collage-item.is-3 { animation-delay: 440ms; }
+.bl-home .tc-collage-mark { color: var(--t-green); }
+/* Product photos float on the platinum panel: white photo backgrounds blend away, no tile, no frame. */
+.bl-home .tc-collage-item img { mix-blend-mode: multiply; padding: 6%; }
+
+/* Warning-tape ticker under the hero */
+.bl-home .tc-hero2 { position: relative; padding-bottom: 34px; }
+.bl-home .tc-hero2::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 6px; height: 16px; border-block: 3px solid var(--at-ink);
+  background: repeating-linear-gradient(-45deg, var(--at-ink) 0 14px, var(--at-tint) 14px 28px); background-size: 40px 100%;
+  animation: at-tape 1.6s linear infinite;
+}
+@keyframes at-tape { to { background-position: 40px 0; } }
+
+/* Numbered sections */
+.sr-home { counter-reset: at-sec; }
+.sr-home .bl-section-head h2 { font-weight: 900; letter-spacing: -0.03em; }
+.sr-home .bl-section-head h2::before {
+  counter-increment: at-sec; content: counter(at-sec, decimal-leading-zero); display: inline-block; vertical-align: middle;
+  margin-inline-end: 12px; padding: 3px 9px 2px; background: var(--at-ink); color: #fff; border-radius: 4px;
+  font: 700 0.45em/1.4 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: 0.04em;
+}
+
+/* Product = price tag */
+.bl-card { border: 2px solid var(--at-ink); border-radius: 8px; box-shadow: var(--at-shadow); background: var(--at-gray); }
+.bl-card:hover { border-color: var(--at-ink); box-shadow: var(--at-shadow); }
+.bl-card-media { background: #fff; border-bottom: 2px solid var(--at-ink); }
+.bl-card-body { border-top: 0; position: relative; }
+.bl-card-body::before { content: ""; position: absolute; inset-inline: 0; top: -2px; border-top: 2px dashed var(--at-ink); opacity: 0; }
+.dp-product-price strong { font: 800 clamp(24px, 2.2vw, 30px)/1.1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: -0.03em; }
+.bl-card-action { display: block; margin: 4px -14px -14px; padding: 12px 14px; background: var(--at-cta); color: var(--at-ink) !important; font-weight: 800; text-align: start; border: 0; }
+.bl-card-foot { display: block; }
+.bl-card-action:hover { background: var(--at-cta-hover); color: var(--at-ink) !important; }
+@media (hover: hover) and (pointer: fine) {
+  .bl-card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--at-ink); }
+  .bl-card:hover .bl-card-action { transform: none; }
+}
+.bl-card:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--at-ink); }
+.bl-card::after { display: none; }
+
+/* Category chips and path cards */
+.tc-cat, .tc-path2, .dpb-category { border: 2px solid var(--at-ink) !important; border-radius: 8px !important; box-shadow: 4px 4px 0 var(--at-ink); background: var(--at-gray) !important;
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out), background-color 160ms ease; }
+.tc-cat:hover, .tc-path2:hover { background: var(--at-tint) !important; box-shadow: 6px 6px 0 var(--at-ink) !important; }
+@media (hover: hover) and (pointer: fine) { .tc-cat:hover, .tc-path2:hover { transform: translate(-2px, -2px); } }
+.tc-cat:active, .tc-path2:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--at-ink) !important; }
+
+/* Brand strip: yellow band between black rules */
+.sr-home .bl-marquee { background: var(--at-gray); border-block: 3px solid var(--at-ink); }
+.sr-home .bl-marquee-track a { border: 2px solid var(--at-ink); border-radius: 6px; background: #fff; }
+
+/* Disclosure stays visible: a black-outlined note, not hidden */
+.bl-trust { border: 2px solid var(--at-ink); border-radius: 8px; background: var(--at-gray); box-shadow: 4px 4px 0 var(--at-ink); }
+
+@media (max-width: 640px) {
+  .bl-home .tc-hero-card { box-shadow: 5px 5px 0 var(--at-ink); }
+  .bl-card, .bl-trust { box-shadow: 3px 3px 0 var(--at-ink); }
+  .bl-home .tc-hero2 h1 { font-size: clamp(40px, 13vw, 64px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bl-home .tc-hero2::after, .bl-home .tc-hero2 h1 > span, .bl-home .tc-hero2 h1 .tc-hero-hl, .bl-home .tc-hero-lead, .bl-home .tc-hero-cta, .bl-home .tc-collage-item { animation: none; }
+  .bl-card:hover, .bl-card:active, .tc-cat:hover, .tc-path2:hover { transform: none; }
+}
+
+/* ===== Product page: the receipt ===== */
+.bl-product h1, .bl-product-heading h1 { font-weight: 900; letter-spacing: -0.015em; font-size: clamp(30px, 4.2vw, 60px); line-height: 1; }
+.bl-product-media { border: 3px solid var(--at-ink); border-radius: 8px; box-shadow: 8px 8px 0 var(--at-ink); background: var(--at-gray); }
+.bl-receipt {
+  position: relative; border: 3px solid var(--at-ink); border-radius: 8px 8px 0 0; background: #fff; box-shadow: 8px 8px 0 var(--at-ink);
+  padding-bottom: 22px; margin-bottom: 14px;
+}
+.bl-receipt::after { /* torn paper edge */
+  content: ""; position: absolute; inset-inline: -3px; bottom: -14px; height: 14px;
+  background: linear-gradient(135deg, #fff 50%, transparent 50%) 0 0 / 14px 14px, linear-gradient(225deg, #fff 50%, transparent 50%) 0 0 / 14px 14px;
+  border-inline: 3px solid var(--at-ink); filter: drop-shadow(0 3px 0 var(--at-ink));
+}
+.bl-receipt-price strong { font: 800 clamp(40px, 5vw, 64px)/1 "IBM Plex Mono", ui-monospace, monospace; letter-spacing: -0.04em; }
+.bl-cta { border: 3px solid var(--at-ink); border-radius: 6px; background: var(--at-cta); color: var(--at-ink) !important; font-weight: 900; box-shadow: 4px 4px 0 var(--at-ink);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+a.bl-cta { color: var(--at-ink); }
+.bl-cta:hover { background: var(--at-cta-hover); }
+.bl-cta:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--at-ink); }
+.bl-cta.is-ghost { background: #fff; }
+.bl-purchase-disclosure { border-inline-start: 6px solid var(--at-ink); background: var(--at-gray); padding: 8px 12px; color: var(--at-ink); font-weight: 600; }
+.bl-purchase-tool, .bl-checklist, .bl-section.bl-checklist { border: 2px solid var(--at-ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--at-ink); background: #fff; }
+
+/* ===== Catalog page ===== */
+.bl-catalog h1, .fp-catalog-title { font-weight: 900; font-size: clamp(34px, 5vw, 72px); line-height: 1; letter-spacing: -0.015em; }
+.sr-brand-chip, .fp-tabs button, .fp-filters button, .fp-pager-step { border: 2px solid var(--at-ink) !important; border-radius: 6px !important; background: #fff; font-weight: 800;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.sr-brand-chip.is-all, .sr-brand-chip[aria-current="true"], .sr-brand-chip[aria-pressed="true"], .fp-tabs [aria-selected="true"], .fp-tabs [aria-current="true"] { background: var(--at-ink); color: #fff; }
+@media (hover: hover) and (pointer: fine) { .sr-brand-chip:hover, .fp-tabs button:hover { background: var(--at-tint); } }
+.sr-brand-chip:active, .fp-tabs button:active { transform: scale(0.97); }
+.fp-status-line, .fp-section-head p { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+@media (max-width: 640px) { .bl-product-media, .bl-receipt { box-shadow: 4px 4px 0 var(--at-ink); } }
+@media (prefers-reduced-motion: reduce) { .bl-cta, .sr-brand-chip, .fp-tabs button { transition: none; } .bl-cta:active { transform: none; } }
+
+/* ===== Brand wall: category filter, source counts ===== */
+.at-cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 20px; }
+.at-cat-chips a { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; padding: 6px 14px; border: 2px solid var(--at-ink); border-radius: 6px; background: #fff; color: var(--at-ink); font-weight: 800; text-decoration: none;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.at-cat-chips a span { font: 700 12px/1 "IBM Plex Mono", ui-monospace, monospace; padding: 3px 6px; border-radius: 4px; background: var(--at-gray); }
+.at-cat-chips a[aria-current="true"] { background: var(--at-ink); color: #fff; }
+.at-cat-chips a[aria-current="true"] span { background: rgb(255 255 255 / 0.18); }
+@media (hover: hover) and (pointer: fine) { .at-cat-chips a:hover { background: var(--at-tint); } .at-cat-chips a[aria-current="true"]:hover { background: var(--at-ink); } }
+.at-cat-chips a:active { transform: scale(0.97); }
+.at-brand-sells { margin: 22px 0 8px; }
+.at-brand-sells h2 { font-weight: 900; margin: 0 0 4px; }
+.at-brand-sells p { margin: 0; color: var(--t-muted); }
+.at-brand-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font: 700 12px/1.3 "IBM Plex Mono", ui-monospace, monospace; color: var(--t-ink-2); }
+.fp-brands-page .fp-brand-card { border: 2px solid var(--at-ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--at-ink); background: var(--at-gray);
+  transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .fp-brands-page .fp-brand-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--at-ink); } }
+.fp-brands-page .fp-brand-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--at-ink); }
+@media (prefers-reduced-motion: reduce) { .at-cat-chips a, .fp-brands-page .fp-brand-card { transition: none; } .fp-brands-page .fp-brand-card:hover, .fp-brands-page .fp-brand-card:active { transform: none; } }
+
+/* Quick budget chips in the Israel catalog filters */
+.tc-budget { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+.tc-budget-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--at-ink); border-radius: 999px; color: var(--at-ink); background: var(--at-paper); font-weight: 700; text-decoration: none; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; }
+.tc-budget-chip[aria-current="true"] { background: var(--at-cta); }
+.tc-budget-chip:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .tc-budget-chip:hover { background: var(--at-tint); } .tc-budget-chip[aria-current="true"]:hover { background: var(--at-cta-hover); } }
+
+/* Hero: category tiles in place of product photos (no copied listing images). */
+.bl-home .tc-collage.tc-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 18px; aspect-ratio: auto; min-height: 308px; background: var(--t-tile); }
+.bl-home .tc-tile { position: static; grid-area: auto; display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; padding: 16px; min-height: 120px; background: #fff; border: 2px solid var(--at-ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--at-ink); color: var(--at-ink); text-decoration: none; transition: transform 160ms var(--ease-out), box-shadow 160ms var(--ease-out); animation: at-settle 520ms var(--ease-out) both; }
+.bl-home .tc-tile svg { color: var(--at-mid); margin-bottom: auto; }
+.bl-home .tc-tile strong { font-size: 18px; line-height: 1.2; }
+.bl-home .tc-tile span { font-size: 13px; color: var(--t-ink-2); }
+.bl-home .tc-tile em { font-style: normal; font-weight: 700; font-size: 13px; font-family: var(--font-mono, ui-monospace, monospace); }
+.bl-home .tc-tile.is-0 { animation-delay: 200ms; } .bl-home .tc-tile.is-1 { animation-delay: 280ms; } .bl-home .tc-tile.is-2 { animation-delay: 360ms; } .bl-home .tc-tile.is-3 { animation-delay: 440ms; }
+.bl-home .tc-tile:active { transform: scale(0.98); }
+@media (hover: hover) and (pointer: fine) { .bl-home .tc-tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--at-ink); } }
+@media (prefers-reduced-motion: reduce) { .bl-home .tc-tile { animation: none; transition: none; } }
+.bl-home .tc-collage.tc-tiles { grid-template-rows: none; grid-auto-rows: minmax(130px, 1fr); align-content: center; height: auto; max-height: 340px; }
+
+/* Hero stage: transparent generic product illustrations on the platinum panel. */
+.bl-home .tc-collage.tc-stage { display: grid; grid-template-columns: 1fr 1.5fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; padding: 14px; aspect-ratio: auto; min-height: 320px; max-height: 360px; background: var(--t-tile); }
+.bl-home .tc-stage-item { width: 100%; height: 100%; min-height: 0; object-fit: contain; animation: at-settle 520ms var(--ease-out) both; }
+.bl-home .tc-stage-item.is-0 { grid-column: 1; grid-row: 1; animation-delay: 200ms; }
+.bl-home .tc-stage-item.is-1 { grid-column: 2; grid-row: 1 / 3; animation-delay: 120ms; }
+.bl-home .tc-stage-item.is-2 { grid-column: 3; grid-row: 1; animation-delay: 280ms; }
+.bl-home .tc-stage-item.is-3 { grid-column: 1; grid-row: 2; animation-delay: 360ms; }
+.bl-home .tc-stage-item.is-4 { grid-column: 3; grid-row: 2; animation-delay: 440ms; }
+@media (prefers-reduced-motion: reduce) { .bl-home .tc-stage-item { animation: none; } }
+/* Slider stage: no white frame around transparent illustrations. */
+.bl-home .dpb-stage-item { border: 0; background: transparent; box-shadow: none; }
+.bl-home .dpb-stage-item img { object-fit: contain; }
+
+/* Raster logos ship on a white box; multiply lets the tile colour show through. Light tiles only. */
+.fp-brands-page .fp-directory-logo[src$=".png"],
+.sr-wall-tile .dp-brand-wordmark[src$=".png"] { mix-blend-mode: multiply; }

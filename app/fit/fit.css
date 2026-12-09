@@ -1,4 +1,4 @@
-/* TACHLES FIT. Built on the TACHLES tokens (app/tachles.css): green #0B3D2E, lime #BDF66A, soft white #F5F7F4.
+/* TACHLES FIT. Built on the TACHLES tokens (app/tachles.css): green #0b1f3a, lime #ff6a3d, soft white #F4F6F9.
    Orange stays reserved for promotions; match status uses green (verified) and a neutral tile (possible). */
 .fit-page { max-width: 1200px; margin: auto; padding: 20px 20px 72px; color: var(--t-ink); font-family: var(--t-font); font-size: 16px; }
 .fit-page :focus-visible { outline: none; box-shadow: var(--t-focus); border-radius: var(--t-r-sm); }

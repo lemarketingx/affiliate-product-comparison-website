@@ -15,6 +15,8 @@ export type PromoSlide = {
   external: boolean;
   tone: "festival" | "midnight" | "emerald" | "ruby";
   images: string[];
+  /** Large mark shown when a slide has no product photos. */
+  badge?: string;
 };
 
 export default function CampaignCarousel({ slides }: { slides: PromoSlide[] }) {
@@ -41,7 +43,7 @@ export default function CampaignCarousel({ slides }: { slides: PromoSlide[] }) {
                 <img src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" />
               </span>
             ))}
-            {!slide.images.length && <span className="dpb-stage-monogram">DP</span>}
+            {!slide.images.length && <span className="dpb-stage-monogram">{slide.badge ?? "DP"}</span>}
           </div>
         </div>
         <div className="dpb-campaign-copy" key={slide.key}>

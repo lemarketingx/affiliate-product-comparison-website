@@ -27,31 +27,32 @@
 
 :root, .fp {
   /* Brand palette (approved). The .fp scope matters: storefront.css declares --fp-* on .fp. */
-  --t-green: #0b3d2e;      /* primary: headings, navigation, primary buttons */
-  --t-lime: #bdf66a;       /* accent: the geresh, highlights, secondary buttons */
-  --t-surface: #f5f7f4;    /* soft white: page background */
-  --t-promo: #ff7043;      /* orange: discounts only, always with dark text */
+  --t-green: #111111;      /* primary (navy): headings, navigation, primary buttons. Token names keep "green" for now. */
+  --t-lime: #f5c518;       /* accent (bright orange): CTA and deal fills with navy text (5.9:1). Never orange text on white (2.8:1) */
+  --t-surface: #ffffff;    /* soft white: page background */
+  --t-promo: #0f7a4f;      /* orange: discounts only, always with dark text */
 
   /* Derived tones. Text contrast checked against --t-surface and white (WCAG 2.2 AA). */
-  --t-green-950: #06261c;  /* pressed / deepest */
-  --t-green-800: #0f4a38;  /* hover on green */
-  --t-green-600: #1d6b52;  /* links on light, 6.4:1 on white */
-  --t-green-200: #c7dcd2;
-  --t-green-100: #e2ede7;
-  --t-green-50: #eef5f1;
-  --t-lime-500: #a8e650;   /* lime hover */
-  --t-lime-100: #eefbd8;
-  --t-promo-100: #ffe9e1;
-  --t-promo-ink: #8a2d0c;  /* orange-family text on light, 7.4:1 on white */
-  --t-ink: #172d25;        /* body text, 13.9:1 on --t-surface */
-  --t-ink-2: #34483f;      /* secondary text, 9.3:1 */
-  --t-muted: #56665f;      /* tertiary text, 5.6:1 on --t-surface */
-  --t-on-dark: #f5f7f4;
-  --t-on-dark-2: #cde8d8;  /* secondary text on --t-green: green-tinted, 9.4:1 (was neutral #c3d3cb) */
+  --t-green-950: #000000;  /* pressed / deepest */
+  --t-green-800: #2a2a2a;  /* hover on green */
+  --t-green-600: #4a4a4a;  /* links on light, 6.4:1 on white */
+  --t-green-200: #cfd3d8;
+  --t-green-100: #e3e5e8;
+  --t-green-50: #f2f3f5;
+  --t-lime-500: #dcae00;   /* lime hover */
+  --t-lime-100: #fbeeb8;
+  --t-promo-100: #e3f3ea;
+  --t-promo-ink: #0a5a39;  /* orange-family text on light, 7.4:1 on white */
+  --t-ink: #141414;        /* body text, 13.9:1 on --t-surface */
+  --t-ink-2: #3d4147;      /* secondary text, 9.3:1 */
+  --t-muted: #5b6068;      /* tertiary text, 5.6:1 on --t-surface */
+  --t-on-dark: #f4f6f9;
+  --t-accent-text: #e8c15a; /* orange on navy, 7:1 */
+  --t-on-dark-2: #d3d6da;  /* secondary text on --t-green: green-tinted, 9.4:1 (was neutral #c3d3cb) */
   --t-card: #ffffff;
-  --t-tile: #eef2ef;
-  --t-line: #dbe3de;
-  --t-line-strong: #b9c7bf;
+  --t-tile: #eceef0;
+  --t-line: #dcdfe3;
+  --t-line-strong: #b9bec5;
 
   /* Type. */
   --t-font: "Heebo", "Noto Sans Hebrew", Arial, sans-serif;
@@ -61,8 +62,8 @@
   --t-r: 12px;
   --t-r-lg: 18px;
   --t-r-xl: 24px;
-  --t-shadow-1: 0 1px 2px rgb(11 61 46 / 0.06), 0 6px 18px -12px rgb(11 61 46 / 0.28);
-  --t-shadow-2: 0 2px 4px rgb(11 61 46 / 0.06), 0 22px 40px -26px rgb(11 61 46 / 0.45);
+  --t-shadow-1: 0 1px 2px rgb(17 17 17 / 0.06), 0 6px 18px -12px rgb(17 17 17 / 0.28);
+  --t-shadow-2: 0 2px 4px rgb(17 17 17 / 0.06), 0 22px 40px -26px rgb(17 17 17 / 0.45);
   --t-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --t-focus: 0 0 0 2px var(--t-card), 0 0 0 5px var(--t-green);
   --t-focus-on-dark: 0 0 0 2px var(--t-green), 0 0 0 5px var(--t-lime);
@@ -156,7 +157,7 @@ h1, h2, h3 { color: var(--t-green); text-wrap: balance; }
 h1 { font-weight: 800; letter-spacing: -0.02em; }
 h2, h3 { font-weight: 700; letter-spacing: -0.01em; }
 p { text-wrap: pretty; }
-::selection { background: var(--t-lime); color: var(--t-green-950); }
+::selection { background: var(--t-lime); color: var(--t-green); }
 a { text-underline-offset: 0.18em; text-decoration-thickness: from-font; }
 :focus-visible { outline: 3px solid var(--t-green); outline-offset: 2px; }
 strong[dir="ltr"], .dp-product-price strong, .tc-offer-price strong, .tc-offer-price s, .tc-off { font-variant-numeric: tabular-nums lining-nums; }
@@ -166,13 +167,13 @@ html { scrollbar-color: var(--t-line-strong) var(--t-surface); }
 
 /* Logo (public/brand/*.svg, from the approved kit). Keeps its own proportions;
    clear space comes from the link's padding. */
-.t-logo { display: block; height: 34px; width: auto; }
+.t-logo { display: block; height: 30px; width: auto; }
 .bl-brand { display: inline-flex; align-items: center; padding-block: 4px; text-decoration: none; }
 .bl-footer .t-logo { height: 40px; }
 
 /* Header: soft white with a hairline; the green carries the type, not the bar. */
 .bl-topline { background: var(--t-green); color: var(--t-on-dark-2); }
-.bl-topline a { color: var(--t-lime); }
+.bl-topline a { color: var(--t-accent-text); }
 .bl-header { background: color-mix(in srgb, var(--t-surface) 94%, transparent); border-bottom: 1px solid var(--t-line); }
 .bl-search { border-color: var(--t-line-strong); background: var(--t-card); }
 .bl-search:focus-within { border-color: var(--t-green); box-shadow: 0 0 0 3px var(--t-lime-100); }
@@ -188,7 +189,7 @@ html { scrollbar-color: var(--t-line-strong) var(--t-surface); }
 }
 .t-btn:hover, .bl-catalog .fp-btn:hover, .fp-btn:hover { background: var(--t-green-800); }
 .t-btn:active, .fp-btn:active { transform: translateY(1px); }
-.t-btn.is-lime { background: var(--t-lime); border-color: var(--t-lime); color: var(--t-green-950) !important; }
+.t-btn.is-lime { background: var(--t-lime); border-color: var(--t-lime); color: var(--t-green) !important; }
 .t-btn.is-lime:hover { background: var(--t-lime-500); }
 .t-btn.is-ghost { background: transparent; color: var(--t-green) !important; border-color: var(--t-line-strong); }
 .t-btn.is-ghost:hover { border-color: var(--t-green); background: var(--t-green-50); }
@@ -218,14 +219,14 @@ a.bl-more:hover { color: var(--t-on-dark); }
 /* Home hero: deep green, lime as the single highlight. */
 .tc-hero-card { background: var(--t-green); color: var(--t-on-dark); }
 .tc-hero2 h1 { color: var(--t-on-dark); }
-.tc-hero2 h1 .tc-hero-hl { color: var(--t-lime); }
+.tc-hero2 h1 .tc-hero-hl { color: var(--t-accent-text); }
 .tc-hero-lead { color: var(--t-on-dark-2); }
 .tc-collage { background: var(--t-lime); }
 .tc-collage-item:focus-visible, .tc-path2:focus-visible { outline-color: var(--t-green); }
 .tc-hero-cta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
 .tc-hero-cta .t-btn.is-ghost { color: var(--t-on-dark) !important; border-color: color-mix(in srgb, var(--t-on-dark) 40%, transparent); }
 .tc-hero-cta .t-btn.is-ghost:hover { background: var(--t-green-800); border-color: var(--t-on-dark-2); }
-.tc-hero-card :focus-visible { outline-color: var(--t-lime); }
+.tc-hero-card :focus-visible { outline-color: var(--t-accent-text); }
 
 /* Category row and tool list: lime only on interaction. */
 .bl-home .tc-cats .tc-cat.dpb-category { color: var(--t-green) !important; }
@@ -238,8 +239,8 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .bl-footer strong { color: var(--t-on-dark); }
 .bl-footer p { color: var(--t-on-dark-2); max-width: 68ch; }
 .bl-footer a, .bl-footer button { color: var(--t-on-dark-2); }
-.bl-footer a:hover, .bl-footer button:hover { color: var(--t-lime); }
-.bl-footer :focus-visible { outline-color: var(--t-lime); }
+.bl-footer a:hover, .bl-footer button:hover { color: var(--t-accent-text); }
+.bl-footer :focus-visible { outline-color: var(--t-accent-text); }
 .bl-footer-bottom { border-top-color: color-mix(in srgb, var(--t-on-dark) 18%, transparent); }
 .t-slogan { color: var(--t-on-dark); font-weight: 700; font-size: 17px; margin: 14px 0 6px; }
 
@@ -268,7 +269,7 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .dp-promotions-hero { background: var(--t-green); color: var(--t-on-dark); }
 .dp-promotions-hero p { color: var(--t-on-dark-2); }
 .dp-promotions-hero .bl-more { color: var(--t-green-950); }
-.dp-promotions-hero .bl-more:hover { background: var(--t-lime-500); color: var(--t-green-950); }
+.dp-promotions-hero .bl-more:hover { background: var(--t-lime-500); color: var(--t-green); }
 
 /* Notes: a full hairline frame on a light tint instead of a one-sided accent bar. */
 .bl-footer-note { border-inline-start: 0; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--t-on-dark) 18%, transparent); border-radius: var(--t-r-sm); }
@@ -300,7 +301,7 @@ a.bl-more:hover { color: var(--t-on-dark); }
 /* The swoosh: under the slogan in the hero and the footer. */
 .t-swoosh-wrap { position: relative; display: inline-block; width: fit-content; }
 .tc-hero2 h1 .t-swoosh-wrap { display: block; padding-bottom: 0.14em; }
-.t-swoosh { position: absolute; inset-inline: -2%; bottom: -0.06em; width: 104%; height: 0.24em; color: var(--t-lime); pointer-events: none; }
+.t-swoosh { position: absolute; inset-inline: -2%; bottom: -0.06em; width: 104%; height: 0.24em; color: var(--t-accent-text); pointer-events: none; }
 .t-slogan .t-swoosh { bottom: -0.32em; height: 0.42em; }
 /* One authored moment: the hero swoosh draws in once, from the start of the line. */
 .t-swoosh.is-draw { animation: t-draw 0.9s 0.15s var(--t-ease) both; }
@@ -321,7 +322,7 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .bl-wrap > .bl-section-head, .tc-cats > h2 { margin-top: clamp(8px, 2vw, 20px); }
 
 /* Categories: solid green discs with lime icons; lime on hover. */
-.bl-home .tc-cats .tc-cat-icon { background: var(--t-green); border-color: var(--t-green); color: var(--t-lime); }
+.bl-home .tc-cats .tc-cat-icon { background: var(--t-green); border-color: var(--t-green); color: var(--t-accent-text); }
 .bl-home .tc-cats .tc-cat:hover .tc-cat-icon { background: var(--t-lime); border-color: var(--t-lime); color: var(--t-green); }
 .bl-home .tc-cats .tc-cat-label { font-weight: 700; }
 
@@ -349,16 +350,16 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .tc-fit { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: center; margin-top: 28px;
   background: var(--t-green); color: var(--t-on-dark); border-radius: var(--t-r-xl); padding: clamp(22px, 3.6vw, 44px); }
 .tc-fit h2 { color: var(--t-on-dark); font-size: clamp(28px, 3.6vw, 44px); font-weight: 900; line-height: 1.08; letter-spacing: -0.025em; }
-.tc-fit-slogan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 10px 0 8px; color: var(--t-lime); font-weight: 800; font-size: clamp(18px, 1.9vw, 22px); }
+.tc-fit-slogan { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; margin: 10px 0 8px; color: var(--t-accent-text); font-weight: 800; font-size: clamp(18px, 1.9vw, 22px); }
 .tc-fit-slogan span { font-size: 13px; letter-spacing: .06em; color: var(--t-on-dark-2); border: 1px solid rgb(189 246 106 / .45); border-radius: 999px; padding: 2px 10px; }
-.tc-fit-slogan b { color: var(--t-lime); }
+.tc-fit-slogan b { color: var(--t-accent-text); }
 .tc-fit-copy > p:last-child { color: var(--t-on-dark-2); max-width: 52ch; line-height: 1.6; }
 .tc-fit-act { display: grid; gap: 14px; justify-items: start; }
 .tc-fit-models { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .tc-fit-models a { display: inline-flex; min-height: 40px; align-items: center; padding: 6px 14px; border-radius: 999px; border: 1px solid rgb(189 246 106 / .4); color: var(--t-on-dark); font-weight: 700; font-size: 15px; }
 .tc-fit-models a:hover { background: rgb(245 247 244 / .08); border-color: var(--t-lime); }
 .tc-fit-models a:focus-visible, .tc-fit-go:focus-visible { outline: none; box-shadow: var(--t-focus-on-dark); }
-.tc-fit-go { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 20px; border-radius: var(--t-r); background: var(--t-lime); color: var(--t-green-950); font-weight: 800; font-size: 17px; }
+.tc-fit-go { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 10px 20px; border-radius: var(--t-r); background: var(--t-lime); color: var(--t-green); font-weight: 800; font-size: 17px; }
 .tc-fit-go:hover { background: var(--t-lime-500); }
 /* Brand book: deep green on lime. a.tc-fit-go outranks the legacy `.fp a { color: inherit }` (0,1,1),
    which otherwise paints the section's light text on the lime button (1.2:1). */

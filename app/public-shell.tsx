@@ -28,7 +28,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link className={"bl-brand" + (light ? " is-light" : "")} href="/" aria-label={BRAND.name + ": לדף הבית"}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG with fixed dimensions: no layout shift. */}
-      <img className="t-logo" src={light ? "/brand/logo-hebrew-reverse.svg" : "/brand/logo-hebrew.svg"} width={430} height={130} alt={BRAND.name} />
+      <img className="t-logo" src={light ? "/brand/logo-hebrew-reverse.svg" : "/brand/logo-hebrew.svg"} width={430} height={124} alt={BRAND.name} />
     </Link>
   );
 }

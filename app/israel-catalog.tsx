@@ -63,6 +63,11 @@ export async function IsraelCatalog({ base, query, extra = {}, heading }: { base
               <input type="number" name="min" inputMode="numeric" min={0} step={1} defaultValue={query.min ?? ""} placeholder="מ־" aria-label="מחיר מינימלי בשקלים" />
               <input type="number" name="max" inputMode="numeric" min={0} step={1} defaultValue={query.max ?? ""} placeholder="עד" aria-label="מחיר מקסימלי בשקלים" />
             </fieldset>
+            <nav className="tc-budget" aria-label="תקציב מהיר">
+              {([["עד ₪100", null, 100], ["₪100–300", 100, 300], ["₪300–1,000", 300, 1000], ["₪1,000 ומעלה", 1000, null]] as const).map(([label, lo, hi]) => (
+                <Link key={label} href={href({ min: lo, max: hi })} className="tc-budget-chip" aria-current={query.min === lo && query.max === hi ? "true" : undefined}>{label}</Link>
+              ))}
+            </nav>
             <label><span>מיון</span>
               <SortSelect name="sort" value={query.sort} options={OFFER_SORTS.map(([key, label]) => ({ key, label }))} /></label>
             <label className="tc-f-sale"><input type="checkbox" name="sale" value="1" defaultChecked={query.sale} /> רק מוצרים במבצע{facets.sale ? ` (${facets.sale.toLocaleString("he-IL")})` : ""}</label>
