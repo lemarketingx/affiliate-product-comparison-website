@@ -8,6 +8,8 @@ import "./storefront.css";
 import "./bottomline.css";
 import "./showroom.css";
 import "./tachles.css";
+import "./atelier.css";
+import { CardSpotlight } from "./card-spotlight";
 
 export const metadata: Metadata = {
   title: "תכל׳ס | קונים בישראל או מחו״ל, בודקים מחיר לפני שקונים",
@@ -36,7 +38,7 @@ export default function RootLayout({
         {/* The page h1 is the LCP element: fetch its bold Hebrew face with the HTML, not after the CSS. */}
         <link rel="preload" href="/fonts/heebo/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
-      <body>{children}<ConsentBasedAnalytics /></body>
+      <body>{children}<CardSpotlight /><ConsentBasedAnalytics /></body>
     </html>
   );
 }
