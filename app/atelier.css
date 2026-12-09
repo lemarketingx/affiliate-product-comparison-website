@@ -192,3 +192,10 @@ a.bl-cta { color: var(--at-ink); }
 @media (hover: hover) and (pointer: fine) { .fp-brands-page .fp-brand-card:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--at-ink); } }
 .fp-brands-page .fp-brand-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--at-ink); }
 @media (prefers-reduced-motion: reduce) { .at-cat-chips a, .fp-brands-page .fp-brand-card { transition: none; } .fp-brands-page .fp-brand-card:hover, .fp-brands-page .fp-brand-card:active { transform: none; } }
+
+/* Quick budget chips in the Israel catalog filters */
+.tc-budget { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
+.tc-budget-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--at-ink); border-radius: 999px; color: var(--at-ink); background: var(--at-paper); font-weight: 700; text-decoration: none; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease; }
+.tc-budget-chip[aria-current="true"] { background: var(--at-cta); }
+.tc-budget-chip:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .tc-budget-chip:hover { background: var(--at-tint); } .tc-budget-chip[aria-current="true"]:hover { background: var(--at-cta-hover); } }
