@@ -73,7 +73,7 @@ function summarizeCatalog(items: CatalogItem[]) {
 
 type HomeCatalogData = Promise<ReturnType<typeof summarizeCatalog>>;
 
-function HomeCollections({ ranked, live }: {
+async function HomeCollections({ ranked, live }: {
   ranked: CatalogItem[];
   live: ReturnType<typeof liveCategorySlugs>;
 }) {
@@ -83,6 +83,14 @@ function HomeCollections({ ranked, live }: {
   const slides: PromoSlide[] = [];
   if (live.has("tech")) slides.push({key:"tech-brands",eyebrow:"מותגים שעושים את ההבדל",title:"טכנולוגיה עם שם מוכר.",subtitle:"מטענים, אביזרי מחשב ומוצרי סלולר של מותגים מזוהים מהקטלוג שלנו.",notice:"זהו אוסף מוצרים, לא מבצע עם הנחה מובטחת.",label:"גלו מותגי טכנולוגיה",href:"/categories/tech",external:false,tone:"midnight",images:imagesFor(["ugreen","baseus","anker","xiaomi"])});
   if (live.has("home")) slides.push({key:"smart-home",eyebrow:"חיים חכמים יותר",title:"מחדשים את הבית, חכם.",subtitle:"מוצרי בית חכם ומותגי ניקיון מוכרים, עם בדיקת עלות לפני הקנייה.",notice:"המחיר, המשלוח והזמינות הסופיים מוצגים בקופה.",label:"למותגים לבית",href:"/categories/home",external:false,tone:"emerald",images:imagesFor(["dreame","roborock","reolink","yeelight"])});
+  // More slides from real catalog state. No discount or saving is ever claimed; counts come from the store.
+  const ksp = await getOfferFacets({});
+  if (ksp.total > 0) {
+    slides.push({key:"il",eyebrow:"קונים בישראל",title:"מוצרים מחנות בארץ, בלי לחכות למשלוח מרחוק.",subtitle:`${ksp.total.toLocaleString("he-IL")} מוצרים מ־KSP, עם סינון לפי קטגוריה, מותג ותקציב.`,notice:"המחיר, המשלוח והזמינות נקבעים בחנות.",label:"לקטלוג הישראלי",href:"/deals?market=il",external:false,tone:"ruby",images:[],badge:"IL"});
+    slides.push({key:"budget",eyebrow:"לפי תקציב",title:"יודעים כמה רוצים להוציא? מתחילים משם.",subtitle:"עד ₪100, ₪100–300, ₪300–1,000 או מעל. בלחיצה אחת.",notice:"זהו סינון לפי מחיר, לא הצעה מיוחדת.",label:"לסינון לפי תקציב",href:"/deals?market=il&max=100",external:false,tone:"festival",images:[],badge:"₪"});
+  }
+  if (ksp.sale > 0) slides.push({key:"sale",eyebrow:"מוצרים במבצע",title:"מוצרים שהמחיר שלהם ירד בחנות.",subtitle:`${ksp.sale.toLocaleString("he-IL")} מוצרים מסומנים במבצע כרגע בקטלוג הישראלי.`,notice:"המבצע והמחיר הקובע מוצגים בחנות.",label:"למוצרים במבצע",href:"/deals?market=il&sale=1",external:false,tone:"midnight",images:[],badge:"%"});
+  slides.push({key:"brands",eyebrow:"קיר המותגים",title:"מה כל מותג מוכר? לוחצים ורואים.",subtitle:"מותגים מ־KSP ומ־AliExpress במקום אחד, עם סינון לפי קטגוריה.",notice:"לוגואים לזיהוי בלבד, ללא קשר או שיוך למותגים.",label:"לקיר המותגים",href:"/brands",external:false,tone:"emerald",images:[],badge:"A–Z"});
   // Evergreen slide so the hero never renders empty (the dated 11.11 slide ended 2026-11-19
   // and left a blank hero whenever no category was live). Makes no offer or price claim.
   if (!slides.length) slides.push({key:"catalog",eyebrow:"קונים בישראל או מחו״ל",title:"מותגים שאתם מכירים. בודקים לפני שקונים.",subtitle:"מוצרים ממותגים מוכרים, עם מחיר מהספק, זמן הבדיקה שלו והערכת מס יבוא לישראל.",notice:"זהו אוסף מוצרים, לא מבצע. המחיר והמשלוח הסופיים מוצגים בקופה של AliExpress.",label:"לכל המוצרים",href:"/deals",external:false,tone:"midnight",images:imagesFor(["ugreen","baseus","anker","xiaomi"])});

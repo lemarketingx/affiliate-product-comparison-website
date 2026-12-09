@@ -76,11 +76,13 @@ body { background: var(--at-paper); }
 .bl-home .tc-hero-cta .t-btn.is-ghost { background: transparent; color: #fff !important; border-color: #fff; }
 .bl-home .tc-hero-cta .t-btn.is-ghost:hover { background: rgb(255 255 255 / 0.12); }
 .bl-home .tc-hero-cta .t-btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 rgb(0 0 0 / 0.35); }
-.bl-home .tc-collage { background: var(--t-green-800); border-radius: 6px; }
-.bl-home .tc-collage-item { border: 3px solid #fff; border-radius: 6px; background: #fff; animation: at-settle 520ms var(--ease-out) both; }
+.bl-home .tc-collage { background: var(--t-tile); border-radius: 6px; }
+.bl-home .tc-collage-item { border: 0; border-radius: 0; background: transparent; box-shadow: none; animation: at-settle 520ms var(--ease-out) both; }
 .bl-home .tc-collage-item.is-0 { animation-delay: 200ms; } .bl-home .tc-collage-item.is-1 { animation-delay: 280ms; }
 .bl-home .tc-collage-item.is-2 { animation-delay: 360ms; } .bl-home .tc-collage-item.is-3 { animation-delay: 440ms; }
-.bl-home .tc-collage-mark { color: #fff; }
+.bl-home .tc-collage-mark { color: var(--t-green); }
+/* Product photos float on the platinum panel: white photo backgrounds blend away, no tile, no frame. */
+.bl-home .tc-collage-item img { mix-blend-mode: multiply; padding: 6%; }
 
 /* Warning-tape ticker under the hero */
 .bl-home .tc-hero2 { position: relative; padding-bottom: 34px; }
