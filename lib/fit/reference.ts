@@ -26,7 +26,7 @@ export function modelSlug(name: string) {
 // Exact model names as manufacturers sell them. "+" and "Plus" are the same device.
 export const FIT_MODELS: FitModel[] = [
   ...m("roborock", ["S5", "S5 Max", "S6", "S6 MaxV", "S6 Pure", "S7", "S7+", "S7 MaxV", "S7 MaxV+", "S7 MaxV Ultra", "S7 Pro Ultra",
-    "S7 Max Ultra", "S8", "S8+", "S8 Pro Ultra", "S8 MaxV Ultra", "Q5", "Q5+", "Q5 Pro", "Q7", "Q7+", "Q7 Max", "Q8 Max",
+    "S7 Max Ultra", "S8", "S8+", "S8 Pro Ultra", "S8 MaxV Ultra", "Q5", "Q5+", "Q5 Pro", "Q7", "Q7+", "Q7 Max", "Q8 Max", "Q10 S5", "Q10 S5+", "Q10 X5", "Q10 X5+",
     "Q Revo", "Q Revo S", "Q Revo MaxV", "Q Revo Pro", "Saros 10", "Saros 10R", "T7S", "T7S Plus"]),
   ...m("dreame", ["D9", "D9 Max", "D10 Plus", "L10 Ultra", "L10s Ultra", "L10s Ultra Gen 2", "L10s Pro Ultra Heat", "L10s Pro",
     "L20 Ultra", "L30 Ultra", "L40 Ultra", "L40s Ultra", "L40s Ultra AE", "L40s Ultra CE", "L40s Pro Ultra", "L50 Ultra", "L50 Pro Ultra",
