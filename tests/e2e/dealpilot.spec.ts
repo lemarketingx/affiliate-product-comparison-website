@@ -6,7 +6,7 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   await page.goto("/");
   // The one primary action on the homepage is now searching by vacuum model.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מצאו אביזרים לפי דגם השואב");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מחפשים מוצר? בודקים תכל׳ס.");
   await expect(
     page.getByRole("link", { name: "מרכז שליטה", exact: true }),
   ).toHaveCount(0);
@@ -183,7 +183,7 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
         page.getByRole("navigation", { name: "ניווט נייד" }),
       ).toBeVisible();
     }
-    await expect(page.getByRole("combobox", { name: "דגם השואב" })).toBeInViewport();
+    await expect(page.getByRole("combobox", { name: "מוצר, מותג או דגם" })).toBeInViewport();
     await expect(page.locator("main h1")).toHaveCount(1);
   });
 }

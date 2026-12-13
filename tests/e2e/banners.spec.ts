@@ -1,14 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-test("without API the brand-first homepage never markets generic fallback products", async ({ page }) => {
+test("without API the model-focused homepage shows no commercial banners", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".dpb-hero-shell")).toBeVisible(); // hero class since a425f8f
-  await expect(page.locator(".fp-banners")).toHaveCount(0);
-  await expect(page.locator(".fp-product-promos")).toHaveCount(0);
-  await expect(page.locator(".dp-promotion-banner-link")).toHaveAttribute("href", "/promotions");
-  await expect(page.locator(".dp-promotion-banner-art")).toHaveJSProperty("complete", true);
-  expect(await page.locator(".dp-promotion-banner-art").evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.getByRole("heading", { name: /המותגים שאתם מכירים/ })).toBeVisible();
+  await expect(page.locator(".fit-home-hero")).toBeVisible();
+  await expect(page.locator(".fp-banners,.fp-product-promos,.dp-promotion-home,.dpb-campaign")).toHaveCount(0);
   await page.goto("/brands");
   await expect(page.getByRole("heading", { name: "מוצרים של מותגים מזוהים עדיין נבדקים" })).toBeVisible();
 });
@@ -44,24 +39,16 @@ test("a scheduled campaign includes valid off-catalog products and retains track
   await page.locator(".dp-promotion-card[href*='1005000000888']").click();
   await expect(page).toHaveURL(/\/products\/1005000000888\?via=promotions$/);
   await expect(page.locator("#product-purchase-link")).toHaveAttribute("href", /placement=promotions$/);
-  for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 880 });
-    await page.goto(origin);
-    await expect(page.locator("#home-promotions-title")).toHaveText("TEST FIXTURE Weekly Deals");
-    // V2: campaigns live in "מבצעים חמים" after the hero and categories (owner brief 2026-12-02), not above the hero.
-    const hot = page.locator("section").filter({ has: page.getByRole("heading", { name: "מבצעים חמים" }) });
-    await expect(hot.locator(".dp-promotion-home")).toBeVisible();
-    await expect(hot.locator("#home-promotions-title")).toHaveText("TEST FIXTURE Weekly Deals");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await page.locator(".dp-promotion-home").screenshot({ path: `/tmp/dealpilot-campaign-home-${width}.png` });
-  }
+  await page.goto(origin);
+  await expect(page.locator(".fit-home-hero")).toBeVisible();
+  await expect(page.locator(".dp-promotion-home,#home-promotions-title")).toHaveCount(0);
 });
 
 test.describe("isolated Affiliate API fixture on 3104", () => {
   test.use({ baseURL: "http://127.0.0.1:3104" });
   test("the public storefront lists only corroborated brand items, not generic campaign links", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".dpb-hero-shell")).toBeVisible(); // hero class since a425f8f
+    await expect(page.locator(".fit-home-hero")).toBeVisible();
     await expect(page.locator(".fp-banners")).toHaveCount(0);
     // First visit to a cold catalog shows "מתעדכן" while it builds in the background (by design).
     await expect

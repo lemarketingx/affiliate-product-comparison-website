@@ -5,7 +5,7 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   await page.route("**/api/fit/event", (route) => route.fulfill({ status: 204 }));
   await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
   await page.goto("/");
-  const search = page.getByRole("combobox", { name: "דגם השואב" });
+  const search = page.getByRole("combobox", { name: "מוצר, מותג או דגם" });
   await expect(search).toBeInViewport();
   await expect(page.getByRole("search")).toHaveCount(1);
   await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(1); // Only the logo.
@@ -13,7 +13,7 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   await expect(page.locator(".fit-home-nav summary")).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await search.fill("דרימי X40");
-  await expect(page.getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();
+  await expect(page.getByRole("listbox", { name: "דגמים שנמצאו" }).getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();
   await search.press("ArrowDown");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/fit\/dreame\/x40-ultra$/);
@@ -25,4 +25,13 @@ test("direct GET works without JavaScript, with an honest fallback for an unknow
   expect(response.status()).toBe(307);
   expect(response.headers().location).toContain("/fit/roborock/q10-s5-plus");
   expect(await (await request.get("/fit?q=not-a-supported-model")).text()).toContain("לא נמצא דגם בשם הזה");
+});
+
+test("the primary homepage search is a general catalog search", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+  await page.goto("/");
+  const search = page.getByRole("combobox", { name: "מוצר, מותג או דגם" });
+  await search.fill("Baseus");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=Baseus/);
 });

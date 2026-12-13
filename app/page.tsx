@@ -1,11 +1,9 @@
 import { siteOrigin } from "../lib/site-url";
-import DealPilotHome from "./dealpilot-home";
-import { getCatalog } from "../lib/aliexpress/catalog";
-import { getPublicPromotions } from "../lib/aliexpress/banners";
-import { getUsdRate } from "../lib/dealpilot/fx";
+import Link from "next/link";
+import { PublicShell } from "./public-shell";
+import { HomeSearchHero } from "./fit/home-search-hero";
+import { HomeModelBrowser } from "./fit/home-model-browser";
 
-// Public catalog only. Keep product, redirect and account routes independent.
-// Allow Next to track the underlying catalog and offers cache tags for invalidation.
 export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
 export default function HomePage() {
@@ -21,6 +19,16 @@ export default function HomePage() {
   };
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, "\\u003c") }} />
-    <DealPilotHome catalog={getCatalog()} usdRate={getUsdRate()} promotions={getPublicPromotions()} />
+    <PublicShell homeSearch>
+      <main id="main" className="fit-browse-home">
+        <HomeSearchHero />
+        <nav className="fit-home-marketlinks" aria-label="קטלוג המוצרים">
+          <Link href="/deals">כל המוצרים</Link>
+          <Link href="/deals?market=il">קונים בישראל</Link>
+          <Link href="/deals?market=abroad">קונים מחו״ל</Link>
+        </nav>
+        <HomeModelBrowser />
+      </main>
+    </PublicShell>
   </>;
 }
