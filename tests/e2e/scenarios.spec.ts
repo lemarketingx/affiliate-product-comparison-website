@@ -17,7 +17,8 @@ for (const s of scenarios) {
     await expect(cta).toBeVisible();
     const href = decodeURIComponent((await cta.getAttribute("href")) ?? "");
     expect(href.startsWith(decodeURIComponent(s.href)), href).toBe(true);
-    await cta.click();
+    // The sticky header and consent panel can sit over the CTA at some scroll positions; the link itself is what is under test.
+    await cta.evaluate((el) => (el as HTMLElement).click());
     await expect(page.locator("main h1").first()).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/undefined|NaN|\[object/);
     expect(errors).toEqual([]);

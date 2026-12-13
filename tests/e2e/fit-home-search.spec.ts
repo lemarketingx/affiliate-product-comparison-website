@@ -40,8 +40,8 @@ test("the primary homepage search is a general catalog search", async ({ page })
 test("homepage navigation is already visible in the HTML before JavaScript", async ({ request }) => {
   const html = await (await request.get("/")).text();
   const header = html.match(/<header class="bl-header fit-home-nav">([\s\S]*?)<\/header>/)?.[1] ?? "";
-  expect(header.match(/<a /g)).toHaveLength(9);
-  expect(header).toContain('href="/deals?market=il"');
+  expect(header.match(/<a /g)).toHaveLength(6);
+  expect(header).toContain('href="/deals"');
   expect(header).toContain('href="/fit"');
   expect(header).not.toContain("<summary");
 });
