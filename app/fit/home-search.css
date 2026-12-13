@@ -1,3 +1,4 @@
+.bl-home.sr-home > .fit-home-hero { margin-top: 0; }
 .fit-home-hero {
   min-height: calc(100svh - 64px);
   display: grid;
