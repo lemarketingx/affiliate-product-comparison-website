@@ -4,7 +4,9 @@ import { getCatalog } from "../lib/aliexpress/catalog";
 import { getPublicPromotions } from "../lib/aliexpress/banners";
 import { getUsdRate } from "../lib/dealpilot/fx";
 
-export const dynamic = "force-dynamic";
+// Public catalog only. Keep product, redirect and account routes independent.
+// Allow Next to track the underlying catalog and offers cache tags for invalidation.
+export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
 export default function HomePage() {
   const origin = siteOrigin();
