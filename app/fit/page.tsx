@@ -12,7 +12,7 @@ import { FitBeacon, FitFinder, MissingModel } from "./finder";
 import { FitFaq, FitNote } from "./fit-ui";
 import { BadgeCheck, CircleHelp, CircleSlash } from "lucide-react";
 import { fitSearchOptions } from "../../lib/fit/model-search";
-import { resolveFitModel, searchFitModels } from "../../lib/fit/model-query";
+import { searchFitModels } from "../../lib/fit/model-query";
 import "./fit.css";
 
 export const dynamic = "force-dynamic";
@@ -27,8 +27,7 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
   const sp = await searchParams;
   // The finder is a plain GET form: a chosen model goes to its own page (one results page per model).
   const query = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
-  const resolved = query ? resolveFitModel(fitSearchOptions, query) : null;
-  const picked = typeof sp.model === "string" ? modelByKey(sp.model) : resolved ? modelByKey(resolved.key) : null;
+  const picked = typeof sp.model === "string" ? modelByKey(sp.model) : null;
   if (picked) {
     const kind = typeof sp.kind === "string" && isKind(sp.kind) ? sp.kind : null;
     redirect(modelPath(picked) + (kind ? "?kind=" + kind : ""));
