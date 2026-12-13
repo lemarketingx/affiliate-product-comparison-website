@@ -29,7 +29,7 @@ Shoppers see only listings with a current price (owner decision 2026-12-06); the
 - `scripts/fit-evidence.mjs` reads the manufacturers' own public store catalogs (`us.roborock.com`, `www.dreametech.com`,
   Shopify `products.json`, ≤ 6 requests, paced) and writes `lib/fit/evidence.ts` with `lib/fit/evidence-build.ts`
   (pure text rules, no AI). Each record: brand, kinds, exact models, excluded models, SKUs, page URL, quoted
-  compatibility text, source, check date. "… Series", "all …" and unlisted variants (Q10 S5, Qrevo S5V) are dropped;
+  compatibility text, source, check date. "… Series", "all …" and unlisted variants (such as Qrevo S5V) are dropped;
   the title's "for …" list and the body's compatibility line must agree. Older hand-checked Xiaomi pages
   (`lib/preflight/accessory-fit.ts`) are merged in `lib/fit/reference.ts` (`MANUFACTURER_RELATIONS`).
 - Refresh: run the script, review the diff, commit. No runtime provider calls; pages and sync read the code.

@@ -200,8 +200,12 @@ test("classification is cacheable; the price policy is applied at read time", as
   assert.equal(priceListings(items, new Date("2026-12-07T17:00:00Z"), 30)[0].price, null, "31 hours later the same snapshot withholds the price");
 });
 
-test("prefixes and suffixes of unlisted names: Q10 S5 is not the S5, Qrevo S5V is not the Qrevo; plain lists still work", () => {
-  assert.deepEqual(models("Roborock Q10 S5 / Q10 S5+ main brush"), []);
+test("Q10 variants do not match S5 and unlisted Qrevo variants do not fall back", () => {
+  assert.deepEqual(models("Roborock Q10 S5 / Q10 S5+ main brush"), ["roborock/q10-s5", "roborock/q10-s5-plus"]);
+  assert.deepEqual(models("Roborock Q10-S5V main brush"), []);
+  assert.deepEqual(models("Roborock Q10 X5+ filter"), ["roborock/q10-x5-plus"]);
+  assert.deepEqual(c("Replacement filter for Roborock Q10-S5 Plus").matches.map(m => [m.model, m.level, m.method]),
+    [["roborock/q10-s5-plus", "possible", "seller_title"]]);
   assert.deepEqual(models("Roborock Qrevo S5V filter"), []);
   assert.deepEqual(models("Roborock S7 S70 S75 T7S מיכל אבק"), ["roborock/s7", "roborock/t7s"]);
   assert.deepEqual(models("עבור רובורוק E3 E4 S4 S4 מקס S5 S6 מסנן"), ["roborock/s5", "roborock/s6"]);
@@ -215,14 +219,14 @@ test("official evidence: built only from the manufacturer's own catalog, exact m
     p("Roborock Dust Bag*6 pcs for S8 Pro Ultra, S8+, Q7 Series, Q10 S5+", "RR-CDYCX0-Q5-06"),
     p("Roborock Accessories Pack for Saros 10 (Not compatible with Saros 10R )", "RR-PJLB12-SAROS10-M12"),
     p("Roborock Main Brush Cover for Qrevo, Qrevo S", "RR-ZSZ0-QREVO-01"),
-    p("Roborock Side Brush for Qrevo Curv Series, Qrevo S5V, Q10 S5", "RR-BS2-QREVOCURV-02"),
+    p("Roborock Side Brush for Qrevo Curv Series, Qrevo S5V, Q10 S5V", "RR-BS2-QREVOCURV-02"),
     p("Roborock Official 200ml Floor Cleaning Solution for S8", "RR-QJY200ML-ALL-M01"),
     p("Roborock S8 Robot Vacuum with Sonic Mop", "RR-S80-M1", { product_type: "Robot Vacuums" }),
     p("Roborock Washable Filter (x2) for S8 Pro Ultra", "RR-S7LW-01", { body_html: "<p>Compatible models:</p><p>S7, S8 Pro Ultra</p>" }),
   ], src);
   const by = Object.fromEntries(ev.map((e) => [e.partNumbers[0], e]));
   assert.deepEqual(Object.keys(by).sort(), ["RR-CDYCX0-Q5-06", "RR-PJLB12-SAROS10-M12", "RR-S7LW-01", "RR-ZSZ0-QREVO-01"], "robots, liquids and series-only lists give no evidence");
-  assert.deepEqual(by["RR-CDYCX0-Q5-06"].models, ["roborock/s8-plus", "roborock/s8-pro-ultra"], "a series and Q10 S5+ name no exact listed model");
+  assert.deepEqual(by["RR-CDYCX0-Q5-06"].models, ["roborock/q10-s5-plus", "roborock/s8-plus", "roborock/s8-pro-ultra"], "the plus variant is exact; a generic series is not");
   assert.deepEqual(by["RR-PJLB12-SAROS10-M12"].excluded, ["roborock/saros-10r"]);
   assert.deepEqual(by["RR-PJLB12-SAROS10-M12"].kinds, ["maintenance_kit"]);
   assert.deepEqual(by["RR-ZSZ0-QREVO-01"].kinds, ["spare_part"], "a brush cover is not a brush");
