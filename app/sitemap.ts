@@ -1,3 +1,4 @@
+import { DASHCAM_GUIDE_PATH } from "../lib/dealpilot/dashcam-guide";
 import { GUIDES } from "../lib/preflight/guides";
 import { visibility } from "../lib/preflight/approvals";
 import type { MetadataRoute } from "next";
@@ -14,7 +15,7 @@ import { ACCESSORY_KINDS, FIT_MODELS, modelKey } from "../lib/fit/reference";
 import { accessoriesPath, kindPath, modelPath } from "../lib/fit/content";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const paths = new Set(["/", "/brands", "/deals", "/deals?market=il", "/promotions", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w"]);
+  const paths = new Set(["/", "/brands", "/deals", "/deals?market=il", "/promotions", "/categories", "/guides", "/about", "/disclosure", "/autopilot", "/missions", "/compare/chargers-65w", DASHCAM_GUIDE_PATH]);
   const guides = GUIDES.filter((guide) => visibility("guide:" + guide.slug).status === "approved");
   const guideDates = new Map(guides.map((guide) => ["/guides/" + guide.slug, guide.updatedAt]));
   for (const path of guideDates.keys()) paths.add(path);

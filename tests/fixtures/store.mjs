@@ -79,6 +79,11 @@ for (const [id, name] of [["79221", "מטען Baseus לבדיקת חיפוש י�
 }
 await db.query("select public.dp_offer_set_status($1::jsonb)", [JSON.stringify({ provider: "ksp", ids: ["79221"], status: "published" })]);
 
+// One guide listing present and two absent, so the guide must handle both states.
+await db.exec(`insert into dp_products (product_id,title,title_language,brand,shop_name,category_slug,category_label,image,images,product_url,affiliate_url,orders,status,first_seen_at,first_published_at,last_seen_at,price,currency,price_field,price_method,price_observed_at)
+  values ('1005007867161940','TEST FIXTURE — 70mai M310 Plus 2K מצלמת דרך 1440P','he','70mai','70mai Official Store','car','מותגים לרכב','https://ae01.alicdn.com/kf/fixture-70mai.jpg','[]',
+  'https://www.aliexpress.com/item/1005007867161940.html','https://s.click.aliexpress.com/e/TEST_70MAI',850,'published',now(),now(),now(),112.71,'ILS','target_sale_price','search',now());`);
+
 const previous = globalThis.fetch;
 globalThis.fetch = async function (input, init) {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;

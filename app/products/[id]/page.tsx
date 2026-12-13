@@ -1,3 +1,4 @@
+import { DASHCAM_PLACEMENT, isDashcamPlacement } from "../../../lib/dealpilot/dashcam-guide";
 import { WatchForm } from "../../watchlist/watch-form";
 import { priceObservation } from "../../../lib/dealpilot/price-watch-server";
 import Link from "next/link";
@@ -125,7 +126,7 @@ export default async function Product({
   const fresh = freshnessLabel(p.priceObservedAt);
   const total = estimateIsraelTotal(p.currency === "ILS" && p.price ? Number(p.price) : null, usdRate, IMPORT_TAX);
   const hasLink = validAffiliateUrl(p.affiliateUrl, p.productUrl);
-  const placement = via === "watch" || via === "promotions" ? "&placement=" + via : "";
+  const placement = via === "watch" || via === "promotions" ? "&placement=" + via : isDashcamPlacement(id, via) ? "&placement=" + DASHCAM_PLACEMENT : "";
   const affiliateHref = "/go/" + p.id + "?source=" + clickSource + placement;
   const displayedPrice = p.price && p.currency ? formatMoney(p.price, p.currency) : null;
   // Reviewed multi-variant accessory listings: the price belongs to one variant, named here.

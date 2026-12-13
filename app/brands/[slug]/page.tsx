@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DASHCAM_GUIDE_PATH } from "../../../lib/dealpilot/dashcam-guide";
 import { getOfferPage, getOfferFacets } from "../../../lib/providers/server";
 import { kspBrandForSlug } from "../../../lib/dealpilot/brand-directory";
 import { parseOfferQuery, offerQueryHref } from "../../../lib/providers/catalog-query";
@@ -56,6 +57,7 @@ export default async function BrandPage({ params, searchParams }: { params: Prom
     <header className="sr-brand-band">
     <span aria-hidden="true"><BrandLogo slug={brand.slug} name={brand.name}/></span>
     <h1 className="fp-catalog-title dp-brand-heading"><bdi>{brand.name}</bdi> {offers.length ? "בישראל ומחו״ל" : "ב־AliExpress"}</h1>
+    {slug === "70mai" && <Link href={DASHCAM_GUIDE_PATH}>השוואת שלוש מצלמות דרך של 70mai</Link>}
     {["ugreen", "baseus", "essager"].includes(slug) && <Link href="/compare/chargers-65w">השוואת מטעני USB-C בהספק 65W</Link>}
     {items.length > 0 && <ul className="sr-brand-stats" aria-label={"נתוני " + brand.name + " בקטלוג"}>
       <li><b>{productsCount(items.length)}</b> בקטלוג</li>

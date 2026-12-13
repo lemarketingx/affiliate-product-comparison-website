@@ -1,3 +1,4 @@
+import { DASHCAM_PLACEMENT, isDashcamPlacement } from "../../../lib/dealpilot/dashcam-guide";
 import { getCatalog } from "../../../lib/aliexpress/catalog";
 import { recordClick, safeSource } from "../../../lib/dealpilot/tracking";
 import { NextResponse, after } from "next/server";
@@ -37,7 +38,8 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   // FIT clicks are counted per exact model and accessory kind; both must be known reference values.
   const page = placement === "fit"
     ? fitClickPage(params.get("model"), params.get("kind"))
-    : placement && ["mission", "plan", "chargers", "watch", "promotions"].includes(placement) ? "/go/" + placement : "/go";
+    : isDashcamPlacement(id, placement) ? "/go/" + DASHCAM_PLACEMENT
+      : placement && ["mission", "plan", "chargers", "watch", "promotions"].includes(placement) ? "/go/" + placement : "/go";
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.
   const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl!};
