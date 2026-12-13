@@ -172,7 +172,9 @@ test("one compact homepage banner leads to the three-model guide and then an int
   await page.route("**/api/view", (route) => route.fulfill({ status: 204 }));
   await page.route("**/go/**", (route) => route.abort());
   await page.goto(base);
-  await page.getByRole("link", { name: "מצלמות דרך 70mai: להשוואת הדגמים" }).click();
+  const banner = page.getByRole("link", { name: "בחרו מצלמת דרך 70mai" });
+  await expect(banner).toContainText("אל תסתמכו על הזיכרון בכביש.");
+  await banner.click();
   await expect(page).toHaveURL(/\/compare\/70mai-dash-cams$/);
   const models = page.getByRole("region", { name: "השוואת שלושה דגמים" });
   await expect(models.getByRole("article")).toHaveCount(3);
