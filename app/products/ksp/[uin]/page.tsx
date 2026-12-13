@@ -34,6 +34,7 @@ export default async function KspProduct({ params, searchParams }: {
   const view = offerPriceView(offer);
   if (view.price === null) notFound();
   const title = hebrewGershayim(offer.name);
+  const headline = title.split(/\s+-\s+/)[0].replace(/(?:\b(?:EAN(?:-13)?|GTIN(?:-?(?:8|12|13|14))?|UPC(?:-A)?)\b|ברקוד)\s*[:#-]?\s*\d{8,14}(?!\d)/gi, "").trim() || title;
   const placement = typeof via === "string" && placements.has(via) ? via : "israel";
   return <PublicShell>
     <main id="main" className="bl-page bl-product ksp-product t-product-page">
@@ -44,8 +45,8 @@ export default async function KspProduct({ params, searchParams }: {
         </div>
         <div className="t-hero-info">
           <MarketTag market="il" provider="KSP" />
-          <h1 dir="auto">{title.split(/\s+-\s+/)[0]}</h1>
-          {title.includes(" - ") && <details className="t-full-title"><summary>שם המוצר המלא כפי שמופיע בחנות</summary><p dir="auto">{title}</p></details>}
+          <h1 dir="auto">{headline}</h1>
+          {headline !== title && <details className="t-full-title"><summary>שם המוצר המלא כפי שמופיע בחנות</summary><p dir="auto">{title}</p></details>}
           <p className="t-hero-price" dir="ltr">{formatShekels(view.price)}</p>
           <p className="t-hero-date">
             מחיר אחרון שדווח, לפני משלוח.{" "}
