@@ -1,4 +1,4 @@
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -10,7 +10,7 @@ import { MarketTag } from "../../../market-tag";
 import ProductImage from "../../../product-image";
 import { PublicShell } from "../../../public-shell";
 import { BuyingCheck } from "../../buying-check";
-import { LocalPurchaseCost } from "../../price-comparison";
+import { ListedOffers, kspListingRow } from "../../listed-offers";
 
 export const dynamic = "force-dynamic";
 const byUin = cache(getPublicOfferById);
@@ -36,36 +36,29 @@ export default async function KspProduct({ params, searchParams }: {
   const title = hebrewGershayim(offer.name);
   const placement = typeof via === "string" && placements.has(via) ? via : "israel";
   return <PublicShell>
-    <main id="main" className="bl-page bl-product ksp-product">
+    <main id="main" className="bl-page bl-product ksp-product t-product-page">
       <nav className="bl-crumbs" aria-label="מיקום"><Link href="/">בית</Link><span aria-hidden="true">/</span><Link href="/deals?market=il">קונים בישראל</Link></nav>
-      <header className="bl-product-heading">
-        <h1 dir="auto">{title}</h1>
-        <div className="bl-product-meta"><MarketTag market="il" provider="KSP" />
-          {offer.model && <span>דגם לפי החנות: <bdi>{offer.model}</bdi></span>}
-        </div>
-      </header>
-      <div className="bl-product-grid">
-        <section className="bl-receipt bl-product-offer" aria-label="מחיר וקנייה">
-          <div className="bl-receipt-price">
-            <span>מחיר אחרון שדווח מ־KSP, לפני משלוח</span>
-            <strong dir="ltr">{formatShekels(view.price)}</strong>
-            <p className={"bl-receipt-fresh" + (view.mayHaveChanged ? " is-old" : "")}>
-              {view.checkedAt ? <>עודכן <time dateTime={view.checkedAt}>{formatDate.format(new Date(view.checkedAt))}</time></> : "מועד העדכון אינו ידוע"}
-              {view.mayHaveChanged && " · ייתכן שהשתנה"}
-            </p>
-          </div>
-          <div className="bl-purchase-action">
-            <a className="bl-cta" href={"/go/ksp/" + uin + "?placement=" + placement} rel="sponsored noopener noreferrer" target="_blank">
-              בדיקת מחיר ומלאי ב־KSP <ExternalLink size={17} aria-hidden="true" />
-            </a>
-            <p className="bl-purchase-disclosure">קישור שותפים. רכישה דרכו עשויה לזכות אותנו בעמלה. המחיר הקובע הוא בקופה של KSP.</p>
-          </div>
-        </section>
-        <div className="bl-product-media ksp-product-image">
+      <div className="t-product-hero">
+        <div className="t-hero-image">
           <ProductImage src={offer.image_url} alt={title} lazy={false} label={offer.brand ?? "KSP"} />
         </div>
-        <div className="bl-product-tools"><LocalPurchaseCost listedPrice={view.price} /></div>
+        <div className="t-hero-info">
+          <MarketTag market="il" provider="KSP" />
+          <h1 dir="auto">{title.split(/\s+-\s+/)[0]}</h1>
+          {title.includes(" - ") && <details className="t-full-title"><summary>שם המוצר המלא כפי שמופיע בחנות</summary><p dir="auto">{title}</p></details>}
+          <p className="t-hero-price" dir="ltr">{formatShekels(view.price)}</p>
+          <p className="t-hero-date">
+            מחיר אחרון שדווח, לפני משלוח.{" "}
+            {view.checkedAt ? <>עודכן <time dateTime={view.checkedAt}>{formatDate.format(new Date(view.checkedAt))}</time>.</> : "מועד העדכון אינו ידוע."}
+            {view.mayHaveChanged && " ייתכן שהשתנה."}
+          </p>
+          <a className="bl-cta t-hero-cta" href={"/go/ksp/" + uin + "?placement=" + placement} rel="sponsored noopener noreferrer" target="_blank">
+            בדיקת מחיר ומלאי ב־KSP <ExternalLink size={17} aria-hidden="true" />
+          </a>
+          <p className="bl-purchase-disclosure">קישור שותפים. המחיר והמלאי הקובעים מופיעים בחנות.</p>
+        </div>
       </div>
+      <Suspense fallback={<p className="t-offer-loading">בודקים הצעות בקטלוג…</p>}><ListedOffers focal={kspListingRow(offer)} /></Suspense>
       <BuyingCheck market="local" title={title} />
     </main>
   </PublicShell>;

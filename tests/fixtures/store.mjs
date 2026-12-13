@@ -57,7 +57,7 @@ await db.exec(`insert into dp_products (product_id, title, title_language, brand
 await db.exec(`insert into dp_products (product_id, title, title_language, brand, shop_name, category_slug, category_label,
   image, images, product_url, affiliate_url, orders, status, first_seen_at, first_published_at, last_seen_at,
   price, currency, price_field, price_method, sku_id, price_observed_at, price_check_at)
-  values ('1005000000888', 'TEST FIXTURE — Baseus מטען עם היסטוריית מחיר', 'he', 'Baseus', 'Baseus Store', 'tech', 'טכנולוגיה וטעינה',
+  values ('1005000000888', 'TEST FIXTURE — Baseus מטען עם היסטוריית מחיר EAN: 5901234123457', 'he', 'Baseus', 'Baseus Store', 'tech', 'טכנולוגיה וטעינה',
   'https://ae01.alicdn.com/kf/dealpilot-fixture-history.jpg', '["https://ae01.alicdn.com/kf/dealpilot-fixture-history.jpg"]',
   'https://www.aliexpress.com/item/1005000000888.html', 'https://s.click.aliexpress.com/e/TEST_HISTORY_888', 600, 'published',
   now() - interval '6 days', now() - interval '6 days', now() - interval '1 hour',
@@ -70,7 +70,7 @@ insert into dp_price_snapshots (product_id, observed_at, method, sku_id, price_f
   ('1005000000888', now() - interval '1 hour', 'detail', 'sku-a', 'target_sale_price', 48.90, 'ILS')`);
 
 // Isolated public catalog preview: one published KSP item and one draft that must not leak.
-for (const [id, name] of [["79221", "מטען Baseus לבדיקת חיפוש ישראל"], ["79222", "מטען Baseus טיוטה לבדיקה"]]) {
+for (const [id, name] of [["79221", "מטען Baseus לבדיקת חיפוש ישראל EAN: 5901234123457"], ["79222", "מטען Baseus טיוטה לבדיקה"]]) {
   await db.query("select public.dp_offer_upsert($1::jsonb)", [JSON.stringify({ provider: "ksp", data_source: "paste", items: [{
     external_id: id, name, category: "מחשבים וסלולר", price: 129, commission_percent: 3,
     affiliate_url: "https://ksp.co.il/appkey/22461/item/" + id, image_url: id === "79221" ? "https://img.ksp.co.il/item/" + id + "/b_1.jpg" : null,

@@ -69,7 +69,7 @@ test("live preview returns actual products from both stored catalogs before subm
   expect(response.ok()).toBeTruthy();
   const { products } = await response.json();
   expect(products).toEqual(expect.arrayContaining([
-    { id: "79221", title: "מטען Baseus לבדיקת חיפוש ישראל", provider: "ksp" },
+    { id: "79221", title: expect.stringContaining("מטען Baseus לבדיקת חיפוש ישראל"), provider: "ksp" },
     { id: "1005000000888", title: expect.stringContaining("Baseus"), provider: "aliexpress" },
   ]));
   expect(products.some((item: { id: string }) => item.id === "79222")).toBe(false);
@@ -112,7 +112,7 @@ test("a late response cannot replace the preview for the latest query", async ({
   await expect(page).toHaveURL(/\/search\?q=new/);
 });
 
-test("the search result opens a KSP product brief before any affiliate link and calculates a price comparison", async ({ page }) => {
+test("the search result opens a KSP product brief before any affiliate link and matches the same barcode automatically", async ({ page }) => {
   const base = "http://127.0.0.1:3105";
   const outbound: string[] = [];
   await page.route("**/go/ksp/**", (route) => { outbound.push(route.request().url()); return route.abort(); });
@@ -126,22 +126,29 @@ test("the search result opens a KSP product brief before any affiliate link and 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("מטען Baseus");
   await expect(page.getByRole("heading", { name: "שלושה דברים לבדוק לפני שקונים" })).toBeVisible();
   await expect(page.getByRole("link", { name: "בדיקת מחיר ומלאי ב־KSP" })).toHaveAttribute("href", "/go/ksp/79221?placement=search");
-  await expect(page.getByText("סך משוער ב־KSP:")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "עלות משלוח או איסוף (₪)" }).fill("20");
-  await page.getByRole("textbox", { name: "מחיר סופי לאותו דגם בחנות אחרת (₪)" }).fill("169");
-  await expect(page.getByText(/סך משוער ב־KSP:/)).toContainText("149.00");
-  await expect(page.getByText(/KSP זולה יותר/)).toContainText("20.00");
+  const offers = page.getByRole("region", { name: "הצעות מהקטלוג" });
+  await expect(offers.getByText(/ההצעות חולקות ברקוד/)).toBeVisible();
+  await expect(offers.locator(".t-offer-lines li")).toHaveCount(2);
+  await expect(offers.getByRole("link", { name: "לפרטי ההצעה" })).toHaveAttribute("href", "/products/1005000000888");
+  await expect(page.getByRole("textbox", { name: "מחיר סופי לאותו דגם בחנות אחרת (₪)" })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("import comparison waits for shipping and an actual alternative, preserving calculation and history", async ({ page }) => {
+test("AliExpress shows matched local offers and leaves the import calculator and price history intact", async ({ page }) => {
   await page.goto("http://127.0.0.1:3105/products/1005000000888");
   await expect(page.getByRole("heading", { name: "שלושה דברים לבדוק לפני שקונים" })).toBeVisible();
   await expect(page.getByRole("link", { name: "היסטוריית מחיר" })).toBeVisible();
-  await page.getByRole("textbox", { name: "מחיר סופי לאותו דגם בחנות אחרת (₪)" }).fill("75");
-  await expect(page.getByText(/לאחר הזנת שני הסכומים/)).toBeVisible();
-  await page.getByRole("spinbutton", { name: /משלוח לישראל/ }).fill("0");
-  await page.getByText("אפשרויות מתקדמות", { exact: false }).click();
-  await page.getByRole("spinbutton", { name: /שער דולר לחישוב/ }).fill("3.5");
-  await expect(page.getByText(/AliExpress זולה יותר/)).toContainText("26.10");
+  const offers = page.getByRole("region", { name: "הצעות מהקטלוג" });
+  await expect(offers.getByRole("link", { name: "לפרטי ההצעה" })).toHaveAttribute("href", "/products/ksp/79221");
+  await expect(page.getByRole("textbox", { name: "מחיר סופי לאותו דגם בחנות אחרת (₪)" })).toHaveCount(0);
+  await expect(page.getByRole("spinbutton", { name: /משלוח לישראל/ })).toBeVisible();
+});
+
+test("a similar product with no matching barcode never gets listed as another offer", async ({ page }) => {
+  await page.goto("http://127.0.0.1:3105/products/1005000000777");
+  const offers = page.getByRole("region", { name: "הצעות מהקטלוג" });
+  await expect(offers.getByText(/לא מצאנו בקטלוג הצעה נוספת/)).toBeVisible();
+  await expect(offers.locator(".t-offer-lines li")).toHaveCount(1);
+  await expect(offers.getByRole("heading", { name: "אפשרויות דומות" })).toBeVisible();
+  await expect(offers.getByText("אלו מוצרים מאותו סוג, לא הצעות לאותו דגם.")).toBeVisible();
 });
