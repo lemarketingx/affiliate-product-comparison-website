@@ -637,3 +637,8 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Slice 2 (partial): `/start` unified entry (server page, noindex, no client JS) over the intent router; engines shown with honest availability. Playwright 8/8 at 320–1920, no console errors; found and fixed an unreadable CTA (inherited link colour) from the screenshots. Full design system and site redesign NOT done.
 - Slice 3/6 (core only): `lib/tachles/basket.ts` (ILS+fresh price policy, budget, trim suggestion, URL share state) and `readiness.ts`; 14 tests. No UI, not wired to catalog data.
 - Suite: typecheck clean, 295/295 unit tests, build OK.
+
+## 2026-12-13 — TACHLES PROJECT slice
+- נוסף `/project/[id]` (שאלון, כמויות, "יש לי כבר", תקציב, שיתוף ב-URL, מצב מוכנות), הנתב מפנה אליו. הצעות רכישה מוצגות רק עם מחיר ILS טרי; אחרת "אין הצעת רכישה מאומתת".
+- אומת: typecheck, 312/312 יחידה, build, Playwright 16/16 (320–1920px). לא אומת: פרודקשן, lint.
+- פתוח: ראו `docs/tachles-2/15-capability-matrix.md`.
