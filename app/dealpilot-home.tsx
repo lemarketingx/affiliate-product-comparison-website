@@ -243,7 +243,7 @@ async function HeroPaths({ data }: { data: HomeCatalogData }) {
   };
   return <nav className="bl-wrap tc-paths2" aria-label="איפה קונים">
     {card("il", "KSP", "מחירים ומוצרים מקומיים", ilImgs, il.total ? `${il.total.toLocaleString("he-IL")} מוצרים מ־KSP` : "מוצרים מחנויות בישראל")}
-    {card("abroad", "AliExpress", "מבצעים ומציאות מחו״ל", abroadImgs, items.length ? `${items.length.toLocaleString("he-IL")} מוצרי מותגים · מחיר סופי בקופה` : "מחיר סופי בקופה")}
+    {card("abroad", "AliExpress", "מוצרים ומותגים מחו״ל", abroadImgs, items.length ? `${items.length.toLocaleString("he-IL")} מוצרי מותגים · מחיר סופי בקופה` : "מחיר סופי בקופה")}
   </nav>;
 }
 
@@ -313,6 +313,6 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
     </Suspense>
     <HomeTools/>
     <HomeGuides/>
-    <section className="bl-wrap bl-trust"><ShieldCheck size={20} aria-hidden="true"/><p>{BRAND.name} הוא אתר עצמאי להשוואת מידע על מוצרים, ולא חנות. חלק מהקישורים הם קישורי שותפים: אם תקנו דרכם ייתכן שנקבל עמלה, בלי עלות נוספת לכם. זיהוי מותג אינו אימות מקוריות. המחיר, המלאי, המשלוח והאחריות נקבעים אצל החנות. <Link href="/disclosure">גילוי נאות</Link></p></section>
+    <section className="bl-wrap bl-trust"><ShieldCheck size={20} aria-hidden="true"/><p><strong>{BRAND.name} · פחות לחפש. יותר לחסוך.</strong> האתר משווה מידע על מוצרים בארץ ובחו״ל. הרכישה מתבצעת בחנות. חלק מהקישורים הם קישורי שותפים: אם תקנו דרכם ייתכן שנקבל עמלה, בלי עלות נוספת לכם. זיהוי מותג אינו אימות מקוריות. המחיר, המלאי, המשלוח והאחריות נקבעים אצל החנות. <Link href="/disclosure">גילוי נאות</Link></p></section>
   </main></PublicShell>;
 }
