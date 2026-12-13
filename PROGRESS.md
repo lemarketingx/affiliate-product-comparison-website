@@ -629,3 +629,8 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Evidence: read-only queries on the `dealpilot` Supabase project, repo audit, US-only web search. Search volumes, live site, analytics: NOT MEASURED/NOT TESTED.
 - Finding: 27 real clicks since 2026-11-16, 0 provider reports; `dp_page_views` counts list impressions for CTR, not visitors; price-refresh workflow runs every 8–16 h, not 4.
 - Recommendation: limited GO (experiment on existing mission templates), not a full build. Home prototype deferred.
+
+## 2026-12-13 (2) · TACHLES 2.0: owner decision FULL GO
+- Owner overrides the analyst's limited GO. Discovery findings (docs/tachles-2/01–13) stay as the record; roadmap and rules in `docs/tachles-2/14`.
+- Baseline on the branch before changes: typecheck clean, 281/281 tests, build OK.
+- Slice 1 done: `lib/tachles/intent.ts` unified intent router (pure, no AI), 8 tests. Engines not built (CHECK, HOME) degrade to catalog search and say so.
