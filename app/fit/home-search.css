@@ -47,15 +47,20 @@
   .fit-home-searchbar { gap: 6px; padding-inline-start: 8px; }
 }
 
-/* Home only: one search, one visual browser, then three simple catalog links. */
+/* Home only: catalog search and a separate visual accessory finder. */
 .fit-browse-home { background: #fff; color: #10271f; }
 .fit-browse-home .fit-home-hero { min-height: 0; padding: clamp(28px, 6vh, 72px) 16px clamp(24px, 5vh, 44px); }
 .fit-browse-home .fit-home-hero h1 { margin: 0 0 18px; font-size: clamp(24px, 4vw, 38px); line-height: 1.18; }
 .fit-browse-home .fit-home-searchbar { padding: 5px 13px 5px 5px; }
 .fit-browse-home .fit-home-searchbar button { padding: 0 15px; }
-.fit-home-browse { width: min(calc(100% - 32px), 934px); margin-inline: auto; margin-block-end: 30px; min-width: 0; }
+.fit-home-browse { width: min(calc(100% - 28px), 934px); margin-inline: auto; margin-block-end: 30px; min-width: 0; padding: clamp(10px, 2.2vw, 22px); border: 1px solid #dce9df; border-radius: 22px; background: #f6faf7; }
+.fit-browse-intro { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-inline: 3px; margin-bottom: 12px; }
+.fit-browse-kicker { margin: 0 0 4px; color: #286148; font-size: clamp(11px, 2.8vw, 13px); font-weight: 700; }
+.fit-browse-intro h2 { margin: 0; font-size: clamp(19px, 4vw, 28px); line-height: 1.2; }
+.fit-browse-help { margin: 5px 0 0; color: #43584d; font-size: clamp(13px, 2.8vw, 15px); }
+.fit-browse-illustration { flex: none; width: clamp(74px, 22vw, 152px); height: auto; }
 .fit-photo-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-.fit-photo-heading h2 { font-size: clamp(17px, 3.3vw, 23px); margin: 0; color: #10271f; }
+.fit-photo-heading p { font-size: 14px; font-weight: 700; margin: 0; padding-inline-start: 3px; color: #10271f; }
 .fit-photo-controls { display: flex; gap: 6px; flex: none; }
 .fit-photo-controls button { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: #123e30; border: 1px solid #c5d1ca; border-radius: 50%; }
 .fit-photo-rail { display: grid; grid-auto-flow: column; grid-auto-columns: clamp(136px, 34vw, 195px); gap: 10px; list-style: none; margin: 0; padding: 2px 2px 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-color: #a6b7ac transparent; scrollbar-width: thin; }

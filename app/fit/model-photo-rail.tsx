@@ -30,9 +30,9 @@ export function ModelPhotoRail({ models }: { models: PhotoModel[] }) {
     list.scrollBy({ left: (forward ? -1 : 1) * list.clientWidth * 0.76,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
-  return <section className="fit-photo-section" aria-labelledby="fit-photo-heading">
+  return <div className="fit-photo-section">
     <div className="fit-photo-heading">
-      <h2 id="fit-photo-heading">אביזרים לשואבים לפי דגם</h2>
+      <p>בחרו לפי תמונה</p>
       <div className="fit-photo-controls">
         <button type="button" aria-label="לדגמים הקודמים" aria-controls="fit-photo-list" onClick={() => slide(false)} disabled={limits.start}><ChevronRight size={20} aria-hidden="true" /></button>
         <button type="button" aria-label="לדגמים הבאים" aria-controls="fit-photo-list" onClick={() => slide(true)} disabled={limits.end}><ChevronLeft size={20} aria-hidden="true" /></button>
@@ -48,5 +48,5 @@ export function ModelPhotoRail({ models }: { models: PhotoModel[] }) {
         </Link>
       </li>)}
     </ul>
-  </section>;
+  </div>;
 }
