@@ -41,11 +41,12 @@ export function PublicShell({ children, homeSearch = false }: { children: React.
       </a>
       {homeSearch ? <header className="bl-header fit-home-nav">
         <nav className="bl-wrap bl-header-row" aria-label="ניווט ראשי">
-          <Link href="/deals">כל המוצרים</Link>
-          <Link href="/about">איך אנחנו עובדים</Link>
           <details className="dp-mobile-menu bl-menu">
             <summary aria-label="פתיחת תפריט"><Menu aria-hidden="true" /></summary>
-            <nav aria-label="ניווט נייד"><Suspense fallback={null}><NavLinks mobile /></Suspense></nav>
+            <nav aria-label="ניווט נייד">
+              <Suspense fallback={null}><NavLinks mobile /></Suspense>
+              <Link href="/about">איך אנחנו עובדים</Link>
+            </nav>
           </details>
         </nav>
       </header> : <><div className="bl-topline">

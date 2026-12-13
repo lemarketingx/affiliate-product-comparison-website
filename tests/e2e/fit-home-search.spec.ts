@@ -8,7 +8,9 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   const search = page.getByRole("combobox", { name: "דגם השואב" });
   await expect(search).toBeInViewport();
   await expect(page.getByRole("search")).toHaveCount(1);
-  await expect(page.getByRole("link", { name: "כל המוצרים", exact: true }).first()).toHaveAttribute("href", "/deals");
+  await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(1); // Only the logo.
+  await expect(page.getByRole("navigation", { name: "דגמים פופולריים" })).toHaveCount(0);
+  await expect(page.locator(".fit-home-nav summary")).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await search.fill("דרימי X40");
   await expect(page.getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();

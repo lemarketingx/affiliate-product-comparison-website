@@ -10,7 +10,9 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   await expect(
     page.getByRole("link", { name: "מרכז שליטה", exact: true }),
   ).toHaveCount(0);
-  await page
+  // The catalog is available from the compact menu.
+  await page.locator(".fit-home-nav summary").click();
+  await page.getByRole("navigation", { name: "ניווט נייד" })
     .getByRole("link", { name: "כל המוצרים", exact: true })
     .first()
     .click();
