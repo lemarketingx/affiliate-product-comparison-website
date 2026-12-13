@@ -174,6 +174,10 @@ test("one compact homepage banner leads to the three-model guide and then an int
   await page.goto(base);
   const banner = page.getByRole("link", { name: "בחרו מצלמת דרך 70mai" });
   await expect(banner).toContainText("אל תסתמכו על הזיכרון בכביש.");
+  await expect(banner.locator("img")).toHaveAttribute("src", "/media/featured/dashcam-night-v1.webp");
+  const image = await request.get(base + "/media/featured/dashcam-night-v1.webp");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/webp");
   await banner.click();
   await expect(page).toHaveURL(/\/compare\/70mai-dash-cams$/);
   const models = page.getByRole("region", { name: "השוואת שלושה דגמים" });
