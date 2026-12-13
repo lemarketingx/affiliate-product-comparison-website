@@ -642,3 +642,10 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - נוסף `/project/[id]` (שאלון, כמויות, "יש לי כבר", תקציב, שיתוף ב-URL, מצב מוכנות), הנתב מפנה אליו. הצעות רכישה מוצגות רק עם מחיר ILS טרי; אחרת "אין הצעת רכישה מאומתת".
 - אומת: typecheck, 312/312 יחידה, build, Playwright 16/16 (320–1920px). לא אומת: פרודקשן, lint.
 - פתוח: ראו `docs/tachles-2/15-capability-matrix.md`.
+
+## 2026-12-13 (3) · TACHLES 2.0 FULL GO execution round
+- נבנו: CHECK (`/check`, גרף היסטוריית מחיר, "אין מספיק נתונים" כשחסר), HOME (`/home`, מקומי בדפדפן, ייצוא/ייבוא/מחיקה), הרחבות FIT (מחיר ליחידה, מק"ט, וריאנטים דומים, קישור ל-CHECK), שכבת specs + אדמין `/admin/specs`, מרכז `/admin/tachles`, מעקב אירועים אנונימי `/api/track`, מערכת עיצוב v1 (`app/ds.css`, `/design`) וניווט צרכני אחד, 3 תבניות PROJECT בטיוטה, טקסט חופשי ושילוח+מס ב-PROJECT.
+- אומת: typecheck, lint:tachles (0/0), 327/327 יחידה, build, Playwright תרחישים 20/20, בדיקת מיגרציה על PostgreSQL 16 אמיתי (RLS, הרשאות, אינדקס, rollback).
+- Lint מלא (`npm run lint`): בסיס קיים 37 שגיאות/119 אזהרות בקבצים ישנים; לא שונו.
+- לא נבדק/חסום: פרודקשן, Search Console (ראו 16), Supabase אמיתי/branch (עולה כסף), הכנסות מאומתות (לא ידוע, לא אפס), Figma (קריאה בלבד).
+- לא בוצע: merge, deploy, מיגרציה בפרודקשן.
