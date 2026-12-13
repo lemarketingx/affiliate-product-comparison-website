@@ -6,6 +6,7 @@ import { PRODUCT_TYPES, visibleTypes } from "../../../../lib/preflight";
 import { visibility } from "../../../../lib/preflight/approvals";
 import { linesFromPlan, offerMap, type Listing } from "../../../../lib/tachles/project";
 import { LEVEL_LABEL, templateReadiness } from "../../../../lib/tachles/readiness";
+import { nowMs } from "../../../../lib/tachles/clock";
 import { ENGINE_READY } from "../../../../lib/tachles/intent";
 import { projectStats, specStats } from "../../../../lib/tachles/server";
 
@@ -24,7 +25,7 @@ export default async function TachlesHub() {
     getCatalog(), projectStats(30), specStats(), purchasePlacementClicks().catch(() => null), ready ? dashboard().catch(() => null) : Promise.resolve(null),
   ]);
   const listings: Listing[] = catalog.items.map((i) => ({ id: i.id, title: i.title, price: i.price, currency: i.currency, affiliateUrl: i.affiliateUrl, priceObservedAt: i.priceObservedAt ?? null, priceStatus: i.priceStatus }));
-  const now = Date.now();
+  const now = nowMs();
   const shown = new Set(visibleTypes().map((t) => t.id));
   const readiness = PRODUCT_TYPES.map((t) => {
     const lines = linesFromPlan(t, {}, offerMap(t, listings, PRODUCT_TYPES));

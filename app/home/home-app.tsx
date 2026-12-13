@@ -21,9 +21,12 @@ export function HomeApp() {
   const [msg, setMsg] = useState("");
   const importRef = useRef<HTMLInputElement>(null);
 
+  // Reading localStorage is only possible after hydration, so state is set once from an effect.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try { setState(parseHome(localStorage.getItem(HOME_STORAGE_KEY))); } catch { setState({ v: 1, items: [] }); setStorageError(true); }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
   const save = useCallback((next: HomeState) => {
     setState(next);
     try { localStorage.setItem(HOME_STORAGE_KEY, serializeHome(next)); setStorageError(false); } catch { setStorageError(true); }
@@ -41,7 +44,7 @@ export function HomeApp() {
     return () => { live = false; };
   }, [state]);
 
-  const items = state?.items ?? [];
+  const items = useMemo(() => state?.items ?? [], [state]);
   const rs = useMemo(() => reminders(items), [items]);
   const buy = repurchaseList(rs);
   const rooms = groupByRoom(items);

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { buildPlan, encodeAnswers, questionsFor, type Answers } from "../../../lib/preflight/plan";
 import type { ProductType } from "../../../lib/preflight/types";
-import { activeOffer, applyState, computeBasket, decodeState, encodeState, suggestTrim, usablePrice, type BasketState, type Line } from "../../../lib/tachles/basket";
+import { activeOffer, applyState, computeBasket, encodeState, suggestTrim, usablePrice, type BasketState, type Line } from "../../../lib/tachles/basket";
 import { LEVEL_LABEL, templateReadiness } from "../../../lib/tachles/readiness";
 import { linesFromPlan, type OfferMap } from "../../../lib/tachles/project";
 import { calculateBasketCost } from "../../../lib/preflight/basket-cost";

@@ -93,7 +93,7 @@ export type Trim = { removeIds: string[]; knownTotal: number; fits: boolean };
  *  Required lines are never suggested; if they alone exceed the budget, `fits` is false. */
 export function suggestTrim(lines: Line[], budget: number, nowMs: number): Trim {
   const removeIds: string[] = [];
-  let work = lines.map((l) => ({ ...l }));
+  const work = lines.map((l) => ({ ...l }));
   const total = () => computeBasket(work, { nowMs }).knownTotal;
   for (const status of ["optional", "recommended"] as const) {
     const candidates = work

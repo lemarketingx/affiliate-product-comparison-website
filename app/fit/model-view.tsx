@@ -8,7 +8,7 @@ import { ACCESSORY_KINDS, DEVICE_TYPES, FIT_BRANDS, FIT_MODELS, findModel, isKin
 import { collectionJsonLd, faqJsonLd, FIT_NAME, kindPath, modelFaq, modelIntro, modelPath } from "../../lib/fit/content";
 import { breadcrumbJsonLd, jsonLdString } from "../../lib/seo/structured-data";
 import { siteOrigin } from "../../lib/site-url";
-import { FitCard, FitControls, FitFaq, FitNote, kindChips, ManufacturerRefs, brandName } from "./fit-ui";
+import { FitCard, FitControls, FitFaq, FitNote, kindChips, ManufacturerRefs, SimilarVariants, brandName } from "./fit-ui";
 import { FitBeacon, FitFinder } from "./finder";
 import "./fit.css";
 
@@ -103,6 +103,7 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
       </section>
       {c.total === 0 && SIBLINGS}
       <ManufacturerRefs model={m} />
+      <SimilarVariants model={m} />
       {kindPages.length > 0 && !kindPage && <nav className="fit-links" aria-label="לפי סוג אביזר"><h2>לפי סוג אביזר</h2><ul>{kindPages.map((p) => <li key={p.path}><Link href={p.path}>{p.name}</Link></li>)}</ul></nav>}
       {c.total > 0 && SIBLINGS}
       <FitFaq faq={faq} />

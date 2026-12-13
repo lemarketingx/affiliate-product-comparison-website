@@ -18,6 +18,11 @@ function MatchBadge({ r }: { r: FitResult }) {
 }
 
 /** One purchase option. The affiliate link goes through /go (stored link only) and is marked sponsored. */
+import { unitPrice } from "../../lib/fit/extras";
+import { similarVariants } from "../../lib/fit/extras";
+import { modelLabel } from "../../lib/fit/reference";
+import { modelPath } from "../../lib/fit/content";
+
 export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model: string; kind?: string | null; eager?: boolean }) {
   const l = r.listing;
   const href = (l.store === "ksp" ? `/go/ksp/${l.id}` : `/go/${l.id}`) +
@@ -26,6 +31,7 @@ export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model
   const img = l.image ? (l.store === "aliexpress" ? thumbUrl(l.image) : l.image) : null;
   const kinds = l.kinds.filter((k) => k !== "maintenance_kit" || l.kinds.length === 1).map((k) => KIND_BY_SLUG.get(k)?.label).filter(Boolean);
   const fresh = freshnessLabel(l.observedAt);
+  const unit = unitPrice(l.price, l.title);
   return (
     <article className="fit-card">
       <div className="fit-card-media"><ProductImage src={img} alt="" lazy={!eager} width={360} height={360} label={STORE_LABEL[l.store]} /></div>
@@ -38,6 +44,8 @@ export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model
           {kinds.length > 0 && <li>{l.kinds.includes("maintenance_kit") && l.kinds.length > 1 ? "ערכה: " : ""}{kinds.join(", ")}</li>}
           {l.orders ? <li>{l.orders.toLocaleString("he-IL")} הזמנות לפי החנות</li> : null}
           {l.matches.length > 1 && <li>המוכר מציין {l.matches.length} דגמים</li>}
+          {unit && <li>מחיר ליחידה: <bdi dir="ltr">{ils(unit.perUnit)}</bdi> (לפי {unit.qty} יחידות שמצוינות בכותרת; בדקו אצל המוכר)</li>}
+          {l.store === "aliexpress" && l.price !== null && <li><a href={"/check?id=" + l.id}>בדקו אם המחיר משתלם</a></li>}
         </ul>
         <div className="fit-card-foot">
           <div className="fit-price">
@@ -120,3 +128,16 @@ export function FitNote() {
 export const kindChips = (c: { kinds: Partial<Record<KindSlug, number>> }) =>
   ACCESSORY_KINDS.filter((k) => (c.kinds[k.slug] ?? 0) > 0).map((k) => ({ slug: k.slug, label: k.plural, n: c.kinds[k.slug]! }));
 export const brandName = (slug: string) => brandBySlug(slug)?.name ?? slug;
+
+/** Close variants of the page's model: a part for one is not automatically a part for another. */
+export function SimilarVariants({ model }: { model: FitModel }) {
+  const v = similarVariants(model);
+  if (!v.length) return null;
+  return (
+    <section className="fit-variants" aria-labelledby="fit-var-h">
+      <h2 id="fit-var-h">גרסאות דומות: אל תתבלבלו</h2>
+      <p>לדגמים בעלי שם דומה יש לעיתים אביזרים שונים. בדקו את הדגם המדויק שכתוב על המכשיר.</p>
+      <ul>{v.map((x) => <li key={x.slug}><a href={modelPath(x)}>{modelLabel(x)}</a></li>)}</ul>
+    </section>
+  );
+}
