@@ -13,7 +13,7 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   await expect(page.locator(".fit-home-nav summary")).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await search.fill("דרימי X40");
-  await expect(page.getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();
+  await expect(page.getByRole("listbox", { name: "דגמים שנמצאו" }).getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();
   await search.press("ArrowDown");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/fit\/dreame\/x40-ultra$/);
