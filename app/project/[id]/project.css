@@ -45,3 +45,9 @@
 .pj-share { display: grid; gap: 8px; }
 .pj-wrap :focus-visible { outline: 3px solid var(--t-indigo); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .pj-opts label, .pj-qty button, .pj-buy, .pj-sum button, .pj-line { transition: none; } }
+.pj-ft { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+.pj-ft input { flex: 1 1 260px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--t-green-200); border-radius: 12px; font: inherit; background: #fff; }
+.pj-ft input:focus-visible { outline: none; border-color: var(--t-indigo); box-shadow: 0 0 0 4px rgba(67,56,202,.16); }
+.pj-btn { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--t-green-950); color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: transform 140ms cubic-bezier(.23,1,.32,1); }
+.pj-btn:active { transform: scale(.97); }
+.pj-tax { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--t-green-200); }

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { visibleTypes } from "../lib/preflight/index.ts";
 import { routeIntent, extractBudget, findFitModel, ENGINE_READY } from "../lib/tachles/intent.ts";
 
 const r = (q) => routeIntent(q);
@@ -75,8 +76,10 @@ test("loose accessory words do not hijack other needs (מערכת contains ער�
   const x = r("אני רוצה לבנות מערכת השקיה לגינה");
   assert.notEqual(x.engine, "fit");
   assert.equal(x.intent, "plan_project");
-  assert.equal(x.typeId, null); // no irrigation template yet: the route says so by being low-confidence
+  assert.equal(x.typeId, null); // the irrigation template is a draft (hidden in production): low confidence, no deep link
   assert.equal(x.confidence, "low");
+  const withDrafts = routeIntent("אני רוצה לבנות מערכת השקיה לגינה", visibleTypes({ DEALPILOT_SHOW_DRAFTS: "true" }));
+  assert.equal(withDrafts.typeId, "garden-irrigation");
   assert.equal(r("מסנן").engine === "fit", false);
   assert.equal(r("חלקי חילוף לשואב רובוטי").engine, "fit");
 });

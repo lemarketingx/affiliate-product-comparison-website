@@ -68,3 +68,16 @@ for (const w of [320, 390, 768, 1280, 1920]) {
     await page.screenshot({ path: `test-results/project-${w}.png`, fullPage: true });
   });
 }
+
+test("free text: budget understood and applied, other template suggested, gibberish admitted", async ({ page }) => {
+  await page.goto(BASE + "/project/security-recorder?q=" + encodeURIComponent("מצלמה סולארית לחצר בלי חשמל בתקציב 1,500 ₪"));
+  await expect(page.getByLabel(/תקציב/)).toHaveValue("1500");
+  await expect(page.getByRole("link", { name: /מצלמה אלחוטית לחצר/ }).first()).toBeVisible();
+  await page.goto(BASE + "/project/wireless-camera?q=" + encodeURIComponent("זזזזז"));
+  await expect(page.getByText("לא הצלחנו להבין")).toBeVisible();
+});
+
+test("tax and shipping: no estimate while the basket is incomplete", async ({ page }) => {
+  await page.goto(BASE + "/project/wireless-camera");
+  await expect(page.getByText("אומדן מיסוי יוצג כשלכל הרכיבים הנדרשים יש מחיר עדכני")).toBeVisible();
+});

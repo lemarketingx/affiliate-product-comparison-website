@@ -7,6 +7,8 @@ import { decodeAnswers } from "../../../lib/preflight/plan";
 import { decodeState } from "../../../lib/tachles/basket";
 import { offerMap, type Listing } from "../../../lib/tachles/project";
 import Builder from "./builder";
+import { getUsdRate } from "../../../lib/dealpilot/fx";
+import { routeIntent } from "../../../lib/tachles/intent";
 import { TrackBeacon } from "../../track-beacon";
 import "../../start/start.css";
 import "./project.css";
@@ -35,11 +37,18 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     priceObservedAt: i.priceObservedAt ?? null, priceStatus: i.priceStatus,
   }));
   const offers = offerMap(type, listings, visibleTypes());
+  const usd = await getUsdRate();
+  // Free text: understood by the same deterministic router as /start. A different template is only suggested, never forced.
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 200) : "";
+  const routed = q ? routeIntent(q) : null;
+  const suggestion = routed?.typeId && routed.typeId !== type.id ? { id: routed.typeId, name: visibleTypes().find((t) => t.id === routed.typeId)?.name ?? routed.typeId } : null;
+  const state = decodeState(one(sp.s));
+  if (state.budget === null && routed?.budgetIls) state.budget = routed.budgetIls;
   return (
     <PublicShell>
       <main id="main" className="st-wrap pj-wrap">
         <TrackBeacon engine="project" event="project_started" template={type.id} />
-        <Builder type={type} offers={offers} nowMs={Date.now()} initialAnswers={decodeAnswers(one(sp.a))} initialState={decodeState(one(sp.s))} />
+        <Builder type={type} offers={offers} nowMs={Date.now()} initialAnswers={decodeAnswers(one(sp.a))} initialState={state} usdIls={usd?.rate ?? null} freeText={{ q, suggestion, understood: !!routed && routed.intent !== "unknown" && (!!routed.typeId || routed.confidence !== "low") }} />
       </main>
     </PublicShell>
   );

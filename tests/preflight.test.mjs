@@ -6,6 +6,7 @@ import { estimateCharges } from "../lib/preflight/powerbank-calc.ts";
 import { landedCost } from "../lib/preflight/landed-cost.ts";
 import { IMPORT_TAX } from "../lib/preflight/import-tax.ts";
 import { PRODUCT_TYPES } from "../lib/preflight/product-types.ts";
+import { EXTRA_TYPES } from "../lib/preflight/product-types-extra.ts";
 import { TRAITS } from "../lib/preflight/traits.ts";
 import { GLOSSARY } from "../lib/preflight/glossary.ts";
 import { GUIDES } from "../lib/preflight/guides.ts";
@@ -248,8 +249,10 @@ test("approval gate: unapproved keys hidden in production, visible in developmen
 });
 test("owner approval: every destination and guide is published in production", () => {
   const prod = visibleTypes({ NODE_ENV: "production" });
-  assert.equal(prod.length, PRODUCT_TYPES.length);
+  // TACHLES 2.0 templates (EXTRA_TYPES) are drafts until the owner approves each one: hidden in production.
+  assert.equal(prod.length, PRODUCT_TYPES.length - EXTRA_TYPES.length);
   assert.ok(prod.every((t) => t.status === "approved"));
+  for (const t of EXTRA_TYPES) assert.equal(prod.some((v) => v.id === t.id), false, t.id);
   for (const g of GUIDES) assert.equal(visibility("guide:" + g.slug, { NODE_ENV: "production" }).status, "approved");
 });
 test("Israeli prices: none invented; invalid owner entries are ignored", () => {

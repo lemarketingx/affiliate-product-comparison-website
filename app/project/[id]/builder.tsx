@@ -5,6 +5,8 @@ import type { ProductType } from "../../../lib/preflight/types";
 import { activeOffer, applyState, computeBasket, decodeState, encodeState, suggestTrim, usablePrice, type BasketState, type Line } from "../../../lib/tachles/basket";
 import { LEVEL_LABEL, templateReadiness } from "../../../lib/tachles/readiness";
 import { linesFromPlan, type OfferMap } from "../../../lib/tachles/project";
+import { calculateBasketCost } from "../../../lib/preflight/basket-cost";
+import { IMPORT_TAX } from "../../../lib/preflight/import-tax";
 
 const STATUS: Record<string, string> = { required: "חובה", in_box: "בדרך כלל כלול", recommended: "מומלץ", optional: "אופציונלי" };
 const LEVEL_TONE: Record<string, string> = { NOT_READY: "is-no", PLANNING_READY: "is-plan", PARTIALLY_SHOPPABLE: "is-part", FULLY_SHOPPABLE: "is-full" };
@@ -18,9 +20,11 @@ function age(observedAt: string | null, nowMs: number) {
   return h < 1 ? "נבדק לפני פחות משעה" : `נבדק לפני ${h} שעות`;
 }
 
-export default function Builder({ type, offers, nowMs, initialAnswers, initialState }: {
-  type: ProductType; offers: OfferMap; nowMs: number; initialAnswers: Answers; initialState: BasketState;
+export default function Builder({ type, offers, nowMs, initialAnswers, initialState, usdIls, freeText }: {
+  type: ProductType; offers: OfferMap; nowMs: number; initialAnswers: Answers; initialState: BasketState; usdIls: number | null;
+  freeText: { q: string; suggestion: { id: string; name: string } | null; understood: boolean };
 }) {
+  const [shipText, setShipText] = useState("");
   const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [state, setState] = useState<BasketState>(initialState);
   const [budgetText, setBudgetText] = useState(initialState.budget ? String(initialState.budget) : "");
@@ -68,6 +72,18 @@ export default function Builder({ type, offers, nowMs, initialAnswers, initialSt
           {readiness.availabilityUnknown && <span>זמינות במלאי לא נבדקה: הספק אינו מוסר נתון כזה.</span>}
         </div>
       </header>
+
+      <section className="pj-sec" aria-labelledby="pj-ft">
+        <h2 id="pj-ft">ספרו במילים שלכם</h2>
+        <form action={"/project/" + type.id} className="pj-ft">
+          <label className="st-sr" htmlFor="pj-ftq">מה אתם רוצים לעשות</label>
+          <input id="pj-ftq" name="q" defaultValue={freeText.q} maxLength={200} placeholder="למשל: מצלמה בחצר בלי חשמל, בתקציב 1,500" />
+          <button type="submit" className="pj-btn">הבינו אותי</button>
+        </form>
+        {freeText.q && !freeText.understood && <p className="st-note" role="status">לא הצלחנו להבין. נסו לתאר מה רוצים להשיג, או בחרו תבנית אחרת.</p>}
+        {freeText.suggestion && <p className="st-note" role="status">נראה שהתכוונתם ל<a href={"/project/" + freeText.suggestion.id + "?q=" + encodeURIComponent(freeText.q)}>{freeText.suggestion.name}</a>.</p>}
+        {freeText.q && freeText.understood && !freeText.suggestion && state.budget && <p className="st-note" role="status">הבנו תקציב של {money(state.budget)} והחלנו אותו למטה.</p>}
+      </section>
 
       {questions.length > 0 && (
         <section className="pj-sec" aria-labelledby="pj-q">
@@ -157,6 +173,19 @@ export default function Builder({ type, offers, nowMs, initialAnswers, initialSt
         </p>
         {basket.incomplete && <p className="st-note">הסכום חלקי: חסר מחיר עדכני ל־{basket.unknownLines.length} רכיבים ({basket.unknownLines.map((id) => lines.find((l) => l.id === id)?.label).filter(Boolean).join(", ")}). משלוח ומיסוי לא כלולים.</p>}
         {!basket.incomplete && <p className="st-note">משלוח ומיסוי יבוא לא כלולים בסכום.</p>}
+        <div className="pj-tax">
+          <label className="pj-budget">עלות משלוח (₪), אם ידועה
+            <input inputMode="decimal" value={shipText} onChange={(e) => setShipText(e.target.value)} placeholder="הספק לא מוסר. הזינו 0 אם המשלוח חינם" />
+          </label>
+          {!basket.incomplete && basket.knownTotal > 0 ? (() => {
+            const ship = shipText.trim() === "" ? null : Number(shipText.replace(",", "."));
+            const c = calculateBasketCost({ unitPriceILS: basket.knownTotal, quantity: 1, discountILS: 0, otherGoodsILS: 0, shippingILS: ship !== null && Number.isFinite(ship) ? ship : null, insuranceILS: ship === null ? null : 0, handlingILS: ship === null ? null : 0, usdIlsRate: usdIls }, IMPORT_TAX);
+            return (<>
+              <p className="st-note" role="status">{c.estimatedTotalILS !== null ? <>אומדן כולל משלוח ומיסוי: <strong>{money(c.estimatedTotalILS)}</strong>. </> : c.knownSubtotalILS !== null && ship !== null ? <>סכום ידוע כולל משלוח: {money(c.knownSubtotalILS)}. </> : null}{c.message}</p>
+              <p className="st-note">החישוב מניח משלוח אחד ממוכר אחד. אם תזמינו ממוכרים שונים, כל משלוח נבחן בנפרד.</p>
+            </>);
+          })() : <p className="st-note">אומדן מיסוי יוצג כשלכל הרכיבים הנדרשים יש מחיר עדכני.</p>}
+        </div>
         {basket.overBudget !== null && basket.overBudget > 0 && <p className="pj-warn">מעל התקציב ב־{money(basket.overBudget)} (לפי המחירים הידועים).</p>}
         {basket.overBudget !== null && basket.overBudget <= 0 && !basket.incomplete && <p className="pj-ok">בתוך התקציב.</p>}
         {trim && (

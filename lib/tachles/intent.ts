@@ -3,7 +3,7 @@
 // never offered: the route degrades to catalog search and says so (`degraded`).
 import { containsPhrase, normalize, tokens } from "../preflight/text.ts";
 import { matchNeed } from "../preflight/match.ts";
-import { PRODUCT_TYPES } from "../preflight/product-types.ts";
+import { visibleTypes } from "../preflight/index.ts";
 import type { ProductType } from "../preflight/types.ts";
 import { ACCESSORY_KINDS, modelByKey, type KindSlug } from "../fit/reference.ts";
 import { fitSearchOptions } from "../fit/model-search.ts";
@@ -92,7 +92,7 @@ function resolve(base: Omit<Route, "engine" | "href"> & { engine: Engine; href: 
     reasons: [...base.reasons, "המנוע הזה עדיין לא זמין, לכן מוצגת חיפוש בקטלוג."] };
 }
 
-export function routeIntent(raw: string, types: ProductType[] = PRODUCT_TYPES): RouteResult {
+export function routeIntent(raw: string, types: ProductType[] = visibleTypes()): RouteResult {
   const query = raw.replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
   const empty: RouteResult = { intent: "unknown", engine: "catalog", href: "/search", confidence: "low", reasons: [], budgetIls: null, typeId: null, fitModel: null, fitKind: null, secondary: [] };
   if (!query || (query.match(/[\p{L}\p{N}]/gu)?.length ?? 0) < 2) return empty;
