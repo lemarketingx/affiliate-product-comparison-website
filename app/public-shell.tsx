@@ -5,6 +5,7 @@ import { ArrowUpLeft, Search, Menu, House, Headphones, Car, Dumbbell } from "luc
 import { categories } from "../lib/dealpilot/categories";
 import { BRAND } from "../lib/brand";
 import NavLinks from "./nav-links";
+import { PUBLIC_NAV_LINKS } from "../lib/dealpilot/public-navigation";
 import BrandLogo from "./brand-logo";
 import { productsCount } from "../lib/dealpilot/copy";
 
@@ -41,7 +42,9 @@ export function PublicShell({ children, homeSearch = false }: { children: React.
       </a>
       {homeSearch ? <header className="bl-header fit-home-nav">
         <nav className="bl-wrap bl-header-row" aria-label="ניווט ראשי">
-          <Suspense fallback={null}><NavLinks home /></Suspense>
+          {PUBLIC_NAV_LINKS.map((item) => <Link key={item.href} href={item.href} prefetch={false} lang={"fit" in item ? "en" : undefined}>
+            {item.href === "/deals" ? item.mobile : item.label}
+          </Link>)}
           <Link href="/about" prefetch={false}>איך אנחנו עובדים</Link>
         </nav>
       </header> : <><div className="bl-topline">
