@@ -47,13 +47,13 @@ test("workstation with a budget is a project, budget extracted", () => {
   assert.equal(x.intent === "plan_project", true);
 });
 
-test("engines that are not built degrade to catalog and say so", () => {
-  assert.equal(ENGINE_READY.check, false);
+test("a value question goes to CHECK; engines that are not built degrade to catalog and say so", () => {
+  assert.equal(ENGINE_READY.check, true);
   const c = r("האם כדאי לקנות מצלמת דרך");
   assert.equal(c.intent, "check_purchase");
-  assert.equal(c.engine, "catalog");
-  assert.equal(c.degradedFrom, "check");
-  assert.ok(c.reasons.some((x) => x.includes("עדיין לא זמין")));
+  assert.equal(c.engine, "check");
+  assert.match(c.href, /^\/check\?q=/);
+  assert.equal(ENGINE_READY.home, false);
   const m = r("כל כמה זמן מחליפים מסנן");
   assert.equal(m.degradedFrom === "home" || m.engine === "fit", true);
 });
@@ -67,7 +67,7 @@ test("plain product search stays a catalog search; junk is unknown", () => {
 
 test("every href points at an existing route family", () => {
   for (const q of ["מצלמה סולארית", "שואב רובוטי מסנן roborock s7", "בית חכם", "זזזזז", "כדאי לקנות"]) {
-    assert.match(r(q).href, /^\/(search|autopilot|fit|project)/);
+    assert.match(r(q).href, /^\/(search|autopilot|fit|project|check)/);
   }
 });
 

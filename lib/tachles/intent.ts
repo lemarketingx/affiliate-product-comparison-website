@@ -16,7 +16,7 @@ export type Engine = "catalog" | "project" | "fit" | "check" | "home";
 export type Confidence = "high" | "medium" | "low";
 
 /** Which engines can answer today. Flip a flag only when the engine works with real data. */
-export const ENGINE_READY: Record<Engine, boolean> = { catalog: true, project: true, fit: true, check: false, home: false };
+export const ENGINE_READY: Record<Engine, boolean> = { catalog: true, project: true, fit: true, check: true, home: false };
 
 export type Route = {
   intent: Intent;
@@ -111,7 +111,7 @@ export function routeIntent(raw: string, types: ProductType[] = PRODUCT_TYPES): 
   const candidates: Route[] = [];
   const add = (r: Route) => candidates.push(r);
 
-  if (check.length) add(resolve({ intent: "check_purchase", engine: "check", href: searchHref(query), confidence: "medium", reasons: ["זוהתה שאלת כדאיות: " + check[0]] }, query));
+  if (check.length) add(resolve({ intent: "check_purchase", engine: "check", href: "/check?q=" + encodeURIComponent(query.slice(0, 120)), confidence: "medium", reasons: ["זוהתה שאלת כדאיות: " + check[0]] }, query));
   if (alt.length) add(resolve({ intent: "find_alternative", engine: "catalog", href: searchHref(query), confidence: "medium", reasons: ["זוהתה בקשת חלופה: " + alt[0]] }, query));
   if (model.key || model.ambiguous || (device.length && (kind || accWords.length))) {
     const m = model.key ? modelByKey(model.key) : null;

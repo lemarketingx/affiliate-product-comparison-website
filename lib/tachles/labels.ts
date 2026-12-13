@@ -15,7 +15,7 @@ export const ENGINE_INFO: Record<Engine, { name: string; line: string; href: str
   project: { name: "TACHLES PROJECT", line: "תכנון רכישה לפי מטרה: מה צריך, מה כבר בקופסה ומה חסר.", href: "/missions" },
   fit: { name: "TACHLES FIT", line: "אביזרים וחלקי חילוף לפי דגם מדויק, עם רמת ביטחון.", href: "/fit" },
   catalog: { name: "קטלוג", line: "מוצרים עם מחיר שהספק החזיר, מקור ושעת בדיקה.", href: "/deals" },
-  check: { name: "TACHLES CHECK", line: "בדיקת כדאיות, עלות כוללת ומיסוי לפני קנייה.", href: null },
+  check: { name: "TACHLES CHECK", line: "בדיקת כדאיות לפי היסטוריית מחירים שמדדנו, עלויות נוספות וחלופות.", href: "/check" },
   home: { name: "TACHLES HOME", line: "ציוד אישי, תחזוקה ורכישות חוזרות.", href: null },
 };
 

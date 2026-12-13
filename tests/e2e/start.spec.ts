@@ -21,12 +21,12 @@ test("entry routes the owner's examples to the right engine and explains why", a
   expect(errors).toEqual([]);
 });
 
-test("unbuilt engines are shown as unavailable and a check question degrades honestly", async ({ page }) => {
+test("unbuilt engines are shown as unavailable and a check question opens CHECK", async ({ page }) => {
   await page.goto(BASE + "/start?q=" + encodeURIComponent("האם כדאי לקנות מצלמת דרך"));
   await expect(page.getByRole("heading", { name: "בדיקת כדאיות לפני רכישה" })).toBeVisible();
-  await expect(page.getByText("TACHLES CHECK עדיין לא זמין. בינתיים אפשר לחפש בקטלוג.")).toBeVisible();
-  await expect(page.locator(".st-engines .is-soon")).toHaveCount(2);
-  await expect(page.locator(".st-engines .is-ready")).toHaveCount(2);
+  await expect(page.locator(".st-cta")).toHaveAttribute("href", /^\/check\?q=/);
+  await expect(page.locator(".st-engines .is-soon")).toHaveCount(1);
+  await expect(page.locator(".st-engines .is-ready")).toHaveCount(3);
 });
 
 test("garbage input is not routed and markup is escaped", async ({ page }) => {

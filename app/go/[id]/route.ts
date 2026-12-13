@@ -39,7 +39,7 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   const page = placement === "fit"
     ? fitClickPage(params.get("model"), params.get("kind"))
     : isDashcamPlacement(id, placement) ? "/go/" + DASHCAM_PLACEMENT
-      : placement && ["mission", "plan", "chargers", "watch", "promotions"].includes(placement) ? "/go/" + placement : "/go";
+      : placement && ["mission", "plan", "chargers", "watch", "promotions", "check"].includes(placement) ? "/go/" + placement : "/go";
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.
   const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl!};
