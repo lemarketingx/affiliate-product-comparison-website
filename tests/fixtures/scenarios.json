@@ -1,0 +1,102 @@
+[
+ {
+  "q": "אני רוצה מצלמה בחצר בלי חשמל",
+  "engine": "project",
+  "href": "/project/wireless-camera"
+ },
+ {
+  "q": "אני רוצה מערכת השקיה לגינה",
+  "engine": "project",
+  "href": "/autopilot"
+ },
+ {
+  "q": "האם 129 ש\"ח למצלמת דרך זה מחיר טוב",
+  "engine": "check",
+  "href": "/check?q="
+ },
+ {
+  "q": "אני צריך שקיות לשואב רובוטי Roborock S8",
+  "engine": "fit",
+  "href": "/fit/roborock/s8?kind=dust_bag"
+ },
+ {
+  "q": "אני צריך דיו למדפסת",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "אני רוצה להקים עמדת גיימינג",
+  "engine": "project",
+  "href": "/autopilot"
+ },
+ {
+  "q": "אני רוצה להפוך את הבית לחכם",
+  "engine": "project",
+  "href": "/project/smart-home"
+ },
+ {
+  "q": "מה חסר לי בערכה של מצלמות אבטחה שקניתי",
+  "engine": "project",
+  "href": "/project/security-recorder"
+ },
+ {
+  "q": "אני רוצה לשמור את המוצרים שיש לי בבית",
+  "engine": "home",
+  "href": "/home"
+ },
+ {
+  "q": "אני רוצה לקנות שוב מסנן לשואב Dreame X40 Ultra",
+  "engine": "fit",
+  "href": "/fit/dreame/x40-ultra?kind=filter"
+ },
+ {
+  "q": "מערכת מצלמות לבית עם מקליט בתקציב 2000",
+  "engine": "project",
+  "href": "/project/security-recorder"
+ },
+ {
+  "q": "אוזניות לריצה",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "מטען מהיר לאייפון",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "כל כמה זמן מחליפים פילטר בשואב",
+  "engine": "fit",
+  "href": "/fit?q="
+ },
+ {
+  "q": "האם כדאי לקנות סמארטווטש",
+  "engine": "check",
+  "href": "/check?q="
+ },
+ {
+  "q": "אני עובר דירה ורוצה לארוז",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "כלים לבית לתיקונים קטנים",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "ציוד לכלב",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "מצלמת דרך לרכב",
+  "engine": "catalog",
+  "href": "/search?q="
+ },
+ {
+  "q": "סוללה ניידת לטיסה",
+  "engine": "catalog",
+  "href": "/search?q="
+ }
+]

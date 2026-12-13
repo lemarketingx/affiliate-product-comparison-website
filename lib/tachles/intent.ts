@@ -38,7 +38,9 @@ export type RouteResult = Route & {
   secondary: Route[];
 };
 
-const CHECK = ["כדאי", "שווה לקנות", "שווה את", "לפני שאני קונה", "לפני קנייה", "לפני רכישה", "להזמין מחו״ל או", "בארץ או", "באליאקספרס או", "מומלץ לקנות", "בדיקת כדאיות", "עלות כוללת"];
+const CHECK = ["כדאי", "שווה לקנות", "שווה את", "לפני שאני קונה", "לפני קנייה", "לפני רכישה", "להזמין מחו״ל או", "בארץ או", "באליאקספרס או", "מומלץ לקנות", "בדיקת כדאיות", "עלות כוללת", "מחיר טוב", "מחיר הוגן", "משתלם", "זה יקר", "מחיר סביר"];
+const MISSING = ["מה חסר", "חסר לי", "מה עוד צריך", "מה לא קניתי"];
+const HOME = ["שיש לי בבית", "הבית שלי", "המוצרים שלי", "לשמור את המוצרים", "אחריות של המוצרים", "מעקב אחרי המוצרים", "ציוד שיש לי"];
 const ALTERNATIVE = ["חלופה", "חלופות", "תחליף", "במקום", "דומה ל", "זול יותר מ", "אלטרנטיבה"];
 const MAINTAIN = ["תחזוקה", "לתחזק", "כל כמה זמן", "להחליף מסנן", "לנקות", "ניקוי", "תחזוקת"];
 const BUILD = ["אני רוצה להתקין", "להתקין", "לבנות", "להקים", "להפוך", "לשדרג", "לתכנן", "מערכת", "פרויקט", "ציוד לפרויקט", "מה צריך", "מה צריך כדי", "רשימת ציוד"];
@@ -99,6 +101,7 @@ export function routeIntent(raw: string, types: ProductType[] = visibleTypes()):
 
   const budgetIls = extractBudget(query);
   const check = hasAny(query, CHECK), alt = hasAny(query, ALTERNATIVE), maint = hasAny(query, MAINTAIN);
+  const missing = hasAny(query, MISSING), homeCue = hasAny(query, HOME);
   const build = hasAny(query, BUILD), problem = hasAny(query, PROBLEM), accWords = hasAny(query, ACCESSORY_WORDS);
   const model = findFitModel(query);
   const device = hasAny(query, DEVICE);
@@ -112,6 +115,7 @@ export function routeIntent(raw: string, types: ProductType[] = visibleTypes()):
   const add = (r: Route) => candidates.push(r);
 
   if (check.length) add(resolve({ intent: "check_purchase", engine: "check", href: "/check?q=" + encodeURIComponent(query.slice(0, 120)), confidence: "medium", reasons: ["זוהתה שאלת כדאיות: " + check[0]] }, query));
+  if (homeCue.length) add(resolve({ intent: "maintain_product", engine: "home", href: "/home", confidence: "medium", reasons: ["זוהתה בקשה לנהל מוצרים שכבר יש לכם: " + homeCue[0]] }, query));
   if (alt.length) add(resolve({ intent: "find_alternative", engine: "catalog", href: searchHref(query), confidence: "medium", reasons: ["זוהתה בקשת חלופה: " + alt[0]] }, query));
   if (model.key || model.ambiguous || (device.length && (kind || accWords.length))) {
     const m = model.key ? modelByKey(model.key) : null;
@@ -121,7 +125,8 @@ export function routeIntent(raw: string, types: ProductType[] = visibleTypes()):
   }
   if (maint.length && !candidates.some((c) => c.intent === "maintain_product"))
     add(resolve({ intent: "maintain_product", engine: "home", href: "/home", confidence: "low", reasons: ["זוהתה שאלת תחזוקה: " + maint[0]] }, query));
-  if (top && (build.length || budgetIls)) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query, typeId), confidence: "high", reasons: ["זוהה פרויקט: " + top.type.name] }, query));
+  if (top && missing.length) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query, typeId), confidence: "medium", reasons: ["זוהתה שאלה מה חסר: " + missing[0], "סמנו ברשימה מה כבר יש לכם ונראה מה נשאר"] }, query));
+  else if (top && (build.length || budgetIls)) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query, typeId), confidence: "high", reasons: ["זוהה פרויקט: " + top.type.name] }, query));
   else if (top && problem.length) add(resolve({ intent: "solve_problem", engine: "project", href: projectHref(query, typeId), confidence: "medium", reasons: ["זוהתה בעיה: " + problem[0], "נושא: " + top.type.name] }, query));
   else if (build.length && !top) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query), confidence: "low", reasons: ["זוהה רצון לבנות או להתקין, אבל לא נמצאה תבנית מתאימה"] }, query));
   if (top && !candidates.some((c) => c.engine === "project"))
