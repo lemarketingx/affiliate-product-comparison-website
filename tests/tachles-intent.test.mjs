@@ -15,7 +15,7 @@ test("owner examples route to the right engine", () => {
   const cam = r("אני רוצה להתקין מצלמה בחצר בלי חשמל");
   assert.equal(cam.engine, "project");
   assert.equal(cam.typeId, "wireless-camera");
-  assert.match(cam.href, /^\/autopilot\?t=wireless-camera/);
+  assert.equal(cam.href, "/project/wireless-camera");
 
   const home = r("אני רוצה להפוך את הבית לבית חכם");
   assert.equal(home.intent, "plan_project");
@@ -67,7 +67,7 @@ test("plain product search stays a catalog search; junk is unknown", () => {
 
 test("every href points at an existing route family", () => {
   for (const q of ["מצלמה סולארית", "שואב רובוטי מסנן roborock s7", "בית חכם", "זזזזז", "כדאי לקנות"]) {
-    assert.match(r(q).href, /^\/(search|autopilot|fit)/);
+    assert.match(r(q).href, /^\/(search|autopilot|fit|project)/);
   }
 });
 

@@ -14,7 +14,7 @@ test("entry routes the owner's examples to the right engine and explains why", a
   await expect(page).toHaveURL(/\/start\?q=/);
   await expect(page.getByRole("heading", { name: "תכנון פרויקט" })).toBeVisible();
   const cta = page.getByRole("link", { name: /לבנות תוכנית קנייה/ });
-  await expect(cta).toHaveAttribute("href", /^\/autopilot\?t=wireless-camera/);
+  await expect(cta).toHaveAttribute("href", "/project/wireless-camera");
   // The label must be readable on the dark button (white on indigo-black), not inherited link colour.
   const color = await cta.evaluate((el) => getComputedStyle(el).color);
   expect(color).toBe("rgb(255, 255, 255)");

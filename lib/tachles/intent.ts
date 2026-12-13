@@ -82,8 +82,9 @@ export function findAccessoryKind(query: string): KindSlug | null {
 }
 
 const searchHref = (q: string) => "/search?q=" + encodeURIComponent(q.trim().slice(0, 120));
+/** A recognised template opens its project page; free text without a template goes to the need finder. */
 const projectHref = (q: string, typeId?: string | null) =>
-  typeId ? "/autopilot?t=" + encodeURIComponent(typeId) + "&q=" + encodeURIComponent(q.trim().slice(0, 120)) : "/autopilot?q=" + encodeURIComponent(q.trim().slice(0, 120));
+  typeId ? "/project/" + encodeURIComponent(typeId) : "/autopilot?q=" + encodeURIComponent(q.trim().slice(0, 120));
 
 function resolve(base: Omit<Route, "engine" | "href"> & { engine: Engine; href: string }, query: string): Route {
   if (ENGINE_READY[base.engine]) return base;
