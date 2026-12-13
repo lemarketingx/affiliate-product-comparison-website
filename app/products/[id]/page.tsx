@@ -32,7 +32,8 @@ import { ViewBeacon } from "../../view-beacon";
 import { BuyingCheck } from "../buying-check";
 export const dynamic = "force-dynamic";
 const MAIN_PURCHASE_ID = "product-purchase-link";
-import { cache } from "react";
+import { cache, Suspense } from "react";
+import { ListedOffers, aliListingRow } from "../listed-offers";
 
 // Metadata and page body must see the same snapshot within a request.
 const productCatalog = cache(() => getCatalog());
@@ -144,7 +145,7 @@ export default async function Product({
   );
   return (
     <PublicShell>
-      <main id="main" className="bl-page bl-product">
+      <main id="main" className="bl-page bl-product t-product-page t-import-product">
         {hasLink && <ViewBeacon page="/go" product={p.id} />}
         <script
           type="application/ld+json"
@@ -228,8 +229,10 @@ export default async function Product({
           {history && <a href="#price-history"><ChartNoAxesCombined size={18} aria-hidden="true" /> היסטוריית מחיר</a>}
           {canCalculate && <a href="#cost-calculator"><Calculator size={18} aria-hidden="true" /> מחשבון יבוא</a>}
           {compareRows.length > 1 && <a href="#product-compare"><Scale size={18} aria-hidden="true" /> השוואת דגמים</a>}
-          <a href="#bl-before-buy"><ListChecks size={18} aria-hidden="true" /> מה לבדוק לפני קנייה</a>
+          <a href="#catalog-offers"><ListChecks size={18} aria-hidden="true" /> הצעות מהקטלוג</a>
         </nav>
+
+        <Suspense fallback={<p className="t-offer-loading">בודקים הצעות בקטלוג…</p>}><ListedOffers focal={aliListingRow(p)} catalog={snapshot.items} /></Suspense>
 
         <BuyingCheck title={p.title} market="import" />
 

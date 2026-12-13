@@ -1,13 +1,3 @@
-export function shoppingAmount(raw: string, allowZero = false): number | null {
-  if (!/^\d+(?:[.,]\d{1,2})?$/.test(raw.trim())) return null;
-  const n = Number(raw.trim().replace(",", "."));
-  return Number.isFinite(n) && n <= 1_000_000 && (allowZero ? n >= 0 : n > 0) ? n : null;
-}
-
-export function shoppingDifference(ourAmount: number, otherAmount: number): number {
-  return (Math.round(ourAmount * 100) - Math.round(otherAmount * 100)) / 100;
-}
-
 type Check = [label: string, text: string];
 const byType: Record<string, Check> = {
   "אוזניות": ["חיבור ונוחות", "בדקו אם החיבור מתאים למכשיר (Bluetooth, USB-C או 3.5 מ״מ) ואם המבנה מתאים לכם: בתוך האוזן או על האוזן."],
