@@ -82,7 +82,15 @@ export function PublicShell({ children, homeSearch = false }: { children: React.
         </div>
       </header></>}
       {children}
-      <footer className="bl-footer">
+      {homeSearch ? <footer className="fit-home-footer">
+        <span>תכל׳ס · אתר השוואה עצמאי</span>
+        <nav aria-label="מידע ושקיפות">
+          <Link href="/disclosure">גילוי נאות</Link>
+          <Link href="/privacy">פרטיות</Link>
+          <Link href="/terms">תנאי שימוש</Link>
+          <ConsentPreferencesButton />
+        </nav>
+      </footer> : <footer className="bl-footer">
         <div className="bl-wrap">
           <div className="bl-footer-top">
             <div className="bl-footer-brand">
@@ -120,7 +128,7 @@ export function PublicShell({ children, homeSearch = false }: { children: React.
             <span>אתר ישראלי עצמאי. איננו קשורים ל־KSP, ל־AliExpress או למותגים המוצגים.</span>
           </div>
         </div>
-      </footer>
+      </footer>}
     </div>
   );
 }
