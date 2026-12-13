@@ -1,13 +1,17 @@
 // Pure FIT URL rules, used by proxy.ts before rendering (no data access).
 import { brandBySlug, findModel, isKind, modelByKey } from "./reference.ts";
 import { modelPath } from "./content.ts";
+import { fitSearchOptions } from "./model-search.ts";
+import { resolveFitModel } from "./model-query.ts";
 
 export function fitRoute(path: string, params: URLSearchParams): { redirect?: string; notFound?: boolean } {
   const parts = path.split("/").filter(Boolean); // ["fit", ...]
   if (parts.length === 1) {
     const m = params.get("model");
-    if (!m) return {};
-    const model = modelByKey(m);
+    const search = params.get("q");
+    const key = m || (search ? resolveFitModel(fitSearchOptions, search)?.key : null);
+    if (!key) return {};
+    const model = modelByKey(key);
     if (!model) return {};
     const kind = params.get("kind");
     return { redirect: modelPath(model) + (kind && isKind(kind) ? "?kind=" + kind : "") };
