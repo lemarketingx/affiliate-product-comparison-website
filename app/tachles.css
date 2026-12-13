@@ -26,31 +26,38 @@
 }
 
 :root, .fp {
-  /* Brand palette (approved). The .fp scope matters: storefront.css declares --fp-* on .fp. */
-  --t-green: #111111;      /* primary (navy): headings, navigation, primary buttons. Token names keep "green" for now. */
-  --t-lime: #f5c518;       /* accent (bright orange): CTA and deal fills with navy text (5.9:1). Never orange text on white (2.8:1) */
-  --t-surface: #ffffff;    /* soft white: page background */
+  /* Indigo, mint and coral. Keep legacy names for existing components. */
+  --t-green: #151b46;
+  --t-lime: #ff936f;
+  --t-surface: #f7f8ff;
+  --t-indigo: #4338ca;
+  --t-violet: #643de4;
+  --t-mint: #69f6ce;
+  --t-ice: #dcf8f5;
+  --t-peach: #ffe5dc;
+  --t-lilac: #ede7ff;
+  --t-sky: #dcecff;
   --t-promo: #0f7a4f;      /* orange: discounts only, always with dark text */
 
   /* Derived tones. Text contrast checked against --t-surface and white (WCAG 2.2 AA). */
-  --t-green-950: #000000;  /* pressed / deepest */
-  --t-green-800: #2a2a2a;  /* hover on green */
-  --t-green-600: #4a4a4a;  /* links on light, 6.4:1 on white */
-  --t-green-200: #cfd3d8;
-  --t-green-100: #e3e5e8;
-  --t-green-50: #f2f3f5;
-  --t-lime-500: #dcae00;   /* lime hover */
-  --t-lime-100: #fbeeb8;
+  --t-green-950: #101337;
+  --t-green-800: #292686;
+  --t-green-600: #4236bb;
+  --t-green-200: #c9ceeb;
+  --t-green-100: #ebefff;
+  --t-green-50: #f2f4ff;
+  --t-lime-500: #ffad83;
+  --t-lime-100: #ffe5dc;
   --t-promo-100: #e3f3ea;
   --t-promo-ink: #0a5a39;  /* orange-family text on light, 7.4:1 on white */
   --t-ink: #141414;        /* body text, 13.9:1 on --t-surface */
   --t-ink-2: #3d4147;      /* secondary text, 9.3:1 */
   --t-muted: #5b6068;      /* tertiary text, 5.6:1 on --t-surface */
   --t-on-dark: #f4f6f9;
-  --t-accent-text: #e8c15a; /* orange on navy, 7:1 */
+  --t-accent-text: #69f6ce;
   --t-on-dark-2: #d3d6da;  /* secondary text on --t-green: green-tinted, 9.4:1 (was neutral #c3d3cb) */
   --t-card: #ffffff;
-  --t-tile: #eceef0;
+  --t-tile: #edf0ff;
   --t-line: #dcdfe3;
   --t-line-strong: #b9bec5;
 
