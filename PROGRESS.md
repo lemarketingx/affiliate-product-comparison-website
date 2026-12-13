@@ -623,3 +623,9 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Admin `/admin/fit`: review queue, corrections, unmatched accessories, stats, clicks by model and kind.
 - Tests: `tests/fit-match.test.mjs` (12), `tests/fit-db.test.mjs` (5), `tests/e2e/fit.spec.ts` (6). Full unit suite 257/257, build OK.
 - Matcher dry run on 283 real production candidate titles: 260 accessories, 187 with a model, 62 models, 0 verified (no part numbers in titles).
+
+## 2026-12-13 · TACHLES 2.0 discovery (branch feature/tachles-2-discovery-mvp)
+- Docs only: `docs/tachles-2/01..13`. No code, DB or deploy changes; no merge.
+- Evidence: read-only queries on the `dealpilot` Supabase project, repo audit, US-only web search. Search volumes, live site, analytics: NOT MEASURED/NOT TESTED.
+- Finding: 27 real clicks since 2026-11-16, 0 provider reports; `dp_page_views` counts list impressions for CTR, not visitors; price-refresh workflow runs every 8–16 h, not 4.
+- Recommendation: limited GO (experiment on existing mission templates), not a full build. Home prototype deferred.
