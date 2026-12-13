@@ -31,7 +31,7 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
     <div className="fit-home-searchbar">
       <Search size={21} aria-hidden="true" />
       <input name="q" id="fit-home-query" type="search" role="combobox" dir="auto" autoComplete="off"
-        placeholder="חפשו מוצר, מותג או דגם" aria-label="מוצר, מותג או דגם"
+        placeholder="חיפוש בכל המוצרים" aria-label="חיפוש בכל המוצרים"
         aria-autocomplete="list" aria-expanded={open} aria-controls="fit-home-suggestions"
         aria-activedescendant={current ? "fit-home-option-" + highlight : undefined}
         maxLength={80} required value={query}

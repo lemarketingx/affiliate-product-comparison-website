@@ -178,7 +178,7 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
     await expect(nav.getByRole("link")).toHaveCount(9);
     for (const link of await nav.getByRole("link").all()) await expect(link).toBeInViewport();
     await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
-    await expect(page.getByRole("combobox", { name: "מוצר, מותג או דגם" })).toBeInViewport();
+    await expect(page.getByRole("combobox", { name: "חיפוש בכל המוצרים" })).toBeInViewport();
     await expect(page.locator("main h1")).toHaveCount(1);
   });
 }

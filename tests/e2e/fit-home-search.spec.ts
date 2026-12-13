@@ -5,7 +5,7 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   await page.route("**/api/fit/event", (route) => route.fulfill({ status: 204 }));
   await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
   await page.goto("/");
-  const search = page.getByRole("combobox", { name: "מוצר, מותג או דגם" });
+  const search = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
   await expect(search).toBeInViewport();
   await expect(page.getByRole("search")).toHaveCount(1);
   await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(1); // Only the logo.
@@ -31,7 +31,7 @@ test("direct GET works without JavaScript, with an honest fallback for an unknow
 test("the primary homepage search is a general catalog search", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
   await page.goto("/");
-  const search = page.getByRole("combobox", { name: "מוצר, מותג או דגם" });
+  const search = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
   await search.fill("Baseus");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/search\?q=Baseus/);
@@ -44,4 +44,21 @@ test("homepage navigation is already visible in the HTML before JavaScript", asy
   expect(header).toContain('href="/deals?market=il"');
   expect(header).toContain('href="/fit"');
   expect(header).not.toContain("<summary");
+});
+
+test("a distinct parts finder supports photos and the complete model list without typing", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("**/api/fit/event", (route) => route.fulfill({ status: 204 }));
+  await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+  await page.goto("/");
+  const finder = page.getByRole("region", { name: "איזה שואב יש לכם בבית?" });
+  await expect(finder.getByText("חלקי חילוף ואביזרים לשואבים")).toBeInViewport();
+  await expect(page.getByRole("search")).toHaveCount(1);
+  await finder.getByRole("link", { name: "Dreame X40 Ultra" }).click();
+  await expect(page).toHaveURL(/\/fit\/dreame\/x40-ultra$/);
+  await page.goto("/");
+  await finder.getByText("לא רואים את שלכם? כל הדגמים", { exact: true }).click();
+  await finder.getByLabel("בחרו דגם מהרשימה").selectOption("roborock/q10-s5-plus");
+  await finder.getByRole("button", { name: "הצג אביזרים" }).click();
+  await expect(page).toHaveURL(/\/fit\/roborock\/q10-s5-plus$/);
 });
