@@ -53,9 +53,9 @@ test("a value question goes to CHECK; engines that are not built degrade to cata
   assert.equal(c.intent, "check_purchase");
   assert.equal(c.engine, "check");
   assert.match(c.href, /^\/check\?q=/);
-  assert.equal(ENGINE_READY.home, false);
+  assert.equal(ENGINE_READY.home, true);
   const m = r("כל כמה זמן מחליפים מסנן");
-  assert.equal(m.degradedFrom === "home" || m.engine === "fit", true);
+  assert.equal(m.engine === "home" || m.engine === "fit", true);
 });
 
 test("plain product search stays a catalog search; junk is unknown", () => {
@@ -67,7 +67,7 @@ test("plain product search stays a catalog search; junk is unknown", () => {
 
 test("every href points at an existing route family", () => {
   for (const q of ["מצלמה סולארית", "שואב רובוטי מסנן roborock s7", "בית חכם", "זזזזז", "כדאי לקנות"]) {
-    assert.match(r(q).href, /^\/(search|autopilot|fit|project|check)/);
+    assert.match(r(q).href, /^\/(search|autopilot|fit|project|check|home)/);
   }
 });
 

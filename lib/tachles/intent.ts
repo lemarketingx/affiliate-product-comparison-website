@@ -16,7 +16,7 @@ export type Engine = "catalog" | "project" | "fit" | "check" | "home";
 export type Confidence = "high" | "medium" | "low";
 
 /** Which engines can answer today. Flip a flag only when the engine works with real data. */
-export const ENGINE_READY: Record<Engine, boolean> = { catalog: true, project: true, fit: true, check: true, home: false };
+export const ENGINE_READY: Record<Engine, boolean> = { catalog: true, project: true, fit: true, check: true, home: true };
 
 export type Route = {
   intent: Intent;
@@ -120,7 +120,7 @@ export function routeIntent(raw: string, types: ProductType[] = PRODUCT_TYPES): 
     add(resolve({ intent: maint.length ? "maintain_product" : "find_accessory", engine: "fit", href, confidence: m ? "high" : "medium", reasons }, query));
   }
   if (maint.length && !candidates.some((c) => c.intent === "maintain_product"))
-    add(resolve({ intent: "maintain_product", engine: "home", href: searchHref(query), confidence: "low", reasons: ["זוהתה שאלת תחזוקה: " + maint[0]] }, query));
+    add(resolve({ intent: "maintain_product", engine: "home", href: "/home", confidence: "low", reasons: ["זוהתה שאלת תחזוקה: " + maint[0]] }, query));
   if (top && (build.length || budgetIls)) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query, typeId), confidence: "high", reasons: ["זוהה פרויקט: " + top.type.name] }, query));
   else if (top && problem.length) add(resolve({ intent: "solve_problem", engine: "project", href: projectHref(query, typeId), confidence: "medium", reasons: ["זוהתה בעיה: " + problem[0], "נושא: " + top.type.name] }, query));
   else if (build.length && !top) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query), confidence: "low", reasons: ["זוהה רצון לבנות או להתקין, אבל לא נמצאה תבנית מתאימה"] }, query));
