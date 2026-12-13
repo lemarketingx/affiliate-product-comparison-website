@@ -13,7 +13,7 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   // The catalog is available from the compact menu.
   await page.locator(".fit-home-nav summary").click();
   await page.getByRole("navigation", { name: "ניווט נייד" })
-    .getByRole("link", { name: "הכל", exact: true })
+    .getByRole("link", { name: "כל המוצרים", exact: true })
     .first()
     .click();
   await expect(page).toHaveURL(/\/deals/);
