@@ -2,17 +2,7 @@
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 
-// Provider-neutral navigation: where you buy first, then how you browse.
-const LINKS = [
-  { href: "/deals", market: "all", label: "הכל", mobile: "כל המוצרים" },
-  { href: "/deals?market=il", market: "il", label: "קונים בישראל", mobile: "קונים בישראל" },
-  { href: "/deals?market=abroad", market: "abroad", label: "קונים מחו״ל", mobile: "קונים מחו״ל" },
-  { href: "/promotions", label: "מבצעים", mobile: "מבצעים" },
-  { href: "/categories", label: "קטגוריות", mobile: "כל הקטגוריות" },
-  { href: "/brands", label: "מותגים", mobile: "מותגים" },
-  { href: "/fit", label: "TACHLES FIT", mobile: "TACHLES FIT: אביזרים לפי דגם", fit: true },
-  { href: "/missions", label: "כלי קנייה", mobile: "כלי קנייה ומחשבונים" },
-] as const;
+import { PUBLIC_NAV_LINKS } from "../lib/dealpilot/public-navigation";
 
 /** Main navigation with the current section marked (aria-current). */
 export default function NavLinks({ mobile = false }: { mobile?: boolean }) {
@@ -20,7 +10,7 @@ export default function NavLinks({ mobile = false }: { mobile?: boolean }) {
   const market = useSearchParams()?.get("market") ?? "all";
   return (
     <>
-      {LINKS.map((l) => {
+      {PUBLIC_NAV_LINKS.map((l) => {
         const base = l.href.split("?")[0];
         const active = "market" in l
           ? path === "/deals" && (market === "il" || market === "abroad" ? market : "all") === l.market
