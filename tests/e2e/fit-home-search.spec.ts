@@ -83,7 +83,7 @@ test("live preview returns actual products from both stored catalogs before subm
     const field = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
     await field.fill("base");
     const preview = page.getByRole("listbox", { name: "תוצאות מקדימות לחיפוש" });
-    await expect(preview.getByRole("option", { name: /חיפוש ישראל.*KSP/ })).toHaveAttribute("href", "/go/ksp/79221?placement=search");
+    await expect(preview.getByRole("option", { name: /חיפוש ישראל.*KSP/ })).toHaveAttribute("href", "/products/ksp/79221?via=search");
     await expect(page).toHaveURL(base + "/");
     const ali = preview.getByRole("option", { name: /היסטוריית מחיר/ });
     await expect(ali).toHaveAttribute("href", "/products/1005000000888");
@@ -110,4 +110,38 @@ test("a late response cannot replace the preview for the latest query", async ({
   await expect(input).toHaveAttribute("aria-expanded", "false");
   await input.press("Enter");
   await expect(page).toHaveURL(/\/search\?q=new/);
+});
+
+test("the search result opens a KSP product brief before any affiliate link and calculates a price comparison", async ({ page }) => {
+  const base = "http://127.0.0.1:3105";
+  const outbound: string[] = [];
+  await page.route("**/go/ksp/**", (route) => { outbound.push(route.request().url()); return route.abort(); });
+  await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(base);
+  await page.getByRole("combobox", { name: "חיפוש בכל המוצרים" }).fill("base");
+  await page.getByRole("option", { name: /חיפוש ישראל.*KSP/ }).click();
+  await expect(page).toHaveURL(/\/products\/ksp\/79221\?via=search$/);
+  expect(outbound).toHaveLength(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("מטען Baseus");
+  await expect(page.getByRole("heading", { name: "שלושה דברים לבדוק לפני שקונים" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "בדיקת מחיר ומלאי ב־KSP" })).toHaveAttribute("href", "/go/ksp/79221?placement=search");
+  await expect(page.getByText("סך משוער ב־KSP:")).toHaveCount(0);
+  await page.getByRole("textbox", { name: "עלות משלוח או איסוף (₪)" }).fill("20");
+  await page.getByRole("textbox", { name: "מחיר סופי לאותו דגם בחנות אחרת (₪)" }).fill("169");
+  await expect(page.getByText(/סך משוער ב־KSP:/)).toContainText("149.00");
+  await expect(page.getByText(/KSP זולה יותר/)).toContainText("20.00");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("import comparison waits for shipping and an actual alternative, preserving calculation and history", async ({ page }) => {
+  await page.goto("http://127.0.0.1:3105/products/1005000000888");
+  await expect(page.getByRole("heading", { name: "שלושה דברים לבדוק לפני שקונים" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "היסטוריית מחיר" })).toBeVisible();
+  await page.getByRole("textbox", { name: "מחיר סופי לאותו דגם בחנות אחרת (₪)" }).fill("75");
+  await expect(page.getByText(/לאחר הזנת שני הסכומים/)).toBeVisible();
+  await page.getByRole("spinbutton", { name: /משלוח לישראל/ }).fill("0");
+  await page.getByText("אפשרויות מתקדמות", { exact: false }).click();
+  await page.getByRole("spinbutton", { name: /שער דולר לחישוב/ }).fill("3.5");
+  await expect(page.getByText(/AliExpress זולה יותר/)).toContainText("26.10");
 });

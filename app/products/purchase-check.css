@@ -1,0 +1,26 @@
+.t-purchase-check {
+  border: 1px solid #cbded2; border-radius: 18px; padding: clamp(15px, 2.5vw, 25px);
+  background: #f5faf6; color: #10271f; min-width: 0; overflow-wrap: anywhere;
+}
+.t-purchase-check h2 { margin: 4px 0 7px; font-size: clamp(20px, 3.3vw, 28px); line-height: 1.2; }
+.t-purchase-check p { margin: 0 0 10px; }
+.t-check-kicker { font-size: 13px; color: #286148; font-weight: 750; }
+.t-purchase-check label,.t-check-compare label { display: grid; gap: 4px; font-weight: 650; min-width: 0; }
+.t-purchase-check input,.t-check-compare input {
+  min-height: 44px; width: min(100%, 260px); padding: 6px 12px; border: 1px solid #9eafa5;
+  border-radius: 8px; background: #fff; color: #10271f; font: inherit;
+}
+.t-purchase-check input:focus-visible,.t-check-compare input:focus-visible { outline: 2px solid #286148; outline-offset: 2px; }
+.t-check-total { margin-block-start: 7px !important; }
+.t-check-compare { border-block-start: 1px solid #cbded2; padding-block: 10px 3px; margin-top: 10px; }
+.t-check-note { font-size: 13px; color: #455c50; }
+.t-check-compare .t-check-note { margin-block: 6px; }
+.t-check-answer { margin: 4px 0 8px; color: #163b2b; font-weight: 700; }
+.t-check-steps ol { display: grid; gap: 8px; padding: 0; margin: 13px 0 0; list-style: none; counter-reset: tachles-check; }
+.t-check-steps li { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 3px 8px; counter-increment: tachles-check; align-content: start; }
+.t-check-steps li::before { content: counter(tachles-check); display: grid; place-items: center; border-radius: 50%; width: 25px; height: 25px; background: #dceee3; color: #19432e; font-size: 13px; font-weight: 750; grid-row: span 2; }
+.t-check-steps li span { grid-column: 2; }
+@media (min-width: 740px) { .t-check-steps ol { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; } }
+.ksp-product .ksp-product-image { display: grid; place-items: center; background: #fff; min-height: min(46vw, 310px); padding: 12px; border: 1px solid #dce5df; border-radius: 20px; }
+.ksp-product .ksp-product-image > img { width: 100%; height: clamp(150px, 36vw, 340px); object-fit: contain; }
+.ksp-product .bl-product-heading h1 { overflow-wrap: anywhere; }

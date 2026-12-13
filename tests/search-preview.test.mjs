@@ -10,6 +10,6 @@ test("search previews require a meaningful prefix and bound the query", () => {
   assert.equal(previewQuery("a".repeat(150)).length, 80);
 });
 test("search preview links start at the site's established product routes", () => {
-  assert.equal(previewProductHref({ id: "79221", provider: "ksp" }), "/go/ksp/79221?placement=search");
+  assert.equal(previewProductHref({ id: "79221", provider: "ksp" }), "/products/ksp/79221?via=search");
   assert.equal(previewProductHref({ id: "1005000000888", provider: "aliexpress" }), "/products/1005000000888");
 });
