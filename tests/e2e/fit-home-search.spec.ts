@@ -152,3 +152,15 @@ test("a similar product with no matching barcode never gets listed as another of
   await expect(offers.getByRole("heading", { name: "אפשרויות דומות" })).toBeVisible();
   await expect(offers.getByText("אלו מוצרים מאותו סוג, לא הצעות לאותו דגם.")).toBeVisible();
 });
+
+test("a wide desktop keeps the product card wide and the store button readable", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+  await page.goto("http://127.0.0.1:3105/products/ksp/79221?via=deals");
+  const cta = page.getByRole("link", { name: "בדיקת מחיר ומלאי ב־KSP" });
+  await expect(cta).toHaveCSS("color", "rgb(255, 255, 255)");
+  await expect(cta).toHaveCSS("background-color", "rgb(23, 63, 49)");
+  expect((await page.locator(".t-product-hero").boundingBox())?.width).toBeGreaterThan(850);
+  expect((await page.locator(".t-hero-info").boundingBox())?.width).toBeGreaterThan(340);
+  await expect(cta).toBeInViewport();
+});

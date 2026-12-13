@@ -53,7 +53,7 @@ export default async function KspProduct({ params, searchParams }: {
             {view.checkedAt ? <>עודכן <time dateTime={view.checkedAt}>{formatDate.format(new Date(view.checkedAt))}</time>.</> : "מועד העדכון אינו ידוע."}
             {view.mayHaveChanged && " ייתכן שהשתנה."}
           </p>
-          <a className="bl-cta t-hero-cta" href={"/go/ksp/" + uin + "?placement=" + placement} rel="sponsored noopener noreferrer" target="_blank">
+          <a className="t-hero-cta" href={"/go/ksp/" + uin + "?placement=" + placement} rel="sponsored noopener noreferrer" target="_blank">
             בדיקת מחיר ומלאי ב־KSP <ExternalLink size={17} aria-hidden="true" />
           </a>
           <p className="bl-purchase-disclosure">קישור שותפים. המחיר והמלאי הקובעים מופיעים בחנות.</p>
