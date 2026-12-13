@@ -37,6 +37,7 @@ export function PromotionCards({ products }: { products: PromotionCard[] }) {
 }
 
 export function OfficialPromotionBanner({ banner }: { banner: PublicPromotions["officialBanners"][number] }) {
+  if (!banner.endsAt || !(Date.parse(banner.endsAt) > Date.now())) return null;
   return <a className="dp-official-promotion" href={`/go/b/${banner.id}`} {...sponsored}>
     {/* The original Portals creative is displayed without cropping or overlays. */}
     {banner.image && <ProductImage src={banner.image} alt="" width={600} height={200} />}
@@ -51,11 +52,10 @@ export function PromotionBanner({ title, period, campaignAnnouncement }: {
   title?: string; period?: string; campaignAnnouncement?: CampaignAnnouncement | null;
 }) {
   const announcement = campaignAnnouncement ?? (title ? null : currentCampaignAnnouncement());
+  if (!announcement && !(title && period)) return null;
   return <div className="dp-promotion-banner">
     <div className="dp-promotion-banner-copy">
-      <strong id="home-promotions-title" dir="auto">{title ?? (announcement
-        ? <>{announcement.title} <span>ב־AliExpress</span></>
-        : "מה שווה להוסיף לעגלה?")}</strong>
+      <strong id="home-promotions-title" dir="auto">{announcement ? <>{announcement.title} <span>ב־AliExpress</span></> : title}</strong>
       {announcement ? <p className="dp-promotion-banner-dates"><bdi dir="ltr">{campaignPeriod(announcement)}</bdi> · {campaignZoneLabels[announcement.timeZone]}</p>
         : period && <p className="dp-promotion-banner-dates">{period}</p>}
       <p>גלו את מבחר המוצרים שריכזנו לקונים בישראל.</p>
@@ -63,7 +63,7 @@ export function PromotionBanner({ title, period, campaignAnnouncement }: {
     </div>
     {/* Local WebP sized for the banner. The shopping artwork is decorative. */}
     {/* eslint-disable-next-line @next/next/no-img-element */}
-    <img className="dp-promotion-banner-art" src="/banners/campaign-shopping-neon.webp" alt="" width={900} height={600} fetchPriority="high" />
+    <img className="dp-promotion-banner-art" src="/banners/campaign-shopping-neon.webp" alt="" width={900} height={600} loading="lazy" />
   </div>;
 }
 
