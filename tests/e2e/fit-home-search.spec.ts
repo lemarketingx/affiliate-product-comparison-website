@@ -165,14 +165,14 @@ test("a wide desktop keeps the product card wide and the store button readable",
   await expect(cta).toBeInViewport();
 });
 
-test("one quiet homepage link leads to the three-model guide and then an internal product page", async ({ page, request }) => {
+test("one compact homepage banner leads to the three-model guide and then an internal product page", async ({ page, request }) => {
   const base = "http://127.0.0.1:3105";
   await page.setViewportSize({ width: 390, height: 844 });
   await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
   await page.route("**/api/view", (route) => route.fulfill({ status: 204 }));
   await page.route("**/go/**", (route) => route.abort());
   await page.goto(base);
-  await page.getByRole("link", { name: "מדריך: מצלמות דרך 70mai" }).click();
+  await page.getByRole("link", { name: "מצלמות דרך 70mai: להשוואת הדגמים" }).click();
   await expect(page).toHaveURL(/\/compare\/70mai-dash-cams$/);
   const models = page.getByRole("region", { name: "השוואת שלושה דגמים" });
   await expect(models.getByRole("article")).toHaveCount(3);
