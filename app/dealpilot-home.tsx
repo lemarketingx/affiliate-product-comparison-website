@@ -21,8 +21,8 @@ import { LinkPending } from "./link-pending";
 import HomeMarquee, { type MarqueeItem } from "./home-marquee";
 import { thumbUrl } from "../lib/dealpilot/thumb";
 import { techFirst } from "../lib/aliexpress/catalog-view";
-import { BRAND } from "../lib/brand";
-import { BrandSymbol, BrandSwoosh } from "./public-shell";
+
+
 import ProductImage from "./product-image";
 import { formatMoney } from "../lib/dealpilot/urls";
 import { freshnessLabel } from "../lib/catalog-store/price-view";
@@ -212,7 +212,7 @@ function heroPicks(items: CatalogItem[], n: number, skip = 0) {
 const stageImg = (n: string) => `/media/products/${n}.webp`;
 
 function HeroCollage() {
-  const picks = ["earbuds", "headphones", "smartwatch", "speaker", "charger"];
+  const picks = ["earbuds", "headphones", "smartwatch"];
   return <div className="tc-collage tc-stage" aria-hidden="true">
     {picks.map((n, i) => (
       // eslint-disable-next-line @next/next/no-img-element
@@ -282,7 +282,7 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
   const data = catalog.then(({ items }) => summarizeCatalog(items));
   const middle = <>
     <section className="bl-wrap tc-hot" aria-labelledby="tc-hot-title">
-      <div className="bl-section-head"><div><h2 id="tc-hot-title">מבצעים חמים</h2><p>הנחות שמופיעות ב־KSP לפי המחיר הקודם שלה, ומבצעי AliExpress לקונים בישראל.</p></div><Link href="/promotions" className="bl-more">לכל המבצעים</Link></div>
+      <div className="bl-section-head"><div><h2 id="tc-hot-title">ירידות מחיר ב־KSP</h2><p>לפי המחיר הקודם שדווח בחנות. בדקו את המחיר העדכני לפני הרכישה.</p></div><Link href="/promotions" className="bl-more">למבחר ב־AliExpress</Link></div>
       <Suspense fallback={null}><IsraelDiscounts/></Suspense>
       <div className="dp-promotion-home">
         {/* Below the fold now: no placeholder banner, so a streamed fallback never duplicates the real one. */}
@@ -295,11 +295,11 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
     <section className="bl-wrap tc-hero2" aria-labelledby="bl-hero-title">
       <div className="tc-hero-card">
         <div className="tc-hero-copy">
-          <h1 id="bl-hero-title"><span>פחות לחפש.</span> <span className="tc-hero-hl t-swoosh-wrap">יותר לחסוך.<BrandSwoosh className="t-swoosh is-draw" /></span></h1>
-          <p className="tc-hero-lead">{BRAND.promise} מוצרים בארץ ובחו״ל, עם המחיר מהחנות ומתי בדקנו אותו, ולקנייה מחו״ל גם הערכת מסי יבוא.</p>
+          <h1 id="bl-hero-title"><span>לקנות בארץ</span> <span className="tc-hero-hl">או להזמין מחו״ל?</span></h1>
+          <p className="tc-hero-lead">בדקו מחירים ב־KSP וב־AliExpress וקבלו הערכה של מסי היבוא לפני ההזמנה.</p>
           <p className="tc-hero-cta">
-            <Link className="t-btn is-lime" href="/deals">{BRAND.cta}<ArrowLeft size={18} aria-hidden="true"/></Link>
-            <Link className="t-btn is-ghost" href="/promotions">למבצעים</Link>
+            <Link className="t-btn is-lime" href="/deals">לכל המוצרים<ArrowLeft size={18} aria-hidden="true"/></Link>
+            <Link className="t-btn is-ghost" href="/categories">לפי קטגוריה</Link>
           </p>
         </div>
         <HeroCollage/>
