@@ -5,7 +5,7 @@ import { GUIDES } from "../lib/preflight/guides";
 import { visibility } from "../lib/preflight/approvals";
 import { MapPin, Globe, Eye, Scale, Wand2, BookOpen } from "lucide-react";
 import { liveCategorySlugs } from "../lib/dealpilot/categories";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpLeft, ArrowLeft, BadgeCheck, ShieldCheck, Calculator, Search, Headphones, Camera, Home, PlugZap, Laptop, Sparkles } from "lucide-react";
 import type { CatalogSnapshot } from "../lib/aliexpress/catalog";
@@ -33,6 +33,8 @@ import { getOfferFacets } from "../lib/providers/server";
 import { HomePromotions } from "./promotion-products";
 import { PathThumbs } from "./path-thumbs";
 import { HomeFit, HomeFitChips } from "./fit/home-fit";
+
+const homeFacets = cache(() => getOfferFacets({}));
 
 function imageOf(p: CatalogItem) { return p.image ?? null; }
 // The home page asks for the brand of the same catalog item many times per render
@@ -85,7 +87,7 @@ async function HomeCollections({ ranked, live }: {
   if (live.has("tech")) slides.push({key:"tech-brands",eyebrow:"מותגים שעושים את ההבדל",title:"טכנולוגיה עם שם מוכר.",subtitle:"מטענים, אביזרי מחשב ומוצרי סלולר של מותגים מזוהים מהקטלוג שלנו.",notice:"זהו אוסף מוצרים, לא מבצע עם הנחה מובטחת.",label:"גלו מותגי טכנולוגיה",href:"/categories/tech",external:false,tone:"midnight",images:["charger","cable","powerbank"].map(stageImg)});
   if (live.has("home")) slides.push({key:"smart-home",eyebrow:"חיים חכמים יותר",title:"מחדשים את הבית, חכם.",subtitle:"מוצרי בית חכם ומותגי ניקיון מוכרים, עם בדיקת עלות לפני הקנייה.",notice:"המחיר, המשלוח והזמינות הסופיים מוצגים בקופה.",label:"למותגים לבית",href:"/categories/home",external:false,tone:"emerald",images:["robot-vacuum","camera","smart-bulb"].map(stageImg)});
   // More slides from real catalog state. No discount or saving is ever claimed; counts come from the store.
-  const ksp = await getOfferFacets({});
+  const ksp = await homeFacets();
   if (ksp.total > 0) {
     slides.push({key:"il",eyebrow:"קונים בישראל",title:"מוצרים מחנות בארץ, בלי לחכות למשלוח מרחוק.",subtitle:`${ksp.total.toLocaleString("he-IL")} מוצרים מ־KSP, עם סינון לפי קטגוריה, מותג ותקציב.`,notice:"המחיר, המשלוח והזמינות נקבעים בחנות.",label:"לקטלוג הישראלי",href:"/deals?market=il",external:false,tone:"ruby",images:["powerbank","charger","speaker"].map(stageImg),badge:"IL"});
     slides.push({key:"budget",eyebrow:"לפי תקציב",title:"יודעים כמה רוצים להוציא? מתחילים משם.",subtitle:"עד ₪100, ₪100–300, ₪300–1,000 או מעל. בלחיצה אחת.",notice:"זהו סינון לפי מחיר, לא הצעה מיוחדת.",label:"לסינון לפי תקציב",href:"/deals?market=il&max=100",external:false,tone:"festival",images:["earbuds","cable","smart-bulb"].map(stageImg),badge:"₪"});
@@ -104,9 +106,9 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
 }
 
 async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; usdRate: HomeData["usdRate"]; middle?: React.ReactNode }) {
-  const { items, brandCounts, available, byCount } = await data;
+  const [{ items, brandCounts, available, byCount }, facets] = await Promise.all([data, homeFacets()]);
   // The brand wall lists brands from both sources: the AliExpress catalog and KSP offers.
-  const wall = buildBrandDirectory(brandCounts, (await getOfferFacets({})).brand);
+  const wall = buildBrandDirectory(brandCounts, facets.brand);
   // Technology first (owner decision 2026-12-06), best sellers first inside each group.
   const ranked = techFirst([...items].sort((a, b) => (b.orders ?? 0) - (a.orders ?? 0)));
   const featured = ranked.slice(0, 8);
@@ -124,8 +126,17 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
     node: <><img src={thumbUrl(p.image!)} alt="" width={64} height={64} loading="lazy" decoding="async" referrerPolicy="no-referrer" /><span><b>{(p.orders ?? 0).toLocaleString("he-IL")}</b> מכירות מדווחות</span></>,
   }));
 
+  // Preserve rank within each shelf without rescanning the catalog per brand.
+  const shelfItems = new Map<string, CatalogItem[]>();
+  for (const item of ranked) {
+    const slug = brandOf(item)?.slug;
+    if (!slug) continue;
+    const group = shelfItems.get(slug);
+    if (!group) shelfItems.set(slug, [item]);
+    else if (group.length < 4) group.push(item);
+  }
   const shelves = byCount
-    .map((b) => ({ brand: b, items: ranked.filter((p) => brandOf(p)?.slug === b.slug).slice(0, 4) }))
+    .map((b) => ({ brand: b, items: shelfItems.get(b.slug) ?? [] }))
     .filter((s) => s.items.length >= 2)
     .slice(0, 4);
   return <>
@@ -200,8 +211,7 @@ function heroPicks(items: CatalogItem[], n: number, skip = 0) {
 /** Decorative generic product illustrations (AI-generated, unbranded; see docs/BRAND-ASSETS.md). Not listings: no links, no prices. */
 const stageImg = (n: string) => `/media/products/${n}.webp`;
 
-async function HeroCollage({ data }: { data: HomeCatalogData }) {
-  await data;
+function HeroCollage() {
   const picks = ["earbuds", "headphones", "smartwatch", "speaker", "charger"];
   return <div className="tc-collage tc-stage" aria-hidden="true">
     {picks.map((n, i) => (
@@ -292,7 +302,7 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
             <Link className="t-btn is-ghost" href="/promotions">למבצעים</Link>
           </p>
         </div>
-        <Suspense fallback={<div className="tc-collage is-empty" aria-hidden="true"/>}><HeroCollage data={data}/></Suspense>
+        <HeroCollage/>
       </div>
     </section>
     <Suspense fallback={<div className="bl-wrap tc-paths2" aria-hidden="true"/>}><HeroPaths data={data}/></Suspense>
