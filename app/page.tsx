@@ -22,12 +22,12 @@ export default function HomePage() {
     <PublicShell homeSearch>
       <main id="main" className="fit-browse-home">
         <HomeSearchHero />
-        <HomeModelBrowser />
         <nav className="fit-home-marketlinks" aria-label="קטלוג המוצרים">
           <Link href="/deals">כל המוצרים</Link>
           <Link href="/deals?market=il">קונים בישראל</Link>
           <Link href="/deals?market=abroad">קונים מחו״ל</Link>
         </nav>
+        <HomeModelBrowser />
       </main>
     </PublicShell>
   </>;

@@ -32,7 +32,7 @@ export function ModelPhotoRail({ models }: { models: PhotoModel[] }) {
   }
   return <section className="fit-photo-section" aria-labelledby="fit-photo-heading">
     <div className="fit-photo-heading">
-      <h2 id="fit-photo-heading">בחרו את השואב שלכם</h2>
+      <h2 id="fit-photo-heading">אביזרים לשואבים לפי דגם</h2>
       <div className="fit-photo-controls">
         <button type="button" aria-label="לדגמים הקודמים" aria-controls="fit-photo-list" onClick={() => slide(false)} disabled={limits.start}><ChevronRight size={20} aria-hidden="true" /></button>
         <button type="button" aria-label="לדגמים הבאים" aria-controls="fit-photo-list" onClick={() => slide(true)} disabled={limits.end}><ChevronLeft size={20} aria-hidden="true" /></button>

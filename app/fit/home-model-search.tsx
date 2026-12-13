@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
-import { resolveFitModel, searchFitModels, type FitSearchOption } from "../../lib/fit/model-query";
+import { searchFitModels, type FitSearchOption } from "../../lib/fit/model-query";
 
 export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
   const [query, setQuery] = useState("");
@@ -21,21 +21,22 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
     setHighlight((i) => event.key === "ArrowDown" ? (i + 1) % matches.length : i <= 0 ? matches.length - 1 : i - 1);
   }
 
-  return <form className="fit-home-search" action="/fit" method="get" role="search" aria-label="חיפוש אביזרים לפי דגם"
+  return <form className="fit-home-search" action="/search" method="get" role="search" aria-label="חיפוש מוצרים"
     onSubmit={(event) => {
-      const model = current ?? resolveFitModel(models, query);
-      if (model) { event.preventDefault(); window.location.assign("/fit/" + model.key); }
+      // Enter on ordinary search text uses the entire catalog. Only an explicit
+      // suggestion selection enters the model-specific accessory finder.
+      if (current) { event.preventDefault(); window.location.assign("/fit/" + current.key); }
     }}>
     <div className="fit-home-searchbar">
       <Search size={21} aria-hidden="true" />
       <input name="q" id="fit-home-query" type="search" role="combobox" dir="auto" autoComplete="off"
-        placeholder="הקלידו את דגם השואב" aria-label="דגם השואב"
+        placeholder="חפשו מוצר, מותג או דגם" aria-label="מוצר, מותג או דגם"
         aria-autocomplete="list" aria-expanded={open} aria-controls="fit-home-suggestions"
         aria-activedescendant={current ? "fit-home-option-" + highlight : undefined}
         maxLength={80} required value={query}
         onChange={(e) => { setQuery(e.target.value); setFocused(true); setHighlight(-1); }}
         onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); setHighlight(-1); }} onKeyDown={handleKey} />
-      <button type="submit">הצג אביזרים</button>
+      <button type="submit">חיפוש</button>
     </div>
     <div id="fit-home-suggestions" role="listbox" className="fit-home-suggestions" aria-label="דגמים שנמצאו" hidden={!open}>
       {matches.map((model, i) => <Link prefetch={false} href={"/fit/" + model.key} key={model.key} id={"fit-home-option-" + i}
