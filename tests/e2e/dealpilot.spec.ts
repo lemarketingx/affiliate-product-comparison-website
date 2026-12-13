@@ -10,11 +10,8 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   await expect(
     page.getByRole("link", { name: "מרכז שליטה", exact: true }),
   ).toHaveCount(0);
-  // The catalog is available from the compact menu.
-  await page.locator(".fit-home-nav summary").click();
-  await page.getByRole("navigation", { name: "ניווט נייד" })
+  await page.getByRole("navigation", { name: "ניווט ראשי" })
     .getByRole("link", { name: "כל המוצרים", exact: true })
-    .first()
     .click();
   await expect(page).toHaveURL(/\/deals/);
   // Owner rule 2026-11-17: a category appears in navigation only when it holds verified
@@ -177,12 +174,10 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
       ),
     ).toBe(true);
     expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
-    if (width < 800) {
-      await page.locator(".dp-mobile-menu summary").click();
-      await expect(
-        page.getByRole("navigation", { name: "ניווט נייד" }),
-      ).toBeVisible();
-    }
+    const nav = page.getByRole("navigation", { name: "ניווט ראשי" });
+    await expect(nav.getByRole("link")).toHaveCount(9);
+    for (const link of await nav.getByRole("link").all()) await expect(link).toBeInViewport();
+    await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
     await expect(page.getByRole("combobox", { name: "מוצר, מותג או דגם" })).toBeInViewport();
     await expect(page.locator("main h1")).toHaveCount(1);
   });

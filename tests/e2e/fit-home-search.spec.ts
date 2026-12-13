@@ -10,7 +10,8 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   await expect(page.getByRole("search")).toHaveCount(1);
   await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(1); // Only the logo.
   await expect(page.getByRole("navigation", { name: "דגמים פופולריים" })).toHaveCount(0);
-  await expect(page.locator(".fit-home-nav summary")).toBeInViewport();
+  await expect(page.getByRole("navigation", { name: "ניווט ראשי" }).getByRole("link", { name: "כל המוצרים" })).toBeInViewport();
+  await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await search.fill("דרימי X40");
   await expect(page.getByRole("listbox", { name: "דגמים שנמצאו" }).getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();

@@ -1,5 +1,4 @@
 import { siteOrigin } from "../lib/site-url";
-import Link from "next/link";
 import { PublicShell } from "./public-shell";
 import { HomeSearchHero } from "./fit/home-search-hero";
 import { HomeModelBrowser } from "./fit/home-model-browser";
@@ -22,11 +21,6 @@ export default function HomePage() {
     <PublicShell homeSearch>
       <main id="main" className="fit-browse-home">
         <HomeSearchHero />
-        <nav className="fit-home-marketlinks" aria-label="קטלוג המוצרים">
-          <Link href="/deals">כל המוצרים</Link>
-          <Link href="/deals?market=il">קונים בישראל</Link>
-          <Link href="/deals?market=abroad">קונים מחו״ל</Link>
-        </nav>
         <HomeModelBrowser />
       </main>
     </PublicShell>

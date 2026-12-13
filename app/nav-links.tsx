@@ -15,7 +15,7 @@ const LINKS = [
 ] as const;
 
 /** Main navigation with the current section marked (aria-current). */
-export default function NavLinks({ mobile = false }: { mobile?: boolean }) {
+export default function NavLinks({ mobile = false, home = false }: { mobile?: boolean; home?: boolean }) {
   const path = usePathname() ?? "/";
   const market = useSearchParams()?.get("market") ?? "all";
   return (
@@ -26,8 +26,8 @@ export default function NavLinks({ mobile = false }: { mobile?: boolean }) {
           ? path === "/deals" && (market === "il" || market === "abroad" ? market : "all") === l.market
           : path === base || path.startsWith(base + "/") || (base === "/missions" && (path === "/autopilot" || path.startsWith("/compare/")));
         return (
-          <Link key={l.href} href={l.href} aria-current={active ? "page" : undefined} className={"market" in l && l.market !== "all" ? "is-market is-" + l.market : "fit" in l ? "is-fit" : undefined} lang={"fit" in l && !mobile ? "en" : undefined}>
-            {mobile ? l.mobile : l.label}
+          <Link key={l.href} href={l.href} prefetch={home ? false : undefined} aria-current={active ? "page" : undefined} className={"market" in l && l.market !== "all" ? "is-market is-" + l.market : "fit" in l ? "is-fit" : undefined} lang={"fit" in l && !mobile ? "en" : undefined}>
+            {mobile || (home && l.href === "/deals") ? l.mobile : l.label}
           </Link>
         );
       })}
