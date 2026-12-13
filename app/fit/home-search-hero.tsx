@@ -12,7 +12,7 @@ export function HomeSearchHero() {
       <Brand />
       <h1 id="bl-hero-title">מחפשים מוצר? בודקים תכל׳ס.</h1>
       <HomeModelSearch models={fitSearchOptions} />
-      <Link href={DASHCAM_GUIDE_PATH} className="fit-home-guide-banner" prefetch={false} aria-label="מצלמות דרך 70mai: להשוואת הדגמים">
+      <Link href={DASHCAM_GUIDE_PATH} className="fit-home-guide-banner" prefetch={false} aria-label="בחרו מצלמת דרך 70mai">
         <svg className="fit-dashcam-art" viewBox="0 0 116 70" fill="none" aria-hidden="true" focusable="false">
           <path d="M1 61C28 61 36 48 50 34 63 21 78 15 115 15" stroke="#8cbb9d" strokeOpacity=".30" strokeWidth="1.5" />
           <path d="M2 68C37 67 44 52 57 40 69 29 83 24 115 24" stroke="#b2d4bb" strokeOpacity=".48" strokeWidth="1.5" strokeDasharray="5 5" />
@@ -22,8 +22,8 @@ export function HomeSearchHero() {
           <circle cx="63" cy="36.5" r="3.4" fill="#b9dfbe" /><circle cx="29" cy="36.5" r="2.2" fill="#ffba7c" />
           <path d="M34 43h10" stroke="#8cbb9d" strokeWidth="1.5" strokeLinecap="round" />
         </svg>
-        <span className="fit-guide-banner-copy"><small>מדריך קנייה</small><strong>מצלמות דרך <bdi>70mai</bdi></strong><span>שלושה דגמים, שלושה צרכים</span></span>
-        <span className="fit-guide-banner-action">להשוואת הדגמים <ArrowUpLeft size={16} aria-hidden="true" /></span>
+        <span className="fit-guide-banner-copy"><small>מצלמות דרך <bdi>70mai</bdi></small><strong>אל תסתמכו על הזיכרון בכביש.</strong></span>
+        <span className="fit-guide-banner-action">בחרו מצלמת דרך <ArrowUpLeft size={16} aria-hidden="true" /></span>
       </Link>
     </div>
   </section>;
