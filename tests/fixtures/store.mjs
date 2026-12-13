@@ -69,6 +69,16 @@ insert into dp_price_snapshots (product_id, observed_at, method, sku_id, price_f
   ('1005000000888', now() - interval '2 days', 'detail', 'sku-b', 'target_sale_price', 99.00, 'ILS'),
   ('1005000000888', now() - interval '1 hour', 'detail', 'sku-a', 'target_sale_price', 48.90, 'ILS')`);
 
+// Isolated public catalog preview: one published KSP item and one draft that must not leak.
+for (const [id, name] of [["79221", "מטען Baseus לבדיקת חיפוש ישראל"], ["79222", "מטען Baseus טיוטה לבדיקה"]]) {
+  await db.query("select public.dp_offer_upsert($1::jsonb)", [JSON.stringify({ provider: "ksp", data_source: "paste", items: [{
+    external_id: id, name, category: "מחשבים וסלולר", price: 129, commission_percent: 3,
+    affiliate_url: "https://ksp.co.il/appkey/22461/item/" + id, image_url: id === "79221" ? "https://img.ksp.co.il/item/" + id + "/b_1.jpg" : null,
+    observed_at: new Date().toISOString(),
+  }] })]);
+}
+await db.query("select public.dp_offer_set_status($1::jsonb)", [JSON.stringify({ provider: "ksp", ids: ["79221"], status: "published" })]);
+
 const previous = globalThis.fetch;
 globalThis.fetch = async function (input, init) {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
