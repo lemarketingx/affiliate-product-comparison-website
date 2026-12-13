@@ -50,18 +50,27 @@
    Price-tag identity: yellow and black, hard edges, hard shadows, big type.
    Concept: the bottom line. Every product is a tag, every section is numbered.
    =================================================================== */
-:root { --at-ink: #111111; --at-cta: #f5c518; --at-cta-hover: #dcae00; --at-paper: #ffffff; --at-gray: #eceef0; --at-tint: #dfe2e6; --at-mid: #b87333; --at-shadow: 5px 5px 0 var(--at-ink); }
+:root {
+  --at-ink: var(--t-green);
+  --at-cta: var(--t-lime);
+  --at-cta-hover: var(--t-lime-500);
+  --at-paper: var(--t-card);
+  --at-gray: var(--t-card);
+  --at-tint: var(--t-lilac);
+  --at-mid: var(--t-indigo);
+  --at-shadow: 5px 5px 0 var(--t-green-200);
+}
 body { background: var(--at-paper); }
 
 /* Hero slab */
 .bl-home .tc-hero-card {
   background: var(--at-ink); color: #fff; border: 3px solid var(--at-ink); border-radius: 10px;
-  box-shadow: 10px 10px 0 var(--at-mid); position: relative; overflow: hidden;
+  box-shadow: 10px 10px 0 var(--t-mint); position: relative; overflow: hidden;
 }
 .bl-home .tc-hero2 h1 { color: #fff; font-weight: 900; font-size: clamp(44px, 6vw, 96px); line-height: 0.95; letter-spacing: -0.025em; }
 .bl-home .tc-hero2 h1 > span { display: block; }
 .bl-home .tc-hero2 h1 .tc-hero-hl {
-  display: inline-block; width: fit-content; background: #fff; color: var(--at-ink);
+  display: inline-block; width: fit-content; background: var(--t-mint); color: var(--at-ink);
   padding: 0.02em 0.14em 0.08em; margin-top: 0.1em; font-size: 1em; animation: at-bar 640ms var(--ease-out) 260ms both;
 }
 .bl-home .tc-hero2 h1 .t-swoosh { display: none; }
@@ -88,7 +97,7 @@ body { background: var(--at-paper); }
 .bl-home .tc-hero2 { position: relative; padding-bottom: 34px; }
 .bl-home .tc-hero2::after {
   content: ""; position: absolute; inset-inline: 0; bottom: 6px; height: 16px; border-block: 3px solid var(--at-ink);
-  background: repeating-linear-gradient(-45deg, var(--at-ink) 0 14px, var(--at-tint) 14px 28px); background-size: 40px 100%;
+  background: repeating-linear-gradient(-45deg, var(--t-indigo) 0 14px, var(--t-lilac) 14px 28px); background-size: 40px 100%;
   animation: at-tape 1.6s linear infinite;
 }
 @keyframes at-tape { to { background-position: 40px 0; } }
@@ -279,3 +288,28 @@ a.bl-cta { color: var(--at-ink); }
   .fp-brands-page .fp-brand-card:hover, .dpb-logo-tile:hover, .fp-brands-page .fp-brand-card:active, .dpb-logo-tile:active { transform: none; }
   .at-link-pending[data-pending="true"] { animation: none; transform: none; }
 }
+
+/* Storefront accents. Keep offer photography on neutral white surfaces. */
+.bl-home .tc-hero-card {
+  background: radial-gradient(ellipse at 5% 10%, var(--t-violet), transparent 62%),
+              linear-gradient(115deg, var(--t-indigo), var(--t-green-800) 60%, var(--t-green));
+}
+.bl-home .tc-collage.tc-stage {
+  background: linear-gradient(140deg, var(--t-lilac), var(--t-sky) 55%, var(--t-ice));
+}
+.bl-search button { background: var(--t-indigo); color: white; }
+.bl-search button:hover { background: var(--t-green-800); }
+.tc-path2.is-il { background: var(--t-ice) !important; }
+.tc-path2.is-abroad { background: var(--t-peach) !important; }
+.tc-path2.is-il:hover { background: var(--t-mint) !important; }
+.tc-path2.is-abroad:hover { background: var(--t-lime-500) !important; }
+.tc-cat-row li:nth-child(4n+1) { --cat-fill: var(--t-sky); }
+.tc-cat-row li:nth-child(4n+2) { --cat-fill: var(--t-lilac); }
+.tc-cat-row li:nth-child(4n+3) { --cat-fill: var(--t-peach); }
+.tc-cat-row li:nth-child(4n) { --cat-fill: var(--t-ice); }
+.tc-cat-row .tc-cat { background: var(--cat-fill, var(--t-card)) !important; }
+.tc-cat-row .tc-cat:hover { background: var(--t-mint) !important; }
+.bl-home .tc-fit { background: linear-gradient(110deg, var(--t-indigo), var(--t-green)); }
+.bl-home .tc-fit-go { background: var(--t-mint); }
+.bl-home .tc-fit-go:hover { background: var(--t-ice); }
+.bl-card .dp-product-price strong { color: var(--t-indigo); }
