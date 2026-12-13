@@ -27,15 +27,14 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
       if (model) { event.preventDefault(); window.location.assign("/fit/" + model.key); }
     }}>
     <div className="fit-home-searchbar">
-      <Search size={21} aria-hidden="true" />
       <input name="q" id="fit-home-query" type="search" role="combobox" dir="auto" autoComplete="off"
-        placeholder="הקלידו את דגם השואב" aria-label="דגם השואב"
+        placeholder="חפשו אביזרים לפי דגם השואב" aria-label="דגם השואב"
         aria-autocomplete="list" aria-expanded={open} aria-controls="fit-home-suggestions"
         aria-activedescendant={current ? "fit-home-option-" + highlight : undefined}
         maxLength={80} required value={query}
         onChange={(e) => { setQuery(e.target.value); setFocused(true); setHighlight(-1); }}
         onFocus={() => setFocused(true)} onBlur={() => { setFocused(false); setHighlight(-1); }} onKeyDown={handleKey} />
-      <button type="submit">הצג אביזרים</button>
+      <button type="submit" aria-label="חיפוש אביזרים"><Search size={21} aria-hidden="true" /></button>
     </div>
     <div id="fit-home-suggestions" role="listbox" className="fit-home-suggestions" aria-label="דגמים שנמצאו" hidden={!open}>
       {matches.map((model, i) => <Link prefetch={false} href={"/fit/" + model.key} key={model.key} id={"fit-home-option-" + i}
