@@ -5,6 +5,7 @@ import { IMPORT_TAX } from "../lib/preflight/import-tax";
 import { calculateBasketCost } from "../lib/preflight/basket-cost";
 import type { UsdRate } from "../lib/preflight/tax-estimate";
 import { formatShekels } from "../lib/dealpilot/urls";
+import { PriceComparison } from "./products/price-comparison";
 
 const money = formatShekels;
 const asNum = (s: string): number | null => s.trim() === "" ? null : Number(s);
@@ -76,6 +77,7 @@ export default function ProductCostCalculator({ priceILS, usdRate }: { priceILS:
         {!complete && <div className="fp-cost-pending"><AlertTriangle size={19} aria-hidden="true" /><span>החישוב אינו שלם. לא מציגים מחיר סופי לא מבוסס.</span></div>}
         <p className="fp-cost-message">{result.status === "exempt" ? <CheckCircle2 size={17} aria-hidden="true" /> : <AlertTriangle size={17} aria-hidden="true" />}{result.message}</p>
       </div>
+      <PriceComparison total={complete ? shownTotal : null} shop="AliExpress" />
       <div className="fp-cost-footnote">
         <p>החישוב אינו כולל מכס ומס קנייה מיוחדים, אגרות לא ידועות או מוצרים מוחרגים (למשל אלכוהול וטבק). מעל 500 דולר אין הערכה סופית. משלוחים מאותו ספק בתוך 72 שעות עלולים להיחשב יחד. הזינו רק הנחה שאושרה בפועל.</p>
         <a target="_blank" rel="noopener noreferrer" href="https://www.gov.il/he/service/customs-tax-calculation-import-by-israelis">

@@ -7,7 +7,7 @@ import { previewProductHref, previewQuery, type SearchPreviewProduct } from "../
 import { searchFitModels, type FitSearchOption } from "../../lib/fit/model-query";
 
 type Preview = { query: string; products: SearchPreviewProduct[]; failed?: boolean };
-type Option = { key: string; href: string; label: string; detail?: string; sponsored?: boolean };
+type Option = { key: string; href: string; label: string; detail?: string };
 
 export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
   const [query, setQuery] = useState("");
@@ -43,8 +43,7 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
   const result = term && preview?.query === term ? preview : undefined;
   const products: Option[] = (result?.products ?? []).map((item) => ({
     key: item.provider + "-" + item.id, href: previewProductHref(item), label: item.title,
-    detail: item.provider === "ksp" ? "פתיחה ב־KSP" : "AliExpress",
-    sponsored: item.provider === "ksp",
+    detail: item.provider === "ksp" ? "KSP" : "AliExpress",
   }));
   const matches: Option[] = searchFitModels(models, query).slice(0, products.length ? 2 : 4).map(({ model }) =>
     ({ key: "fit-" + model.key.replaceAll("/", "-"), href: "/fit/" + model.key, label: model.label, detail: "אביזרים לדגם" }));
@@ -105,7 +104,6 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
       <p className="fit-home-suggestions-status" role="status" aria-atomic="true" hidden={!status}>{status}</p>
       <div id="fit-home-suggestions" role="listbox" aria-label="תוצאות מקדימות לחיפוש">
         {options.map((option) => <Link prefetch={false} href={option.href} key={option.key} id={"fit-home-option-" + option.key}
-          rel={option.sponsored ? "sponsored" : undefined}
           role="option" aria-selected={active === option.key} tabIndex={-1}
           onMouseDown={(e) => e.preventDefault()}>
           <bdi>{option.label}</bdi>{option.detail && <small>{option.detail}</small>}

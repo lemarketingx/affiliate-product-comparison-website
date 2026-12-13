@@ -29,6 +29,7 @@ import { BrandCompare, brandCompareRows } from "../../brand-compare";
 import { listingProductType, productDisplayTitle } from "../../../lib/dealpilot/product-titles";
 import { reviewedVariantLabel } from "../../../lib/preflight/accessory-fit";
 import { ViewBeacon } from "../../view-beacon";
+import { BuyingCheck } from "../buying-check";
 export const dynamic = "force-dynamic";
 const MAIN_PURCHASE_ID = "product-purchase-link";
 import { cache } from "react";
@@ -229,6 +230,8 @@ export default async function Product({
           {compareRows.length > 1 && <a href="#product-compare"><Scale size={18} aria-hidden="true" /> השוואת דגמים</a>}
           <a href="#bl-before-buy"><ListChecks size={18} aria-hidden="true" /> מה לבדוק לפני קנייה</a>
         </nav>
+
+        <BuyingCheck title={p.title} market="import" />
 
         {history && <PriceHistoryChart history={history} />}
 

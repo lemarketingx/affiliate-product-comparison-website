@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./offers.css";
 import { type Offer, offerPriceView, PROVIDERS } from "../lib/providers/offers";
 import { MarketTag } from "./market-tag";
@@ -32,7 +33,7 @@ export function OfferCard({ offer, placement, eager = false }: { offer: Offer; p
           <MarketTag market={provider.market} provider={provider.name} />
         </div>
         <h3 dir="auto">
-          <a href={href} rel="sponsored noopener" target="_blank" aria-label={`${name}, ${ils(view.price)} ב־${provider.name} (נפתח בחלון חדש)`}>{name}</a>
+          <Link prefetch={false} href={`/products/ksp/${offer.external_id}?via=${placement}`} aria-label={`פרטי ${name}, ${ils(view.price)} ב־${provider.name}`}>{name}</Link>
         </h3>
         <div className="tc-offer-price">
           <strong dir="ltr">{ils(view.price)}</strong>
@@ -40,7 +41,7 @@ export function OfferCard({ offer, placement, eager = false }: { offer: Offer; p
         </div>
         {view.mayHaveChanged && <small className="tc-listing-note">מחיר אחרון{view.checkedAt ? ` (${new Date(view.checkedAt).toLocaleDateString("he-IL", { timeZone: "Asia/Jerusalem" })})` : ""}. המחיר הקובע בחנות.</small>}
         <div className="bl-card-foot">
-          <a className="tc-buy is-il" href={href} rel="sponsored noopener" target="_blank" tabIndex={-1} aria-hidden="true">לרכישה ב־{provider.name}</a>
+          <a className="tc-buy is-il" href={href} rel="sponsored noopener" target="_blank" aria-label={"לרכישה ב־" + provider.name + ": " + name + " (נפתח בחלון חדש)"}>לרכישה ב־{provider.name}</a>
         </div>
       </div>
     </article>

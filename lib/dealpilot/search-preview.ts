@@ -13,5 +13,5 @@ export function previewQuery(raw: string) {
 }
 
 export function previewProductHref({ provider, id }: SearchPreviewProduct) {
-  return provider === "ksp" ? "/go/ksp/" + id + "?placement=search" : "/products/" + id;
+  return provider === "ksp" ? "/products/ksp/" + id + "?via=search" : "/products/" + id;
 }
