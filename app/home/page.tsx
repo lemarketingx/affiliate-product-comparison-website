@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PublicShell } from "../public-shell";
 import { HomeApp } from "./home-app";
+import { TrackBeacon } from "../track-beacon";
 import "../start/start.css";
 import "./home.css";
 
@@ -20,6 +21,7 @@ export default function HomePage() {
           <h1>כל מה שיש לכם בבית, במקום אחד</h1>
           <p className="st-lead">אחריות, תחזוקה וחלקים מתכלים. הרשימה נשמרת בדפדפן הזה בלבד ולא נשלחת אלינו.</p>
         </header>
+        <TrackBeacon engine="home" event="home_return" />
         <HomeApp />
       </main>
     </PublicShell>

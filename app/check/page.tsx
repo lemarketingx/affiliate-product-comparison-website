@@ -15,6 +15,7 @@ import { estimateIsraelTotal } from "../../lib/preflight/tax-estimate";
 import { freshnessLabel, priceHistorySeries } from "../../lib/catalog-store/price-view";
 import { storedPriceHistory } from "../../lib/catalog-store/server";
 import { judgePrice, productIdFromLink } from "../../lib/tachles/check";
+import { TrackBeacon } from "../track-beacon";
 import "../start/start.css";
 import "./check.css";
 
@@ -78,6 +79,8 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
             <button type="submit"><Search size={18} aria-hidden="true" /> בדקו</button>
           </form>
         </header>
+        {(q || id) && <TrackBeacon engine="check" event="check_started" />}
+        {product && <TrackBeacon engine="check" event="check_completed" />}
         {body}
         <p className="ck-fine">ההשוואה מבוססת רק על בדיקות המחיר שלנו מול AliExpress. היא אינה מכסה חנויות אחרות, משלוח או מבצעים עתידיים. קישורי הרכישה הם קישורי שותפים: רכישה דרכם עשויה לזכות אותנו בעמלה, בלי תוספת עלות לכם.</p>
       </main>

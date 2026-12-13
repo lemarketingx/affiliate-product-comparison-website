@@ -7,6 +7,7 @@ import { decodeAnswers } from "../../../lib/preflight/plan";
 import { decodeState } from "../../../lib/tachles/basket";
 import { offerMap, type Listing } from "../../../lib/tachles/project";
 import Builder from "./builder";
+import { TrackBeacon } from "../../track-beacon";
 import "../../start/start.css";
 import "./project.css";
 
@@ -37,6 +38,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   return (
     <PublicShell>
       <main id="main" className="st-wrap pj-wrap">
+        <TrackBeacon engine="project" event="project_started" template={type.id} />
         <Builder type={type} offers={offers} nowMs={Date.now()} initialAnswers={decodeAnswers(one(sp.a))} initialState={decodeState(one(sp.s))} />
       </main>
     </PublicShell>

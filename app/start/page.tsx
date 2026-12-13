@@ -4,6 +4,7 @@ import { ArrowUpLeft, Search } from "lucide-react";
 import { PublicShell } from "../public-shell";
 import { ENGINE_READY, routeIntent } from "../../lib/tachles/intent";
 import { ENGINE_INFO, INTENT_LABEL, START_EXAMPLES } from "../../lib/tachles/labels";
+import { TrackBeacon } from "../track-beacon";
 import "./start.css";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<SP
           </ul>
         </section>
 
+        {result && <TrackBeacon engine="entry" event={understood ? "search" : "no_results"} />}
         {result && (
           <section className="st-result" aria-live="polite" aria-labelledby="st-r">
             <p className="st-kicker">מה הבנו</p>
