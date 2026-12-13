@@ -12,7 +12,7 @@
 .st-form button:active, .st-cta:active { transform: scale(0.97); }
 .st-form button:focus-visible, .st-cta:focus-visible, .st-examples a:focus-visible, .st-engines a:focus-visible { outline: 3px solid var(--t-indigo); outline-offset: 2px; }
 /* Beat the global link colour rule so the label stays white on the dark button. */
-.st-wrap a.st-cta, .st-wrap a.st-cta:visited, .st-wrap .st-form button { color: #fff; }
+.st-wrap a.st-cta, .st-wrap a.st-cta:visited, .st-wrap button.st-cta, .st-wrap .st-form button { color: #fff; }
 @media (hover: hover) and (pointer: fine) { .st-form button:hover, .st-cta:hover { background: var(--t-green-800); } }
 .st-examples { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 16px 0 0; }
 .st-examples a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--t-green-50); color: var(--t-green-800); border: 1px solid var(--t-green-200); font-size: .95rem; text-decoration: none; transition: transform 160ms var(--st-ease), background-color 160ms var(--st-ease); }

@@ -49,3 +49,9 @@ for (const w of [320, 390, 1280]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 }
+
+test("HOME primary button is readable (white on dark)", async ({ page }) => {
+  await page.goto(BASE + "/home");
+  const color = await page.getByRole("button", { name: "הוסיפו לבית" }).evaluate((e) => getComputedStyle(e).color);
+  expect(color).toBe("rgb(255, 255, 255)");
+});

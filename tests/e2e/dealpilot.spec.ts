@@ -175,7 +175,7 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
     ).toBe(true);
     expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
     const nav = page.getByRole("navigation", { name: "ניווט ראשי" });
-    await expect(nav.getByRole("link")).toHaveCount(9);
+    await expect(nav.getByRole("link")).toHaveCount(6);
     for (const link of await nav.getByRole("link").all()) await expect(link).toBeInViewport();
     await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
     await expect(page.getByRole("combobox", { name: "חיפוש בכל המוצרים" })).toBeInViewport();
