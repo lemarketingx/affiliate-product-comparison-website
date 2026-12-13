@@ -634,3 +634,6 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Owner overrides the analyst's limited GO. Discovery findings (docs/tachles-2/01–13) stay as the record; roadmap and rules in `docs/tachles-2/14`.
 - Baseline on the branch before changes: typecheck clean, 281/281 tests, build OK.
 - Slice 1 done: `lib/tachles/intent.ts` unified intent router (pure, no AI), 8 tests. Engines not built (CHECK, HOME) degrade to catalog search and say so.
+- Slice 2 (partial): `/start` unified entry (server page, noindex, no client JS) over the intent router; engines shown with honest availability. Playwright 8/8 at 320–1920, no console errors; found and fixed an unreadable CTA (inherited link colour) from the screenshots. Full design system and site redesign NOT done.
+- Slice 3/6 (core only): `lib/tachles/basket.ts` (ILS+fresh price policy, budget, trim suggestion, URL share state) and `readiness.ts`; 14 tests. No UI, not wired to catalog data.
+- Suite: typecheck clean, 295/295 unit tests, build OK.

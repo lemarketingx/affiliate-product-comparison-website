@@ -1,0 +1,44 @@
+/* TACHLES entry. Motion rules: transform/opacity only, ease-out custom curve, press feedback, hover gated, reduced motion respected. */
+.st-wrap { --st-ease: cubic-bezier(0.23, 1, 0.32, 1); max-width: 1040px; margin: 0 auto; padding: clamp(24px, 5vw, 64px) 20px 72px; color: var(--t-ink); }
+.st-hero { padding-block: clamp(16px, 4vw, 48px) 8px; }
+.st-hero h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: 1.08; letter-spacing: -0.02em; margin: 0; color: var(--t-green-950); text-wrap: balance; }
+.st-lead { margin: 14px 0 0; font-size: clamp(1.05rem, 2.4vw, 1.3rem); color: var(--t-ink-2); max-width: 40ch; text-wrap: balance; }
+.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.st-form { display: flex; gap: 10px; margin-top: 28px; padding: 8px; background: #fff; border: 1.5px solid var(--t-green-200); border-radius: 18px; box-shadow: 0 1px 0 rgba(16,19,55,.04), 0 12px 32px -18px rgba(16,19,55,.35); transition: border-color 160ms var(--st-ease), box-shadow 160ms var(--st-ease); }
+.st-form:focus-within { border-color: var(--t-indigo); box-shadow: 0 0 0 4px rgba(67,56,202,.14); }
+.st-form input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 1.1rem; padding: 14px 12px; color: var(--t-ink); outline: none; }
+.st-form input::placeholder { color: var(--t-muted); }
+.st-form button, .st-cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--t-green); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform 160ms var(--st-ease), background-color 160ms var(--st-ease); }
+.st-form button:active, .st-cta:active { transform: scale(0.97); }
+.st-form button:focus-visible, .st-cta:focus-visible, .st-examples a:focus-visible, .st-engines a:focus-visible { outline: 3px solid var(--t-indigo); outline-offset: 2px; }
+/* Beat the global link colour rule so the label stays white on the dark button. */
+.st-wrap a.st-cta, .st-wrap a.st-cta:visited, .st-wrap .st-form button { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .st-form button:hover, .st-cta:hover { background: var(--t-green-800); } }
+.st-examples { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 16px 0 0; }
+.st-examples a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; background: var(--t-green-50); color: var(--t-green-800); border: 1px solid var(--t-green-200); font-size: .95rem; text-decoration: none; transition: transform 160ms var(--st-ease), background-color 160ms var(--st-ease); }
+.st-examples a:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .st-examples a:hover { background: var(--t-ice); } }
+.st-result { margin-top: 40px; padding: clamp(20px, 3vw, 32px); background: var(--t-ice); border-radius: 22px; animation: st-in 240ms var(--st-ease) both; }
+.st-kicker { margin: 0; font-size: .85rem; font-weight: 700; color: var(--t-promo-ink); letter-spacing: .04em; }
+.st-result h2 { margin: 6px 0 0; font-size: clamp(1.4rem, 3.4vw, 2rem); color: var(--t-green-950); }
+.st-why { margin: 14px 0 20px; padding-inline-start: 1.1em; color: var(--t-ink-2); line-height: 1.7; }
+.st-note { margin: 14px 0 0; color: var(--t-ink-2); font-size: .95rem; }
+.st-second { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: .95rem; color: var(--t-ink-2); }
+.st-second ul { list-style: none; display: flex; gap: 12px; padding: 0; margin: 0; flex-wrap: wrap; }
+.st-second a { color: var(--t-green-800); text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
+.st-engines { margin-top: 56px; }
+.st-engines h2, .st-trust h2 { font-size: clamp(1.3rem, 3vw, 1.7rem); color: var(--t-green-950); margin: 0 0 16px; }
+.st-engines ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.st-engines li > a, .st-engines li > div { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid var(--t-green-200); color: inherit; text-decoration: none; transition: transform 200ms var(--st-ease), border-color 200ms var(--st-ease); }
+.st-engines strong { color: var(--t-green-950); letter-spacing: .02em; }
+.st-engines span { color: var(--t-ink-2); font-size: .95rem; line-height: 1.5; }
+.st-engines em { font-style: normal; font-size: .85rem; font-weight: 700; color: var(--t-promo-ink); }
+.st-engines .is-soon > div { background: var(--t-surface); border-style: dashed; }
+.st-engines .is-soon em { color: var(--t-muted); }
+@media (hover: hover) and (pointer: fine) { .st-engines li.is-ready > a:hover { transform: translateY(-2px); border-color: var(--t-indigo); } }
+.st-trust { margin-top: 48px; }
+.st-trust ul { margin: 0; padding-inline-start: 1.1em; color: var(--t-ink-2); line-height: 1.8; max-width: 70ch; }
+.st-trust a { color: var(--t-green-800); }
+@keyframes st-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .st-result { animation: none; } .st-form button, .st-cta, .st-examples a, .st-engines li > a { transition: none; } }
+@media (max-width: 560px) { .st-form { flex-direction: column; } .st-form button { width: 100%; } .st-cta { width: 100%; } }
