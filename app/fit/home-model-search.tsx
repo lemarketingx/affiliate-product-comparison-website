@@ -14,6 +14,11 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
   const current = open ? matches[highlight] : undefined;
 
   function handleKey(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Enter" && current) {
+      event.preventDefault();
+      window.location.assign("/fit/" + current.key);
+      return;
+    }
     if (event.key === "Escape") { setFocused(false); setHighlight(-1); return; }
     if (!matches.length || !["ArrowDown", "ArrowUp"].includes(event.key)) return;
     event.preventDefault();
@@ -21,12 +26,8 @@ export function HomeModelSearch({ models }: { models: FitSearchOption[] }) {
     setHighlight((i) => event.key === "ArrowDown" ? (i + 1) % matches.length : i <= 0 ? matches.length - 1 : i - 1);
   }
 
-  return <form className="fit-home-search" action="/search" method="get" role="search" aria-label="חיפוש מוצרים"
-    onSubmit={(event) => {
-      // Enter on ordinary search text uses the entire catalog. Only an explicit
-      // suggestion selection enters the model-specific accessory finder.
-      if (current) { event.preventDefault(); window.location.assign("/fit/" + current.key); }
-    }}>
+  // The submit button (and Enter without a selected suggestion) searches the full catalog.
+  return <form className="fit-home-search" action="/search" method="get" role="search" aria-label="חיפוש מוצרים">
     <div className="fit-home-searchbar">
       <Search size={21} aria-hidden="true" />
       <input name="q" id="fit-home-query" type="search" role="combobox" dir="auto" autoComplete="off"
