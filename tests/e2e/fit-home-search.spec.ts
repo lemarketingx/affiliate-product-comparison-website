@@ -14,7 +14,7 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   await search.fill("דרימי X40");
-  await expect(page.getByRole("listbox", { name: "דגמים שנמצאו" }).getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();
+  await expect(page.getByRole("listbox", { name: "תוצאות מקדימות לחיפוש" }).getByRole("option", { name: /Dreame X40 Ultra.*אביזרים לדגם/ })).toBeVisible();
   await search.press("ArrowDown");
   await search.press("Enter");
   await expect(page).toHaveURL(/\/fit\/dreame\/x40-ultra$/);
@@ -61,4 +61,53 @@ test("a distinct parts finder supports photos and the complete model list withou
   await finder.getByLabel("בחרו דגם מהרשימה").selectOption("roborock/q10-s5-plus");
   await finder.getByRole("button", { name: "הצג אביזרים" }).click();
   await expect(page).toHaveURL(/\/fit\/roborock\/q10-s5-plus$/);
+});
+
+test("live preview returns actual products from both stored catalogs before submit", async ({ browser, request }) => {
+  const base = "http://127.0.0.1:3105";
+  const response = await request.get(base + "/api/search/suggestions?q=base");
+  expect(response.ok()).toBeTruthy();
+  const { products } = await response.json();
+  expect(products).toEqual(expect.arrayContaining([
+    { id: "79221", title: "מטען Baseus לבדיקת חיפוש ישראל", provider: "ksp" },
+    { id: "1005000000888", title: expect.stringContaining("Baseus"), provider: "aliexpress" },
+  ]));
+  expect(products.some((item: { id: string }) => item.id === "79222")).toBe(false);
+  expect(products.length).toBeLessThanOrEqual(4);
+  expect(await (await request.get(base + "/api/search/suggestions?q=" + encodeURIComponent("!(): *"))).json()).toEqual({ products: [] });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+    await page.goto(base);
+    const field = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
+    await field.fill("base");
+    const preview = page.getByRole("listbox", { name: "תוצאות מקדימות לחיפוש" });
+    await expect(preview.getByRole("option", { name: /חיפוש ישראל.*KSP/ })).toHaveAttribute("href", "/go/ksp/79221?placement=search");
+    await expect(page).toHaveURL(base + "/");
+    const ali = preview.getByRole("option", { name: /היסטוריית מחיר/ });
+    await expect(ali).toHaveAttribute("href", "/products/1005000000888");
+    await ali.tap();
+    await expect(page).toHaveURL(/\/products\/1005000000888$/);
+  } finally { await context.close(); }
+});
+
+test("a late response cannot replace the preview for the latest query", async ({ page }) => {
+  await page.route("**/api/search/suggestions?*", async (route) => {
+    const q = new URL(route.request().url()).searchParams.get("q");
+    if (q === "old") await new Promise((resolve) => setTimeout(resolve, 450));
+    await route.fulfill({ json: { products: [{ id: q === "old" ? "12345" : "54321", title: "Preview " + q, provider: "aliexpress" }] } });
+  });
+  await page.goto("/");
+  const input = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
+  const requested = page.waitForRequest((r) => r.url().endsWith("?q=old"));
+  await input.fill("old");
+  await requested;
+  await input.fill("new");
+  await expect(page.getByRole("option", { name: /Preview new/ })).toBeVisible();
+  await expect(page.getByRole("option", { name: /Preview old/ })).toHaveCount(0);
+  await input.press("Escape");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await input.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=new/);
 });
