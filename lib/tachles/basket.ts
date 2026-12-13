@@ -5,8 +5,16 @@ import type { ItemStatus } from "../preflight/types.ts";
 
 export const MAX_PRICE_AGE_HOURS = 30;
 
+/** What is known about an offer, per dimension. A fresh price proves nothing about fit. */
+export type Level = "verified" | "seller_stated" | "unknown";
+export type OfferVerification = { spec: Level; compat: Level; availability: Level };
+/** Nothing is assumed: the provider API gives no stock field, and no spec/compat evidence unless recorded. */
+export const UNVERIFIED: OfferVerification = { spec: "unknown", compat: "unknown", availability: "unknown" };
+
 export type Offer = {
   id: string;
+  /** Per-dimension verification. Absent = all unknown. Price freshness is judged from price/observedAt, not here. */
+  verification?: OfferVerification;
   provider: "aliexpress" | "ksp";
   title: string;
   /** Provider-returned unit price, or null when there is none. */

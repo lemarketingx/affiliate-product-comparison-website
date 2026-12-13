@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { computeBasket, usablePrice, suggestTrim, activeOffer, encodeState, decodeState, applyState } from "../lib/tachles/basket.ts";
-import { templateReadiness, ACTIVE_COVERAGE } from "../lib/tachles/readiness.ts";
+import { templateReadiness } from "../lib/tachles/readiness.ts";
 
 const NOW = Date.parse("2026-12-13T12:00:00Z");
 const hoursAgo = (h) => new Date(NOW - h * 3_600_000).toISOString();
@@ -70,13 +70,34 @@ test("share state round-trips and rejects hostile input", () => {
   assert.equal(lines[0].qty, 4);
 });
 
-test("readiness gate: a template is active only with enough verified priced required lines", () => {
-  const ready = [line("a", "required", [offer("a", 10)]), line("b", "required", [offer("b", 10)]), line("c", "required", [offer("c", 10, { observedAt: hoursAgo(50) })]), line("o", "optional", [])];
-  const r = templateReadiness("t", ready, NOW);
-  assert.equal(r.covered, 2); assert.equal(r.required, 3); assert.ok(r.coverage >= ACTIVE_COVERAGE); assert.equal(r.active, true);
-  assert.deepEqual(r.missing, ["c"]);
-  const thin = templateReadiness("t", [line("a", "required", [offer("a", 10)]), line("b", "required", []), line("c", "required", [])], NOW);
-  assert.equal(thin.active, false);
-  assert.equal(templateReadiness("t", [], NOW).active, false);
-  assert.equal(templateReadiness("t", [line("a", "required", [offer("a", 10)])], NOW).active, false); // one line is not a solution
+const V = (spec, compat, availability = "unknown") => ({ spec, compat, availability });
+
+test("readiness: four levels; a fresh price alone is never 'verified'", () => {
+  const priced = (id, v) => line(id, "required", [offer(id, 10, v ? { verification: v } : {})]);
+  const none = templateReadiness("t", [line("a", "required", []), line("b", "required", [])], NOW);
+  assert.equal(none.level, "PLANNING_READY");
+  const freshOnly = templateReadiness("t", [priced("a"), priced("b")], NOW);
+  assert.equal(freshOnly.level, "PARTIALLY_SHOPPABLE"); // priced, but nothing proves fit
+  assert.equal(freshOnly.verified, 0);
+  assert.ok(freshOnly.reasons.some((r) => r.includes("אינו הוכחה")));
+  const sellerSaid = templateReadiness("t", [priced("a", V("seller_stated", "seller_stated")), priced("b", V("verified", "verified"))], NOW);
+  assert.equal(sellerSaid.level, "PARTIALLY_SHOPPABLE");
+  const full = templateReadiness("t", [priced("a", V("verified", "verified")), priced("b", V("verified", "verified")), line("o", "optional", [])], NOW);
+  assert.equal(full.level, "FULLY_SHOPPABLE");
+  assert.equal(full.availabilityUnknown, true); // stock is never assumed
+});
+
+test("readiness: stale price breaks FULLY; unapproved or empty template is NOT_READY", () => {
+  const stale = line("a", "required", [offer("a", 10, { observedAt: hoursAgo(50), verification: V("verified", "verified") })]);
+  assert.equal(templateReadiness("t", [stale, line("b", "required", [offer("b", 5, { verification: V("verified", "verified") })])], NOW).level, "PARTIALLY_SHOPPABLE");
+  assert.equal(templateReadiness("t", [stale], NOW, false).level, "NOT_READY");
+  assert.equal(templateReadiness("t", [], NOW).level, "NOT_READY");
+  assert.equal(templateReadiness("t", [line("o", "optional", [])], NOW).level, "NOT_READY");
+});
+
+test("readiness: wrong-currency price is not an offer at all", () => {
+  const usd = line("a", "required", [offer("a", 10, { currency: "USD", verification: V("verified", "verified") })]);
+  const r = templateReadiness("t", [usd], NOW);
+  assert.equal(r.level, "PLANNING_READY");
+  assert.equal(r.lines[0].state, "no_offer");
 });
