@@ -1,0 +1,27 @@
+.t-dashcam-guide { width: 100%; max-width: 1100px; margin-inline: auto; padding: clamp(14px,3vw,30px) clamp(14px,2.6vw,25px) 42px; color: #17382b; }
+.t-dashcam-breadcrumb { display: flex; gap: 8px; color: #486153; font-size: 14px; margin-bottom: 12px; }
+.t-dashcam-head { padding: clamp(16px,3.3vw,36px); border-radius: 20px; background: #e8f2ea; border: 1px solid #d6e5da; }
+.t-dashcam-head > span { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.t-dashcam-head h1 { margin: 7px 0; font-size: clamp(26px,4.7vw,43px); line-height: 1.16; }
+.t-dashcam-head p { max-width: 62ch; font-size: 16px; }
+.t-dashcam-models { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-block: 18px; }
+.t-dashcam-card { display: flex; flex-direction: column; min-width: 0; padding: 12px; border: 1px solid #d9e6dd; background: #fff; border-radius: 17px; }
+.t-dashcam-photo { display: grid; place-items: center; height: 152px; border-radius: 11px; background: #f5f8f6; overflow: hidden; }
+.t-dashcam-photo > * { width: 100%; height: 152px; min-height: 0; object-fit: contain; aspect-ratio: auto; }
+.t-dashcam-body { display: flex; flex-direction: column; flex: 1; padding: 9px 6px 4px; font-size: 14px; }
+.t-dashcam-role { color: #286148; font-weight: 700; }
+.t-dashcam-body h2 { font-size: 22px; line-height: 1.2; margin: 4px 0 7px; }
+.t-dashcam-body ul { margin: 6px 0; padding-inline-start: 19px; }
+.t-dashcam-check { padding: 7px 9px; border-radius: 8px; background: #f5f8f6; margin: 3px 0; }
+.t-dashcam-source { display: inline-flex; align-items: center; gap: 3px; align-self: start; margin: 4px 0 8px; text-decoration: underline; font-size: 13px; }
+.t-dashcam-offer { display: grid; gap: 4px; padding-top: 9px; margin-top: auto; border-top: 1px solid #d9e6dd; }
+.t-dashcam-offer strong { font-size: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.t-dashcam-offer small { color: #465e52; }
+.t-dashcam-guide .t-dashcam-cta { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border-radius: 8px; background: #163c2e; color: #fff; font-weight: 700; margin-top: 4px; text-decoration: none; }
+.t-dashcam-guide .t-dashcam-cta:hover { background: #255844; }
+.t-dashcam-guide a:focus-visible { outline: 2px solid #286148; outline-offset: 3px; }
+.t-dashcam-note { padding: 14px 16px; border: 1px solid #d9e6dd; border-radius: 14px; background: #fff; }
+.t-dashcam-note h2 { font-size: 20px; margin-bottom: 4px; }
+.t-dashcam-note p + p { margin-top: 6px; }
+.t-dashcam-note a { text-decoration: underline; }
+@media(max-width:740px) { .t-dashcam-models { grid-template-columns: minmax(0,1fr); } }

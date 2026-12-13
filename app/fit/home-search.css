@@ -87,3 +87,24 @@
   .fit-browse-home .fit-home-searchbar > svg { width: 17px; }
   .fit-browse-home .fit-home-searchbar button { padding-inline: 9px; font-size: 13px; }
 }
+
+.fit-home-guide-banner {
+  position: relative; display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center;
+  gap: clamp(6px, 2vw, 14px); margin-top: 12px; padding: 6px 12px 6px 9px;
+  min-height: 72px; text-align: start; text-decoration: none; color: #fff;
+  background: linear-gradient(115deg,#245442,#122f27 75%); border: 1px solid #315e4b; border-radius: 16px;
+}
+.fit-home-guide-banner:hover { border-color: #8bb89e; background: linear-gradient(115deg,#2d654e,#183b2e 75%); }
+.fit-home-guide-banner:focus-visible { outline: 2px solid #286148; outline-offset: 3px; }
+.fit-dashcam-art { width: clamp(55px, 13vw, 100px); height: auto; }
+.fit-guide-banner-copy { display: grid; gap: 1px; min-width: 0; line-height: 1.2; }
+.fit-guide-banner-copy small { color: #cce6ce; font-size: 11px; font-weight: 650; }
+.fit-guide-banner-copy strong { font-size: clamp(14px, 3.4vw, 21px); color: #fff; }
+.fit-guide-banner-copy > span { color: #dcebe0; font-size: 12px; }
+.fit-guide-banner-action { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: 1px solid #a4c6ae; border-radius: 9px; padding: 6px 8px; min-height: 36px; font-size: 12px; font-weight: 700; color: #fff; }
+@media(max-width: 430px) {
+  .fit-home-guide-banner { padding-inline: 6px; min-height: 64px; }
+  .fit-guide-banner-copy > span { display: none; }
+  .fit-guide-banner-action { border: 0; padding: 2px; font-size: 11px; }
+  .fit-guide-banner-action svg { width: 13px; }
+}

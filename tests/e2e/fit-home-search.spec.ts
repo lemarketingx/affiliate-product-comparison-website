@@ -8,7 +8,7 @@ test("one search above the fold on mobile, keyboard selection reaches the exact 
   const search = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
   await expect(search).toBeInViewport();
   await expect(page.getByRole("search")).toHaveCount(1);
-  await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(1); // Only the logo.
+  await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(2); // Logo and one editorial link.
   await expect(page.getByRole("navigation", { name: "דגמים פופולריים" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "ניווט ראשי" }).getByRole("link", { name: "כל המוצרים" })).toBeInViewport();
   await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
@@ -163,4 +163,25 @@ test("a wide desktop keeps the product card wide and the store button readable",
   expect((await page.locator(".t-product-hero").boundingBox())?.width).toBeGreaterThan(850);
   expect((await page.locator(".t-hero-info").boundingBox())?.width).toBeGreaterThan(340);
   await expect(cta).toBeInViewport();
+});
+
+test("one compact homepage banner leads to the three-model guide and then an internal product page", async ({ page, request }) => {
+  const base = "http://127.0.0.1:3105";
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+  await page.route("**/api/view", (route) => route.fulfill({ status: 204 }));
+  await page.route("**/go/**", (route) => route.abort());
+  await page.goto(base);
+  await page.getByRole("link", { name: "מצלמות דרך 70mai: להשוואת הדגמים" }).click();
+  await expect(page).toHaveURL(/\/compare\/70mai-dash-cams$/);
+  const models = page.getByRole("region", { name: "השוואת שלושה דגמים" });
+  await expect(models.getByRole("article")).toHaveCount(3);
+  await expect(models.getByRole("link", { name: "מפרט היצרן" })).toHaveCount(3);
+  await expect(models.getByRole("link", { name: "לפרטי 70mai M310 Plus 2K" })).toBeVisible();
+  await expect(models.getByText("אין כרגע הצעה לדגם הזה בקטלוג")).toHaveCount(2);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  await models.getByRole("link", { name: "לפרטי 70mai M310 Plus 2K" }).click();
+  await expect(page).toHaveURL(/\/products\/1005007867161940\?via=70mai-guide$/);
+  await expect(page.getByRole("link", { name: "בדיקת מחיר ב־AliExpress" })).toHaveAttribute("href", "/go/1005007867161940?source=catalog&placement=70mai-guide");
+  expect(await (await request.get(base + "/sitemap.xml")).text()).toContain("/compare/70mai-dash-cams");
 });
