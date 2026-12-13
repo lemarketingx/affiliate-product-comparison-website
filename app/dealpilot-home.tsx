@@ -1,3 +1,4 @@
+import { BRAND } from "../lib/brand";
 import { IsraelOffers } from "./israel-offers";
 import { getOfferPage } from "../lib/providers/server";
 import { OfferCard } from "./offer-card";
@@ -282,7 +283,7 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
   const data = catalog.then(({ items }) => summarizeCatalog(items));
   const middle = <>
     <section className="bl-wrap tc-hot" aria-labelledby="tc-hot-title">
-      <div className="bl-section-head"><div><h2 id="tc-hot-title">ירידות מחיר ב־KSP</h2><p>לפי המחיר הקודם שדווח בחנות. בדקו את המחיר העדכני לפני הרכישה.</p></div><Link href="/promotions" className="bl-more">למבחר ב־AliExpress</Link></div>
+      <div className="bl-section-head"><div><h2 id="tc-hot-title">מחירים להשוואה</h2><p>לפי המחיר הקודם שדווח בחנות. בדקו את המחיר העדכני לפני הרכישה.</p></div><Link href="/promotions" className="bl-more">למבחר ב־AliExpress</Link></div>
       <Suspense fallback={null}><IsraelDiscounts/></Suspense>
       <div className="dp-promotion-home">
         {/* Below the fold now: no placeholder banner, so a streamed fallback never duplicates the real one. */}
