@@ -31,13 +31,18 @@ import { reviewedVariantLabel } from "../../../lib/preflight/accessory-fit";
 import { ViewBeacon } from "../../view-beacon";
 export const dynamic = "force-dynamic";
 const MAIN_PURCHASE_ID = "product-purchase-link";
+import { cache } from "react";
+
+// Metadata and page body must see the same snapshot within a request.
+const productCatalog = cache(() => getCatalog());
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const p = (await getCatalog()).items.find((p) => p.id === id);
+  const p = (await productCatalog()).items.find((p) => p.id === id);
   const title = p ? productDisplayTitle(p.title, identifyListedBrand(p)?.name ?? null) : null;
   return {
     title: title ? title + " | מחיר והיסטוריית בדיקות | " + BRAND.name : "המוצר אינו זמין | " + BRAND.name,
@@ -59,7 +64,7 @@ export default async function Product({
   const channel = safeSource(typeof utm === "string" ? utm : null);
   const clickSource = channel === "other" ? "catalog" : channel;
   if (!/^\d{4,24}$/.test(id)) notFound();
-  const [snapshot, usdRate] = await Promise.all([getCatalog(), getUsdRate()]);
+  const [snapshot, usdRate] = await Promise.all([productCatalog(), getUsdRate()]);
   const p = snapshot.items.find((p) => p.id === id);
   if (!p) {
     return (
@@ -246,6 +251,15 @@ export default async function Product({
 
         <section className="bl-section bl-checklist" aria-labelledby="bl-before-buy">
           <h2 id="bl-before-buy">מה לבדוק לפני קנייה</h2>
+          {history && p.price != null && p.currency === history.currency && p.priceStatus === "current" && Number(p.price) >= history.min && (
+            <p>
+              {Number(p.price) === history.min
+                ? "המחיר המוצג שווה למחיר הנמוך ביותר שנמדד"
+                : <>המחיר המוצג גבוה ב־<bdi>{formatMoney(Number(p.price) - history.min, history.currency)}</bdi> מהמחיר הנמוך ביותר שנמדד</>}
+              {" "}ב־<a href="#price-history">{history.checks} בדיקות מחיר</a> של המוצר, לפני משלוח ומסים.
+            </p>
+          )}
+          <p>אפשר <Link prefetch={false} href={"/categories/" + p.categorySlug}>להשוות מוצרים נוספים בקטגוריית {p.category}</Link> ולבדוק את עלות המשלוח לכל דגם.</p>
           <div className={"dp-selection-policy bl-policy " + (verified ? "is-go" : "is-wait")}>
             <strong>{verified ? "בדיקות האיכות עברו" : "איכות ומקוריות לא אומתו"}</strong>
             {!verified && <p>בדקו אצל הספק את דירוג המוצר, ביקורות הקונים וזמינות המשלוח לישראל.</p>}
