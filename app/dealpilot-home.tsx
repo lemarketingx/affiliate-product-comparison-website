@@ -33,7 +33,7 @@ import { buildBrandDirectory } from "../lib/dealpilot/brand-directory";
 import { getOfferFacets } from "../lib/providers/server";
 import { HomePromotions } from "./promotion-products";
 import { PathThumbs } from "./path-thumbs";
-import { HomeFit, HomeFitChips } from "./fit/home-fit";
+import { HomeSearchHero } from "./fit/home-search-hero";
 
 const homeFacets = cache(() => getOfferFacets({}));
 
@@ -212,16 +212,6 @@ function heroPicks(items: CatalogItem[], n: number, skip = 0) {
 /** Decorative generic product illustrations (AI-generated, unbranded; see docs/BRAND-ASSETS.md). Not listings: no links, no prices. */
 const stageImg = (n: string) => `/media/products/${n}.webp`;
 
-function HeroCollage() {
-  const picks = ["earbuds", "headphones", "smartwatch"];
-  return <div className="tc-collage tc-stage" aria-hidden="true">
-    {picks.map((n, i) => (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img key={n} className={"tc-stage-item is-" + i} src={stageImg(n)} alt="" width={450} height={450} loading={i === 1 ? "eager" : "lazy"} decoding="async"/>
-    ))}
-  </div>;
-}
-
 /** The two ways to buy. Pictures are real products from each market; the Israel path never promises stock. */
 async function HeroPaths({ data }: { data: HomeCatalogData }) {
   const [{ items }, il] = await Promise.all([data, getOfferPage({}, 3)]);
@@ -292,22 +282,9 @@ export default function DealPilotHome({ catalog, promotions, usdRate }: HomeData
     </section>
     <Suspense fallback={null}><IsraelOffers limit={8} placement="home" title="נבחרים בישראל"/></Suspense>
   </>;
-  return <PublicShell><main id="main" className="dpb-main bl-home sr-home">
-    <section className="bl-wrap tc-hero2" aria-labelledby="bl-hero-title">
-      <div className="tc-hero-card">
-        <div className="tc-hero-copy">
-          <h1 id="bl-hero-title"><span>לקנות בארץ</span> <span className="tc-hero-hl">או להזמין מחו״ל?</span></h1>
-          <p className="tc-hero-lead">בדקו מחירים ב־KSP וב־AliExpress וקבלו הערכה של מסי היבוא לפני ההזמנה.</p>
-          <p className="tc-hero-cta">
-            <Link className="t-btn is-lime" href="/deals">לכל המוצרים<ArrowLeft size={18} aria-hidden="true"/></Link>
-            <Link className="t-btn is-ghost" href="/categories">לפי קטגוריה</Link>
-          </p>
-        </div>
-        <HeroCollage/>
-      </div>
-    </section>
+  return <PublicShell homeSearch><main id="main" className="dpb-main bl-home sr-home">
+    <HomeSearchHero />
     <Suspense fallback={<div className="bl-wrap tc-paths2" aria-hidden="true"/>}><HeroPaths data={data}/></Suspense>
-    <HomeFit><Suspense fallback={null}><HomeFitChips/></Suspense></HomeFit>
     <Suspense fallback={<p className="bl-wrap bl-empty-note" role="status">טוען מוצרים…</p>}>
       <HomeCatalog data={data} usdRate={usdRate} middle={middle}/>
     </Suspense>

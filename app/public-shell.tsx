@@ -33,13 +33,22 @@ export function Brand({ light = false }: { light?: boolean }) {
   );
 }
 
-export function PublicShell({ children }: { children: React.ReactNode }) {
+export function PublicShell({ children, homeSearch = false }: { children: React.ReactNode; homeSearch?: boolean }) {
   return (
     <div className="fp bl-shell">
       <a className="fp-skip" href="#main">
         דילוג לתוכן
       </a>
-      <div className="bl-topline">
+      {homeSearch ? <header className="bl-header fit-home-nav">
+        <nav className="bl-wrap bl-header-row" aria-label="ניווט ראשי">
+          <Link href="/deals">כל המוצרים</Link>
+          <Link href="/about">איך אנחנו עובדים</Link>
+          <details className="dp-mobile-menu bl-menu">
+            <summary aria-label="פתיחת תפריט"><Menu aria-hidden="true" /></summary>
+            <nav aria-label="ניווט נייד"><Suspense fallback={null}><NavLinks mobile /></Suspense></nav>
+          </details>
+        </nav>
+      </header> : <><div className="bl-topline">
         <div className="bl-wrap">
           <span>קונים בארץ או בחו״ל · מחיר שנבדק ומועד הבדיקה · הערכת מסי יבוא</span>
           <Link href="/about">
@@ -70,7 +79,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
             </nav>
           </details>
         </div>
-      </header>
+      </header></>}
       {children}
       <footer className="bl-footer">
         <div className="bl-wrap">

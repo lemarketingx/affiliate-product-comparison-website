@@ -11,6 +11,8 @@ import { siteOrigin } from "../../lib/site-url";
 import { FitBeacon, FitFinder, MissingModel } from "./finder";
 import { FitFaq, FitNote } from "./fit-ui";
 import { BadgeCheck, CircleHelp, CircleSlash } from "lucide-react";
+import { fitSearchOptions } from "../../lib/fit/model-search";
+import { resolveFitModel, searchFitModels } from "../../lib/fit/model-query";
 import "./fit.css";
 
 export const dynamic = "force-dynamic";
@@ -24,11 +26,14 @@ type SP = Record<string, string | string[] | undefined>;
 export default async function FitPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   // The finder is a plain GET form: a chosen model goes to its own page (one results page per model).
-  const picked = typeof sp.model === "string" ? modelByKey(sp.model) : null;
+  const query = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
+  const resolved = query ? resolveFitModel(fitSearchOptions, query) : null;
+  const picked = typeof sp.model === "string" ? modelByKey(sp.model) : resolved ? modelByKey(resolved.key) : null;
   if (picked) {
     const kind = typeof sp.kind === "string" && isKind(sp.kind) ? sp.kind : null;
     redirect(modelPath(picked) + (kind ? "?kind=" + kind : ""));
   }
+  const suggestions = query ? searchFitModels(fitSearchOptions, query).slice(0, 12) : [];
   const data = await getFitData();
   const cov = coverage(data.listings);
   const origin = siteOrigin();
@@ -43,6 +48,11 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
         faqJsonLd(GENERAL_FAQ),
       ]) }} />
       <FitBeacon event="view" />
+      {query && <section className="fit-links" aria-label="תוצאות חיפוש דגם">
+        <h2>{suggestions.length ? "בחרו את הדגם המדויק" : "לא נמצא דגם בשם הזה"}</h2>
+        {suggestions.length ? <ul>{suggestions.map(({ model }) => <li key={model.key}><Link href={"/fit/" + model.key}><bdi>{model.label}</bdi></Link></li>)}</ul>
+          : <p>בדקו את שם הדגם, בחרו אותו מהרשימה, או חזרו <Link href="/">לחיפוש בדף הבית</Link>.</p>}
+      </section>}
       <section className="fit-hero" aria-labelledby="fit-title">
         <div className="fit-hero-copy">
           <h1 id="fit-title">{FIT_TITLE}</h1>

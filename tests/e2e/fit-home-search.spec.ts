@@ -1,0 +1,26 @@
+import { test, expect } from "@playwright/test";
+
+test("one search above the fold on mobile, keyboard selection reaches the exact model", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.route("**/api/fit/event", (route) => route.fulfill({ status: 204 }));
+  await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
+  await page.goto("/");
+  const search = page.getByRole("combobox", { name: "דגם השואב" });
+  await expect(search).toBeInViewport();
+  await expect(page.getByRole("search")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "כל המוצרים", exact: true }).first()).toHaveAttribute("href", "/deals");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await search.fill("דרימי X40");
+  await expect(page.getByRole("option", { name: "Dreame X40 Ultra", exact: true })).toBeVisible();
+  await search.press("ArrowDown");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/fit\/dreame\/x40-ultra$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dreame X40 Ultra");
+});
+
+test("direct GET works without JavaScript, with an honest fallback for an unknown model", async ({ request }) => {
+  const response = await request.get("/fit?q=roborock+q10+s5%2B", { maxRedirects: 0 });
+  expect(response.status()).toBe(307);
+  expect(response.headers().location).toContain("/fit/roborock/q10-s5-plus");
+  expect(await (await request.get("/fit?q=not-a-supported-model")).text()).toContain("לא נמצא דגם בשם הזה");
+});

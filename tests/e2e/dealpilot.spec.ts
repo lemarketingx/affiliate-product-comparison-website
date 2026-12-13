@@ -4,14 +4,14 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   page,
 }) => {
   await page.goto("/");
-  // Copy changed with the multi-provider redesign (V2, 2026-12-02); one h1 is still required.
+  // The one primary action on the homepage is now searching by vacuum model.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("פחות לחפש.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מצאו אביזרים לפי דגם השואב");
   await expect(
     page.getByRole("link", { name: "מרכז שליטה", exact: true }),
   ).toHaveCount(0);
   await page
-    .getByRole("link", { name: "הכל", exact: true }) // V2 nav: הכל / קונים בישראל / קונים מחו״ל
+    .getByRole("link", { name: "כל המוצרים", exact: true })
     .first()
     .click();
   await expect(page).toHaveURL(/\/deals/);
@@ -181,8 +181,7 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
         page.getByRole("navigation", { name: "ניווט נייד" }),
       ).toBeVisible();
     }
-    // The hero is now the campaign carousel (a425f8f); the page keeps exactly one h1.
-    await expect(page.locator(".dpb-hero-shell")).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "דגם השואב" })).toBeInViewport();
     await expect(page.locator("main h1")).toHaveCount(1);
   });
 }
