@@ -11,18 +11,17 @@
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "playwright test",
     "lint": "eslint . --max-warnings 0",
-    "lint:tachles": "eslint app/start app/project app/check app/home app/design app/track-beacon.tsx \"app/admin/(private)/specs\" \"app/admin/(private)/tachles\" app/api/track app/api/admin/specs lib/tachles lib/preflight/product-types-extra.ts tests/e2e/start.spec.ts tests/e2e/project.spec.ts tests/e2e/check.spec.ts tests/e2e/check-store.spec.ts tests/e2e/home.spec.ts tests/e2e/design.spec.ts tests/e2e/admin-tachles.spec.ts"
+    "lint:tachles": "eslint app/start app/project app/check app/home app/design app/track-beacon.tsx \"app/admin/(private)/specs\" \"app/admin/(private)/tachles\" app/api/track app/api/admin/specs lib/tachles lib/preflight/product-types-extra.ts tests/e2e/start.spec.ts tests/e2e/project.spec.ts tests/e2e/check.spec.ts tests/e2e/check-store.spec.ts tests/e2e/home.spec.ts tests/e2e/design.spec.ts tests/e2e/admin-tachles.spec.ts",
+    "test:legacy": "node --experimental-strip-types --test legacy/mortgage-portal/tests/*.test.mjs"
   },
   "dependencies": {
-    "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
     "lucide-react": "1.31.0",
     "next": "16.4.6",
     "next-auth": "4.24.15",
     "react": "19.2.6",
     "react-dom": "19.2.6",
-    "server-only": "0.0.1",
-    "zod": "4.6.7"
+    "server-only": "0.0.1"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.15",
