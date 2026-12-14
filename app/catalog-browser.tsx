@@ -5,6 +5,7 @@ import { categories, liveCategorySlugs } from "../lib/dealpilot/categories";
 import { CATALOG_POLICY } from "../lib/aliexpress/catalog-build";
 import { filterCatalog, pageWindow, SORTS, viewHref, type ViewParams } from "../lib/aliexpress/catalog-view";
 import { ProductCard } from "./product-card";
+import { Illustration } from "./illustrations";
 import SortSelect from "./sort-select";
 import { IMPORT_TAX } from "../lib/preflight/import-tax";
 import { estimateImportTax, type UsdRate } from "../lib/preflight/tax-estimate";
@@ -175,7 +176,7 @@ export default function CatalogBrowser({
         </div>
       ) : (
         <div className="fp-empty">
-          <span><PackageSearch size={34} /></span>
+          <Illustration name="nomatch" />
           <h3>
             {!snapshot.available
               ? "קצת סבלנות, הגילוי בדרך."

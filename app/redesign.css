@@ -196,3 +196,7 @@ a.bl-cta { color: #fff; }
 .tc-listing-note a, .st-trust li a, main li > a[href$="disclosure"] { text-decoration: underline; text-underline-offset: 3px; }
 /* The card button is dark: its text must be light (older sheets forced dark text on it). */
 .bl-card .bl-card-action, .bl-card .bl-card-action:hover, .bl-card .bl-card-action:focus-visible { color: #fff !important; }
+/* Illustration set (app/illustrations.tsx): quiet, centred above an empty state's heading. */
+.rd-illu { display: block; margin: 0 auto 12px; max-width: 100%; height: auto; }
+.fit-empty > .rd-illu, .hm-empty > .rd-illu, .tc-empty > .rd-illu, .fp-empty > .rd-illu { margin-bottom: 8px; }
+@media (prefers-reduced-motion: no-preference) { .rd-illu { animation: rd-in 320ms var(--rd-ease, cubic-bezier(.23,1,.32,1)) both; } }

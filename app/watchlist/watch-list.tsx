@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Illustration } from "../illustrations";
 import { useEffect, useState } from "react";
 import { parseWatches, watchFeedPath, watchState, WATCH_STORAGE_KEY, type PriceObservation, type PriceWatch } from "../../lib/dealpilot/price-watch";
 import { formatShekels } from "../../lib/dealpilot/urls";
@@ -77,6 +78,7 @@ export function WatchList() {
 
   if (!watches) return <p role="status">טוען רשימת מעקב…</p>;
   if (!watches.length) return <div className="fp-calc">
+    <Illustration name="price" />
     <p role="status">{storageError ? "שמירת נתוני האתר חסומה בדפדפן." : "עדיין אין מוצרים במעקב. בחרו מוצר והגדירו לו יעד מחיר."}</p>
     <Link className="fp-btn" href="/deals">למציאת מוצרים</Link>
   </div>;

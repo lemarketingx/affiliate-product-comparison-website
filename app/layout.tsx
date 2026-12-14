@@ -29,7 +29,8 @@ const metadataBase: Metadata = {
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   robots: { index: true, follow: true },
-  verification: { google: "uHRr4qQiJ7sZvzp_X-cN0OzNIMyoXDHVKwsb_76xjdc" },
+  // TACHLES property only. Override with GOOGLE_SITE_VERIFICATION in Vercel when the property or domain changes; never a FINZO token.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || "uHRr4qQiJ7sZvzp_X-cN0OzNIMyoXDHVKwsb_76xjdc" },
 };
 
 export function generateMetadata(): Metadata {

@@ -1,5 +1,6 @@
 "use client";
 
+import { Illustration } from "../illustrations";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { withHandoff } from "../../lib/tachles/handoff";
@@ -101,7 +102,7 @@ export function HomeApp({ prefill = null }: { prefill?: { name: string; model: s
       </section>
 
       {items.length === 0 ? (
-        <section className="hm-card hm-empty"><h2>עוד אין כאן מוצרים</h2><p>הוסיפו מוצר ראשון, ונציג לו אחריות, תחזוקה וחלקים מתאימים. אפשר גם <Link href="/check">לבדוק מוצר לפני קנייה</Link> או <Link href="/start">לתכנן קנייה</Link>.</p></section>
+        <section className="hm-card hm-empty"><Illustration name="home" /><h2>עוד אין כאן מוצרים</h2><p>הוסיפו מוצר ראשון, ונציג לו אחריות, תחזוקה וחלקים מתאימים. אפשר גם <Link href="/check">לבדוק מוצר לפני קנייה</Link> או <Link href="/start">לתכנן קנייה</Link>.</p></section>
       ) : (<>
         {buy.length > 0 && <section className="hm-card" aria-labelledby="hm-buy"><h2 id="hm-buy">רשימת רכישה חוזרת</h2>
           <ul className="hm-list">{buy.map((r) => <li key={r.upkeep.id}><b>{r.upkeep.label}</b> · {r.itemName} · {STATE_LABEL[r.state]}{fitLinks[r.itemId] && <> · <Link href={withHandoff(fitLinks[r.itemId], { from: "home", ret: "/home" })}>לחלקים מתאימים</Link></>}</li>)}</ul></section>}

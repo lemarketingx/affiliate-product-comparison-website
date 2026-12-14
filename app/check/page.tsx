@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { PublicShell } from "../public-shell";
+import { Illustration } from "../illustrations";
 import { PriceHistoryChart } from "../price-history";
 import { getCatalog, type CatalogItem } from "../../lib/aliexpress/catalog";
 import { validAffiliateUrl } from "../../lib/aliexpress/catalog-build";
@@ -56,10 +57,10 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
   let body: React.ReactNode = null;
   if (product) body = await Report({ p: product, items, store: snapshot?.source === "store", h });
   else if (id) body = (
-    <section className="ck-card" aria-live="polite"><h2>המוצר אינו בקטלוג שלנו</h2>
+    <section className="ck-card" aria-live="polite"><Illustration name="price" /><h2>המוצר אינו בקטלוג שלנו</h2>
       <p>לא נמצא מוצר עם המזהה הזה, ולכן אין לנו היסטוריית מחיר לשפוט לפיה. אנחנו לא פונים לספק בכל בדיקה. נסו לחפש לפי שם או דגם.</p></section>);
   else if (q && !results.length) body = (
-    <section className="ck-card" aria-live="polite"><h2>לא מצאנו מוצר כזה בקטלוג</h2>
+    <section className="ck-card" aria-live="polite"><Illustration name="nomatch" /><h2>לא מצאנו מוצר כזה בקטלוג</h2>
       <p>נסו שם קצר יותר, דגם, או הדביקו קישור מוצר של AliExpress. אם המוצר לא בקטלוג אין לנו נתונים עליו, ואנחנו לא מנחשים.</p></section>);
   else if (results.length) body = (
     <section aria-labelledby="ck-res"><h2 id="ck-res" className="ck-h">בחרו את המוצר שהתכוונתם אליו</h2>

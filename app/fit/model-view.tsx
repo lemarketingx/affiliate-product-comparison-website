@@ -1,3 +1,4 @@
+import { Illustration } from "../illustrations";
 import { HandoffBar } from "../handoff-bar";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -104,6 +105,7 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
       <section aria-label="מוצרים מתאימים" className="fit-results">
         {results.length ? results.map((r, i) => <FitCard key={r.listing.store + r.listing.id} r={r} model={key} kind={kind} eager={i < 2} ret={returnPath} />)
           : data.available && <div className="fit-empty">
+            <Illustration name="fit" />
             <h2>עדיין אין כאן {k ? k.plural : "אביזרים"} שמתאימים ל־{name}</h2>
             <p>אנחנו מציגים רק מוצר שהמוכר או היצרן מציינים בו את הדגם המדויק, כדי שלא תקנו חלק שלא מתאים. {kind && c.total > 0 ? <Link href={modelPath(m)}>לכל האביזרים ל־{name}</Link> : "בדקו שהדגם נכון (המדבקה בתחתית הרובוט), או בחרו דגם קרוב מהרשימה למטה."}</p>
           </div>}

@@ -27,3 +27,10 @@
 
 ## מה לא נעשה
 לא חוברתי ל-Search Console (אין הרשאה), לא נשלח Sitemap, לא בוצע שינוי DNS ולא נעשתה פריסה.
+
+## עדכון 2026-12-14: נכס TACHLES בלבד
+- טוקן האימות שבקוד הוכנס לריפו הזה, והדומיין הקנוני שלו הוא של TACHLES. **אין לי דרך לאמת מול Google** שהטוקן שייך לנכס שלך. לכן אל תניח שהוא מאומת.
+- מעכשיו אפשר להחליף אותו בלי קוד: משתנה סביבה `GOOGLE_SITE_VERIFICATION` ב-Vercel (רק ערך הטוקן, בלי `google-site-verification=`). מצב Preview/Demo לא מוציא תג אימות בכלל.
+- **צעדים מדויקים:** 1. פתח https://search.google.com/search-console 2. בחר **Add property** > **URL prefix** והדבק את הכתובת הציבורית של תכל׳ס (לא של FINZO). 3. בחר **HTML tag**, העתק רק את ערך `content` מהתג. 4. ב-Vercel של פרויקט תכל׳ס (לא FINZO): Settings > Environment Variables > `GOOGLE_SITE_VERIFICATION` = הערך, לסביבת Production בלבד, ופרוס (דורש אישור שלך). 5. חזור ל-Search Console ולחץ **Verify**. 6. Sitemaps > `sitemap.xml`.
+- אם הנכס כבר מאומת עם הטוקן הקיים: אל תשנה כלום.
+- לעולם אל תשתמש בנכס, בטוקן או ברשומת DNS של FINZO.
