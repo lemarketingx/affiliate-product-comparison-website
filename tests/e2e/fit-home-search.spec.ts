@@ -91,6 +91,8 @@ test("live preview returns actual products from both stored catalogs before subm
     const preview = page.getByRole("listbox", { name: "תוצאות מקדימות לחיפוש" });
     await expect(preview.getByRole("option", { name: /חיפוש ישראל.*KSP/ })).toHaveAttribute("href", "/products/ksp/79221?via=search");
     await expect(page).toHaveURL(base + "/");
+    // Narrow the query: with other specs' imports in the shared fixture database "base" alone does not guarantee this row in 4 slots.
+    await field.fill("baseus היסטוריית");
     const ali = preview.getByRole("option", { name: /היסטוריית מחיר/ });
     await expect(ali).toHaveAttribute("href", "/products/1005000000888");
     await ali.tap();
