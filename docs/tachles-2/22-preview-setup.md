@@ -1,30 +1,32 @@
-# 22. Preview (demo): exact owner steps
+# 22. Preview: two modes, exact owner steps
 
-**Status:** the code is ready (demo mode, tested locally). The Vercel project itself could not be created from this session (Vercel MCP: 403 on create; `api.vercel.com` blocked; no CLI). Creating it takes about 3 minutes in the dashboard and costs nothing (Hobby).
+**Status (2026-12-14):** both modes are implemented and tested locally. The Vercel project itself could not be created from the session (MCP 403 on create; `api.vercel.com` blocked; no CLI). Vercel-runtime behaviour is therefore **NOT TESTED on Vercel** (see Risks). Dashboard creation takes ~3 minutes and costs nothing (Hobby).
 
-## What demo mode does (`DEALPILOT_DEMO_MODE=1`)
-- Visible banner on every page: "סביבת הדגמה … נתוני הדגמה סינתטיים".
-- `noindex, nofollow` in meta, `X-Robots-Tag` header (set at build time), `/robots.txt` = `Disallow: /`, no Search Console token.
-- Data comes from the in-repo synthetic fixtures (pglite + fixture provider), not from the production DB and not from AliExpress/KSP. No price shown is real.
+## Mode 1: DEMO PREVIEW (`DEALPILOT_DEMO_MODE=1`)
+For design, navigation, usability, customer flows, PROJECT / FIT / CHECK / HOME.
+- **Data layer:** in-process Postgres (pglite) built from this repo's own migrations and filled with synthetic rows (`lib/demo/seed.ts`). Every product title starts with "הדגמה ·"; images are inert placeholders (`/demo/*.svg`, "תמונת הדגמה"); links are `example.invalid`.
+- **Zero external services:** needs no Supabase, no OAuth, no secrets, no provider keys, nothing paid. `instrumentation.ts` refuses every outbound request (503 `DEMO_NO_NETWORK`).
+- **Safety (enforced in `proxy.ts`, tested in `tests/e2e/demo-preview.spec.ts`):** banner on every page; `noindex` meta + `X-Robots-Tag`; `robots.txt` = `Disallow: /`; no Search Console token; `/admin`, `/api/admin`, `/api/dealpilot`, `/api/cron` → 404; every non-GET request → 202 `{recorded:false}`; every `/go/*` purchase route returns a demo page instead of redirecting.
+- **Not shown as real:** no purchase, commission or fit is real. FIT matches are computed by the real deterministic matcher over synthetic titles: they demonstrate the flow, not compatibility.
+- **State:** ephemeral per serverless instance (resets on cold start). Fine for review; not for measurement.
+- **Build:** `npm run build:demo` (output `.next-demo`, used by e2e on port 3106). On Vercel the normal `npm run build` with the env var set is enough.
 
-## Steps (https://vercel.com/new)
-1. Import Git repository `lemarketingx/affiliate-product-comparison-website`. Project name: `tachles-preview`. Framework: Next.js. Root directory: `./`. Install: `npm ci`. Build: `npm run build`.
-2. **Do not** make `feature/tachles-2-discovery-mvp` the Production Branch (leave `main`; it will not be deployed because Ignored Build Step below). Settings → Git → Ignored Build Step: `[ "$VERCEL_GIT_COMMIT_REF" = "main" ] && exit 0 || exit 1` is optional; the safest is Settings → Git → disable Production deployments for `main` until approved.
-3. Settings → Deployment Protection → Vercel Authentication: **All Deployments**. No domain attached.
-4. Settings → Environment Variables (Preview and Production scope of this project only). Names and values (all fixture-only, no secret):
-   - `DEALPILOT_DEMO_MODE=1`
-   - `NODE_OPTIONS=--import ./tests/fixtures/provider.mjs --import ./tests/fixtures/store.mjs`
-   - `DEALPILOT_FIXTURE_SET=catalog`
-   - `DEALPILOT_SUPABASE_URL=https://fixture-only.supabase.co`
-   - `DEALPILOT_SUPABASE_SERVICE_ROLE_KEY=fixture-only-never-real`
-   - `ALIEXPRESS_APP_KEY=fixture-only-never-real`, `ALIEXPRESS_APP_SECRET=fixture-only-never-real`, `ALIEXPRESS_TRACKING_ID=dealpilot-qa`
-   - `DEALPILOT_FX_DISABLED=true`
-   - `CRON_SECRET` : any random string (only so cron routes fail closed; no crons are configured for Preview use)
-   - Never add real Supabase keys, GitHub OAuth secrets or the `mortgai` variables here.
-5. Deploy branch `feature/tachles-2-discovery-mvp`; open the preview URL (login via Vercel).
+## Mode 2: CATALOG PREVIEW (`DEALPILOT_PREVIEW_MODE=catalog`)
+For a future commercial check with the real catalog. **Do not point it at production before a permission review and owner approval.**
+- Reads through the normal `dp_*` functions, but `lib/catalog-store/server.ts` refuses every function outside `READ_ONLY_RPCS` (`PREVIEW_READ_ONLY`); clicks and views are not recorded; same `proxy.ts` protections as demo (no admin, no cron, no writes, noindex); banner "תצוגת קטלוג לבדיקה".
+- Needs: `DEALPILOT_SUPABASE_URL` + a **read-only** database role/key created for this purpose. The current service-role key bypasses RLS and could write if the guard were bypassed: the right setup is a dedicated read-only Postgres role (not created; needs approval). Until then do not connect this mode to the real project.
+- Affiliate `/go` redirects still work in this mode (real merchant links, not counted). Acceptable only for the owner's own checks.
+- Status: guard and tests done (`tests/preview-mode.test.mjs`); never run against a real database.
 
-## Known risks (not verified on Vercel)
-- pglite runs inside the serverless instance: each instance has its own state, so admin writes and click counts are not shared and reset on cold start. Fine for a demo, wrong for measurement.
-- `NODE_OPTIONS --import` of `.mjs` fixtures on Vercel's runtime is untested; if the build or first request fails, send me the build log.
-- Vercel `vercel.json` crons may be created for the project; remove them in the preview project (Settings → Cron Jobs → disable).
-- Admin needs GitHub OAuth; it will not work in the demo (no secrets). Admin screens remain NOT TESTED there.
+## Vercel steps (https://vercel.com/new)
+1. Import `lemarketingx/affiliate-product-comparison-website`. Name `tachles-preview`. Framework Next.js. Root `./`. Install `npm ci`. Build `npm run build`. Node 22+.
+2. Do not make `feature/tachles-2-discovery-mvp` the Production Branch. Settings → Git: disable production deployments for `main` until approved. Settings → Cron Jobs: disable.
+3. Settings → Deployment Protection → Vercel Authentication: **All Deployments**. No domain.
+4. Environment variables (Preview and Production scope of this project only), **DEMO**: `DEALPILOT_DEMO_MODE=1`. Nothing else is required. Never add real Supabase keys, GitHub OAuth secrets, AliExpress keys or the `mortgai` variables.
+5. Deploy the branch; open the URL (Vercel login required).
+
+## Risks (not verified on Vercel)
+- pglite runtime on Vercel: the build output traces `pglite.wasm`, `pglite.data` and the migration files (checked in the `.nft.json`), so it should run; first request builds the database (about 3-4 s locally). If it fails, send the function log.
+- Memory: pglite ~ 100–200 MB per instance; Hobby limit is 2 GB (fine).
+- `next.config.ts` sets `serverExternalPackages: ["@electric-sql/pglite"]` and `outputFileTracingIncludes` for the migrations; these apply to every build and are harmless without the flag.
+- If demo mode proves unstable on Vercel, a static fallback (read-only JSON snapshot) is the next step; it is not built.
