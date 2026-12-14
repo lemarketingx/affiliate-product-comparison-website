@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { kspTemplateCsv, KSP_MAX_INPUT_BYTES, type ImportResult } from "../../../../lib/providers/ksp/import";
+import { kspTemplateCsv, KSP_MAX_FILE_BYTES, planKspImport, type ImportResult } from "../../../../lib/providers/ksp/import";
 
 type Row = {
   id: string; name: string; brand: string | null; model: string | null; status: "draft" | "published" | "disabled";
@@ -42,31 +42,65 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
   const [result, setResult] = useState<Saved | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [progress, setProgress] = useState<{ done: number; total: number; failedAt: number | null; rows: number } | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [uinList, setUinList] = useState("");
   const listIds = [...new Set((uinList.match(/\d{4,12}/g) ?? []))].slice(0, 500);
   const [single, setSingle] = useState({ uin: "", name: "", brand: "", model: "", category: "", price: "", sale_price: "", url: "", description: "" });
 
-  async function run(step: "preview" | "import", input = text, fmt: string = format, m: Mode = mode) {
+  // Offers and price updates run in chunks of up to 500 rows (a file may hold 5,000). Each chunk is validated by the same parser as a
+  // single import; a failed chunk stops the run and the same button resumes from that chunk (writes are upserts, so a retry is safe).
+  async function run(step: "preview" | "import", input = text, fmt: string = format, m: Mode = mode, from = 0) {
     setBusy(true); setMessage("");
-    const action = m === "offers" ? step : m === "prices" ? "prices_" + step : "report_" + step;
+    const prefix = m === "offers" ? "" : m === "prices" ? "prices_" : "report_";
     try {
-      const data = (await post({ action, text: input, format: fmt, verifiedNow })) as Saved;
-      setResult(data);
+      if (m === "report") {
+        const data = (await post({ action: "report_" + step, text: input, format: fmt, verifiedNow })) as Saved;
+        setResult(data);
+        if (step === "import") { const s = data.saved ?? {}; setMessage(`נשמרו ${s.inserted ?? 0} הזמנות חדשות ו־${s.updated ?? 0} עדכונים. ${data.errors.length} שורות נפסלו.`); router.refresh(); }
+        return;
+      }
+      const plan = planKspImport(input);
+      if (plan.error) { setMessage(plan.error); return; }
+      const acc: Saved = from > 0 && result ? result : { items: [], errors: [], warnings: [], duplicates: [...plan.duplicates], rowsRead: 0, saved: { inserted: 0, updated: 0, not_found: [] } };
+      if (from === 0) acc.rowsRead = 0;
+      for (let i = from; i < plan.chunks.length; i++) {
+        setProgress({ done: i, total: plan.chunks.length, failedAt: null, rows: plan.rowsPlanned });
+        let data: Saved | null = null;
+        for (let attempt = 0; attempt < 2 && !data; attempt++) {
+          try { data = (await post({ action: prefix + step, text: plan.chunks[i], format: "json", verifiedNow })) as Saved; }
+          catch (e) { if (attempt === 1) { setProgress({ done: i, total: plan.chunks.length, failedAt: i, rows: plan.rowsPlanned }); setResult(acc); throw e; } }
+        }
+        if (!data) break;
+        acc.items.push(...data.items); acc.errors.push(...data.errors); acc.warnings.push(...data.warnings); acc.rowsRead += data.rowsRead;
+        if (step === "import" && data.saved) {
+          acc.saved = { inserted: (acc.saved?.inserted ?? 0) + (data.saved.inserted ?? 0), updated: (acc.saved?.updated ?? 0) + (data.saved.updated ?? 0),
+            not_found: [...(acc.saved?.not_found ?? []), ...(data.saved.not_found ?? [])] };
+        }
+      }
+      setProgress({ done: plan.chunks.length, total: plan.chunks.length, failedAt: null, rows: plan.rowsPlanned });
+      setResult({ ...acc });
       if (step === "import") {
-        const s = data.saved ?? {};
+        const s = acc.saved ?? {};
+        const dup = plan.duplicates.length ? ` ${plan.duplicates.length} UIN כפולים בקובץ דולגו.` : "";
         setMessage(m === "prices"
-          ? `עודכנו מחירים ל־${s.updated ?? 0} מוצרים.${s.not_found?.length ? ` לא נמצאו: ${s.not_found.join(", ")}.` : ""} ${data.errors.length} שורות נפסלו.`
-          : m === "report"
-            ? `נשמרו ${s.inserted ?? 0} הזמנות חדשות ו־${s.updated ?? 0} עדכונים. ${data.errors.length} שורות נפסלו.`
-            : `נשמרו ${s.inserted ?? 0} חדשים ו־${s.updated ?? 0} עדכונים (חדשים נשמרים כטיוטה). ${data.errors.length} שורות נפסלו.`);
+          ? `סיכום: עודכנו מחירים ל־${s.updated ?? 0} מוצרים, ${s.not_found?.length ?? 0} לא נמצאו, ${acc.errors.length} שורות נפסלו.${dup}`
+          : `סיכום: נשמרו ${s.inserted ?? 0} חדשים ו־${s.updated ?? 0} עדכונים (חדשים נשמרים כטיוטה), ${acc.errors.length} שורות נפסלו, ${acc.warnings.length} אזהרות.${dup}`);
         router.refresh();
       }
     } catch (e) {
-      setMessage("הפעולה נכשלה: " + (e instanceof Error ? e.message : "שגיאה"));
+      setMessage("הפעולה נכשלה: " + (e instanceof Error ? e.message : "שגיאה") + ". ניתן להמשיך מהמקטע שנכשל; מה שנשמר עד כה נשמר.");
     } finally {
       setBusy(false);
     }
+  }
+
+  function errorsCsv() {
+    if (!result) return;
+    const lines = ["row,field,message", ...result.errors.map((e) => [e.row, e.field, e.message].map((c) => '"' + String(c).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"').join(","))];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "ksp-import-errors.csv"; a.click(); URL.revokeObjectURL(a.href);
   }
 
   async function status(next: Row["status"], ids: string[] = selected) {
@@ -91,8 +125,8 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
       setMessage("קובץ Excel: סמנו את הטבלה ב־Excel, העתיקו (Ctrl+C) והדביקו בתיבה. ניתוח xlsx ישיר לא נתמך כדי לא להוסיף ספרייה חיצונית.");
       return;
     }
-    if (file.size > KSP_MAX_INPUT_BYTES) {
-      setMessage("הקובץ גדול מ־1MB. פצלו אותו.");
+    if (file.size > KSP_MAX_FILE_BYTES) {
+      setMessage("הקובץ גדול מ־8MB. פצלו אותו.");
       return;
     }
     setText(await file.text());
@@ -124,7 +158,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
             <button key={m} type="button" role="radio" aria-checked={mode === m} className={"btn " + (mode === m ? "btn-primary" : "btn-light")} onClick={() => { setMode(m); setResult(null); setMessage(""); }}>{MODES[m].label}</button>
           ))}
         </div>
-        <p>העתיקו את הטבלה מממשק השותפים של KSP (או מ־Excel) והדביקו כאן, או העלו CSV או JSON. {MODES[mode].help}</p>
+        <p>העתיקו את הטבלה מממשק השותפים של KSP (או מ־Excel) והדביקו כאן, או העלו CSV או JSON. קובץ עד 5,000 שורות נחתך אוטומטית למקטעים של עד 500 שורות, עם התקדמות ואפשרות להמשיך אחרי תקלה. {MODES[mode].help}</p>
         <div className="dp-row" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 10 }}>
           <label>מקור:{" "}
             <select value={format} onChange={(e) => setFormat(e.target.value as typeof format)}>
@@ -142,9 +176,12 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
           <button type="button" className="btn btn-light" disabled={busy || !text.trim()} onClick={() => run("preview")}>תצוגה מקדימה</button>
           <button type="button" className="btn btn-primary" disabled={busy || !enabled || !result || result.items.length === 0} onClick={() => run("import")}>שמירה ({result?.items.length ?? 0})</button>
         </div>
+        {progress && <p role="status" aria-live="polite">{progress.failedAt === null ? `מקטע ${Math.min(progress.done + (progress.done < progress.total ? 1 : 0), progress.total)} מתוך ${progress.total}` : `נעצר במקטע ${progress.failedAt + 1} מתוך ${progress.total}`} · {progress.rows} שורות לעיבוד
+          {progress.failedAt !== null && <> <button type="button" className="btn btn-light" disabled={busy} onClick={() => run("import", text, format, mode, progress.failedAt ?? 0)}>המשך מהמקטע שנכשל</button></>}</p>}
         {message && <p role="status">{message}</p>}
         {result && (
           <div>
+            {result.errors.length > 0 && <button type="button" className="btn btn-light" onClick={errorsCsv}>הורדת דוח שגיאות (CSV)</button>}
             <p>נקראו {result.rowsRead} שורות · תקינות {result.items.length} · נפסלו {result.errors.length} · כפולות {result.duplicates.length} · אזהרות {result.warnings.length}</p>
             {result.errors.length > 0 && <details open><summary>שגיאות</summary><ul>{result.errors.slice(0, 100).map((e, i) => <li key={i}>שורה {e.row} · {e.field}: {e.message}</li>)}</ul></details>}
             {result.warnings.length > 0 && <details><summary>אזהרות</summary><ul>{result.warnings.slice(0, 100).map((e, i) => <li key={i}>שורה {e.row} · {e.field}: {e.message}</li>)}</ul></details>}
