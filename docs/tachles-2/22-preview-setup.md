@@ -30,3 +30,16 @@ For a future commercial check with the real catalog. **Do not point it at produc
 - Memory: pglite ~ 100–200 MB per instance; Hobby limit is 2 GB (fine).
 - `next.config.ts` sets `serverExternalPackages: ["@electric-sql/pglite"]` and `outputFileTracingIncludes` for the migrations; these apply to every build and are harmless without the flag.
 - If demo mode proves unstable on Vercel, a static fallback (read-only JSON snapshot) is the next step; it is not built.
+
+## Alternative that needs no Git import (Vercel CLI, preview only)
+Use when the Vercel import screen insists on `main`. Nothing is merged, nothing goes to production, no production database, no cost beyond the free plan. It deploys a copy of the branch's files, so the Git integration and the repo's default branch are not involved.
+
+```bash
+npm i -g vercel && vercel login
+git clone --branch feature/tachles-2-discovery-mvp --single-branch https://github.com/lemarketingx/affiliate-product-comparison-website.git src
+mkdir tachles-preview && git -C src archive HEAD | tar -x -C tachles-preview && cd tachles-preview
+node -e "const f='vercel.json',j=JSON.parse(require('fs').readFileSync(f));delete j.crons;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+vercel link --yes --project tachles-preview
+vercel deploy --build-env DEALPILOT_DEMO_MODE=1 --env DEALPILOT_DEMO_MODE=1
+```
+`vercel deploy` without `--prod` is always a Preview. The copy has no `.git`, so `vercel link` cannot connect a repository. Crons are removed from the copy only. Leave Deployment Protection on (default): only your Vercel account can open the URL. Checked locally: the demo build starts and serves `/`, `/search`, `/fit`, `/check`, `/home`, `/start`, `/project/*` with only `DEALPILOT_DEMO_MODE=1` set (admin answers 404). NOT checked: pglite on Vercel serverless; if a page returns 500, read the function log (Vercel > Deployment > Logs) and report it.
