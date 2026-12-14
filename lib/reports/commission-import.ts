@@ -4,13 +4,13 @@
 
 export type ReportStatus = "pending" | "paid" | "canceled";
 export type ReportProvider = "ksp" | "aliexpress";
-export type Field = "order_id" | "ordered_at" | "status" | "commission" | "order_amount" | "currency" | "tracking_param" | "item_name";
+export type Field = "order_id" | "product_id" | "ordered_at" | "status" | "commission" | "order_amount" | "currency" | "tracking_param" | "item_name";
 export type Mapping = Partial<Record<Field, number>>;
 
 export type ReportRow = {
   provider: ReportProvider; order_id: string; ordered_at: string | null; status: ReportStatus;
   commission: number | null; order_amount: number | null; currency: "ILS" | "USD";
-  tracking_param: string | null; item_name: string | null;
+  tracking_param: string | null; item_name: string | null; product_id: string | null;
 };
 export type RowIssue = { line: number; code: string; message: string };
 export type Preview = {
@@ -45,6 +45,7 @@ const ALIASES: Record<Field, string[]> = {
   commission: ["commission", "עמלה", "סכוםעמלה", "commissionamount", "estimatedcommission", "paidcommission"],
   order_amount: ["orderamount", "amount", "סכוםהזמנה", "סכום", "total", "ordertotal", "salesamount"],
   currency: ["currency", "מטבע"],
+  product_id: ["productid", "itemid", "מזההמוצר", "מוצר_id", "מקט", "uin", "itemnumber", "productcode"],
   tracking_param: ["trackingid", "trackingparam", "tracking", "subid", "מזההמעקב", "clickid", "aff_sub"],
   item_name: ["itemname", "product", "productname", "שםמוצר", "מוצר", "title"],
 };
@@ -84,6 +85,8 @@ export function parseStatus(raw: string | undefined): ReportStatus | null {
 export function parseDate(raw: string | undefined): string | null {
   const s = (raw ?? "").trim();
   if (!s) return null;
+  // Excel serial day numbers (1900 system), plausible years 2000-2064 only.
+  if (/^\d{5}(\.\d+)?$/.test(s) && Number(s) >= 36526 && Number(s) < 60000) return new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * 86_400_000).toISOString();
   const he = s.match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{4})(?:\s+(\d{1,2}):(\d{2}))?$/);
   const d = he ? new Date(Date.UTC(+he[3], +he[2] - 1, +he[1], +(he[4] ?? 0), +(he[5] ?? 0)))
     : /^\d{4}-\d{2}-\d{2}/.test(s) ? new Date(s.length === 10 ? s + "T00:00:00Z" : s) : null;
@@ -126,7 +129,7 @@ export function buildPreview(table: string[][], mapping: Mapping, opt: ImportOpt
     if (seen.has(id)) { dup++; issues.push({ line, code: "duplicate", message: `הזמנה ${id} מופיעה גם בשורה ${seen.get(id)}: נשמרת השורה האחרונה.` }); const k = rows.findIndex((x) => x.order_id === id); rows.splice(k, 1); }
     seen.set(id, line);
     rows.push({ provider: opt.provider, order_id: id, ordered_at: date, status, commission: commission === null ? null : Math.abs(commission), order_amount: amount,
-      currency, tracking_param: (cell(r, "tracking_param") ?? "").trim().slice(0, 120) || null, item_name: (cell(r, "item_name") ?? "").trim().slice(0, 200) || null });
+      currency, product_id: /^\d{4,24}$/.test((cell(r, "product_id") ?? "").trim()) ? (cell(r, "product_id") ?? "").trim() : null, tracking_param: (cell(r, "tracking_param") ?? "").trim().slice(0, 120) || null, item_name: (cell(r, "item_name") ?? "").trim().slice(0, 200) || null });
   });
   const totals: Preview["totals"] = {};
   for (const r of rows) { const t = (totals[r.currency] ??= { pending: 0, paid: 0, canceled: 0 }); t[r.status] = Math.round((t[r.status] + (r.commission ?? 0)) * 100) / 100; }

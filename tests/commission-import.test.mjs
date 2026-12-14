@@ -56,3 +56,25 @@ test("rows already stored are updates, not new revenue", () => {
   const s = splitAgainstStored(p.rows, new Set(["A100"]));
   assert.equal(s.updated.length, 1); assert.equal(s.created.length, 2);
 });
+
+import { readFileSync } from "node:fs";
+import { readXlsx, XlsxError } from "../lib/reports/xlsx-read.ts";
+
+test("xlsx: first sheet is read, shared strings, numbers and Excel serial dates become a preview", () => {
+  const table = readXlsx(readFileSync(new URL("./fixtures/commissions.xlsx", import.meta.url)));
+  assert.equal(table.length, 4);
+  assert.deepEqual(table[0], ["Order ID", "Order Date", "Status", "Commission", "Currency", "Product ID", "Order Amount"]);
+  const m = suggestMapping(table[0]);
+  assert.equal(m.product_id, 5);
+  const p = buildPreview(table, m, { provider: "aliexpress", now: new Date("2026-12-14T00:00:00Z") });
+  assert.equal(p.rows.length, 3, JSON.stringify(p.issues));
+  assert.equal(p.rows[0].ordered_at.slice(0, 10), "2025-12-09");
+  assert.deepEqual(p.rows.map((r) => r.status), ["paid", "canceled", "pending"]);
+  assert.deepEqual(p.rows.map((r) => r.product_id), ["1005000000001", "1005000000002", null]);
+  assert.deepEqual(p.totals.USD, { pending: 3.1, paid: 2.5, canceled: 1.2 });
+});
+test("xlsx: garbage, truncated files and oversize files are refused with a code, never a crash", () => {
+  for (const bad of [Buffer.from("not a zip"), Buffer.alloc(0), readFileSync(new URL("./fixtures/commissions.xlsx", import.meta.url)).subarray(0, 200)])
+    assert.throws(() => readXlsx(bad), (e) => e instanceof XlsxError);
+  assert.throws(() => readXlsx(Buffer.alloc(5_000_001)), (e) => e instanceof XlsxError && e.code === "TOO_LARGE");
+});
