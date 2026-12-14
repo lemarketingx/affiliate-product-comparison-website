@@ -12,8 +12,10 @@ import "./atelier.css";
 import "./ds.css";
 import "./redesign.css";
 import { CardSpotlight } from "./card-spotlight";
+import { DemoBanner } from "./demo-banner";
+import { demoMode } from "../lib/demo-mode";
 
-export const metadata: Metadata = {
+const metadataBase: Metadata = {
   title: "תכל׳ס | קונים בישראל או מחו״ל, בודקים מחיר לפני שקונים",
   description:
     "מוצרים מחנויות בישראל (KSP) ומחו״ל (AliExpress) במקום אחד: מחיר מהחנות עם מועד העדכון, והערכת מסי יבוא כשקונים מחו״ל. המחיר הסופי נקבע בקופה.",
@@ -30,6 +32,12 @@ export const metadata: Metadata = {
   verification: { google: "uHRr4qQiJ7sZvzp_X-cN0OzNIMyoXDHVKwsb_76xjdc" },
 };
 
+export function generateMetadata(): Metadata {
+  // Preview/demo environments are never indexed and carry no Search Console token.
+  if (demoMode()) return { ...metadataBase, robots: { index: false, follow: false }, verification: undefined };
+  return metadataBase;
+}
+
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -40,7 +48,7 @@ export default function RootLayout({
         {/* The page h1 is the LCP element: fetch its bold Hebrew face with the HTML, not after the CSS. */}
         <link rel="preload" href="/fonts/heebo/heebo-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
-      <body>{children}<CardSpotlight /><ConsentBasedAnalytics /></body>
+      <body><DemoBanner />{children}<CardSpotlight /><ConsentBasedAnalytics /></body>
     </html>
   );
 }
