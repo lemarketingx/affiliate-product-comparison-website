@@ -1,0 +1,11 @@
+{
+  "name": "tachles-demo-preview",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "// purpose": "Browser-only DEMO preview in GitHub Codespaces (no install on the owner's computer). Synthetic data, no secrets, no production database.",
+  "containerEnv": { "DEALPILOT_DEMO_MODE": "1", "DEALPILOT_DIST_DIR": ".next-demo", "NEXT_TELEMETRY_DISABLED": "1" },
+  "postCreateCommand": "npm ci && npm run build:demo",
+  "postStartCommand": "nohup npm run start:demo -- --port 3000 > /tmp/demo.log 2>&1 &",
+  "forwardPorts": [3000],
+  "portsAttributes": { "3000": { "label": "TACHLES demo", "visibility": "private", "onAutoForward": "openBrowser" } },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" }
+}

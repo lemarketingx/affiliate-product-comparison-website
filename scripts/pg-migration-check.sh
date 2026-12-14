@@ -15,6 +15,15 @@ psql -v ON_ERROR_STOP=1 -d $DB -f supabase/tests/commission_imports.pgtest.sql
 echo "rollback check"; psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/rollbacks/20261213120000_tachles_specs_events.down.sql
 psql -v ON_ERROR_STOP=1 -d $DB -tAc "select count(*) from pg_class where relname in ('dp_product_specs','dp_spec_changes','dp_project_events')" | grep -qx 0 && echo "ROLLBACK OK: tables removed"
 psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/migrations/20261213120000_tachles_specs_events.sql && echo "RE-APPLY OK (idempotent after rollback)"
-psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/rollbacks/20261214120000_commission_imports.down.sql && psql -d $DB -tAc "select count(*) from pg_class where relname like 'dp_commission%'" | grep -qx 0 && echo "COMMISSION ROLLBACK OK"
+C0=$(psql -d $DB -tAc "select (select count(*) from dp_commissions)||','||(select count(*) from dp_commission_imports)||','||(select count(*) from dp_commission_events)")
+[ "$C0" != "0,0,0" ] || { echo "commission fixture rows missing before rollback"; exit 1; }
+psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/rollbacks/20261214120000_commission_imports.down.sql && psql -d $DB -tAc "select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname like 'dp_commission%'" | grep -qx 0 && echo "COMMISSION ROLLBACK OK (tables left public)"
+C1=$(psql -d $DB -tAc "select (select count(*) from dp_archive.dp_commissions)||','||(select count(*) from dp_archive.dp_commission_imports)||','||(select count(*) from dp_archive.dp_commission_events)")
+[ "$C0" = "$C1" ] && echo "COMMISSION DATA PRESERVED IN dp_archive ($C1)" || { echo "COMMISSION DATA LOST: $C0 vs $C1"; exit 1; }
+psql -d $DB -tAc "select has_schema_privilege('anon','dp_archive','usage')" | grep -qx f && echo "ARCHIVE NOT REACHABLE BY anon"
 psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/migrations/20261214120000_commission_imports.sql && echo "COMMISSION RE-APPLY OK"
+psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/rollbacks/20261214120000_commission_imports.restore.sql
+psql -v ON_ERROR_STOP=1 -d $DB -q -f supabase/rollbacks/20261214120000_commission_imports.restore.sql
+C2=$(psql -d $DB -tAc "select (select count(*) from dp_commissions)||','||(select count(*) from dp_commission_imports)||','||(select count(*) from dp_commission_events)")
+[ "$C0" = "$C2" ] && echo "COMMISSION RESTORE OK, twice, no duplicates ($C2)" || { echo "COMMISSION RESTORE MISMATCH: $C0 vs $C2"; exit 1; }
 psql -d postgres -qc "drop database $DB"

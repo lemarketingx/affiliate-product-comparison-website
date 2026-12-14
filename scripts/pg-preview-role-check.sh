@@ -14,6 +14,7 @@ for f in supabase/migrations/*.sql; do psql -v ON_ERROR_STOP=1 -d $DB -q -f "$f"
 psql -v ON_ERROR_STOP=1 -d $DB -q -f $P/01-role.sql
 psql -v ON_ERROR_STOP=1 -d $DB -q -f $P/01-role.sql && echo "RE-APPLY OK (idempotent)"
 psql -v ON_ERROR_STOP=1 -d $DB -f $P/02-permission-tests.sql
+PGHOST=127.0.0.1 PREVIEW_DB=$DB node scripts/pg-preview-app-check.mjs
 psql -v ON_ERROR_STOP=1 -d $DB -q -f $P/99-rollback.sql
 psql -v ON_ERROR_STOP=1 -d $DB -tAc "select count(*) from pg_roles where rolname='dp_preview_ro'" | grep -qx 0 && echo "ROLLBACK OK: role removed"
 psql -v ON_ERROR_STOP=1 -d $DB -q -f $P/01-role.sql && echo "RE-APPLY AFTER ROLLBACK OK"
