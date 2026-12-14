@@ -655,3 +655,21 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Home: search hero → model browser → four engine cards (`app/home-engines.tsx`: plan / check / FIT / home) → principles strip (price from provider with update time, verified match with source, clicks ≠ purchases, link to /disclosure). No numbers or claims added.
 - Contrast fixes: PROJECT "הבינו אותי" and FIT "בואו נראה מה מתאים" were dark/low-contrast because `.fp button { color: inherit }` out-ranked single-class button rules; restated with higher specificity.
 - Verified: typecheck, lint 0/0, unit 327/327, build, full Playwright 146/146; screenshots 320/390/768/1440/1920 with no horizontal overflow (only console errors: provider image hosts blocked by sandbox proxy).
+
+## 2026-12-14 · TACHLES 2.0: final gate on commit 5da54d8 (branch feature/tachles-2-discovery-mvp)
+Gate results (one commit, all rerun after the last code change):
+- typecheck clean; `npm run lint` 0 warnings; unit 367/367; production build and demo build (`build:demo`) OK.
+- Playwright full suite 178/178 (includes demo-preview 7, hand-off 4, admin-commissions 3, axe 18, mobile/RTL 320-1920 checks).
+- Real PostgreSQL 16: all migrations, RLS/permission tests, rollback + re-apply for specs/events and commission imports: ALL CHECKS PASSED.
+- axe-core (WCAG 2.0/2.1 A+AA): no serious/critical on 9 pages x 2 widths after fixes (in-text link underline, discount badge and card button contrast).
+
+Delivered this round: MONA record-only docs; demo/catalog preview modes; engine hand-off; ten templates behind a readiness gate; commission import (test env only); per-result search relevance; 20-scenario report (not commercially verified); intent routing fixes.
+
+Backlog / open (owner or access needed):
+- Vercel Preview project creation (blocked 403) - doc 22 steps.
+- May Financial repo creation (blocked 403) - export bundle + SEPARATION.md on `feature/tachles-repository-isolation`.
+- Apply commission migration `20261214120000` to production: needs approval.
+- Dedicated read-only DB role for CATALOG PREVIEW: needs approval.
+- Real prices/images/links and commercial scenario verification: no provider access here.
+- Original illustration system; visual redesign of admin, watchlist, compare pages; manual screen-reader test; pglite demo on Vercel serverless untested.
+- Search Console token verification (doc 16/19).
