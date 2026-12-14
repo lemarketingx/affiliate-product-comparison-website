@@ -1,0 +1,21 @@
+-- RECORD ONLY. Already applied in production (version 20261119081955). Do not run.
+create schema if not exists mona_private;
+do $role$
+begin
+  if not exists (select 1 from pg_roles where rolname = 'mona_dealpilot_ro') then
+    create role mona_dealpilot_ro login noinherit nosuperuser nocreatedb nocreaterole noreplication password null;
+  end if;
+end $role$;
+create or replace function mona_private.dealpilot_click_summary()
+returns table(tracked_clicks_total integer, tracked_clicks_30d integer, clicked_products_30d integer)
+language sql stable security definer set search_path = ''
+as $fn$
+select count(*)::integer,
+       count(*) filter (where created_at >= now() - interval '30 days')::integer,
+       count(distinct product_id) filter (where created_at >= now() - interval '30 days')::integer
+from public.dp_click_events;
+$fn$;
+revoke all on schema mona_private from public, anon, authenticated;
+revoke all on function mona_private.dealpilot_click_summary() from public, anon, authenticated;
+grant usage on schema mona_private to mona_dealpilot_ro;
+grant execute on function mona_private.dealpilot_click_summary() to mona_dealpilot_ro;

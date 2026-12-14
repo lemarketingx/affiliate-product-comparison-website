@@ -19,4 +19,4 @@
 - The repo's agent folders are atlas, nexus, pixel, qa, sentinel, turbo, vega; ORION/NOVA/MONA/SPARK appear only as the stopped n8n job and in AGENTS.md. Naming differs from the team list in the brief; not a problem, but worth aligning.
 - The same schema also contains FINZO functions in the **FINZO** database (`finzo_business_summary`, `may_pipeline_summary`); they are not in the TACHLES database, as verified (only the two click functions exist here).
 - Risks: (1) a login role exists on the TACHLES database; its password is a secret in the LEA-AI-TEAM Actions secrets (`LEA_DEALPILOT_RO_DB_URL`), never in this repo. (2) The migrations are unversioned here: a rebuilt database would lose the schema and the daily report would fail silently.
-- Recommended (needs approval, not done): add the three migrations to `supabase/migrations` as idempotent files marked "already applied in production", plus a test that the role has no table SELECT.
+- Done 2026-12-14 (owner approved): the SQL is recorded under `docs/recorded-migrations/mona/` (record only, `.sql.txt`, guarded by a test). Nothing was run.
