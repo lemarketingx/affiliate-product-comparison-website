@@ -1,0 +1,29 @@
+{
+  "name": "may-finance-partner-portal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "May Financial partner / referral portal (code exported from the TACHLES repository's legacy folder)",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/ssr": "*",
+    "@supabase/supabase-js": "2.119.0",
+    "lucide-react": "1.31.0",
+    "next": "16.4.6",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "server-only": "0.0.1",
+    "zod": "*"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.15",
+    "@types/node": "22.19.19",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}
