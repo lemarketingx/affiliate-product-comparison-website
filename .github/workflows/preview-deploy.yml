@@ -7,7 +7,7 @@
 #   * Runs only for refs/heads/feature/tachles-2-discovery-mvp (job `if`, and again inside scripts/preview-guard.mjs).
 #   * scripts/preview-guard.mjs runs BEFORE any upload: token belongs to VERCEL_EXPECTED_SCOPE, the project is ours (env marker),
 #     has no Git link and no other environment variables (no secrets, no production DB), and Vercel Authentication covers previews.
-#   * `vercel deploy --target=preview` (never --prod); the deployment is read back and refused if its target is production.
+#   * `vercel deploy --environment=preview` (never --prod); the deployment is read back and refused if its target is production.
 #   * crons deleted from the uploaded copy; only DEALPILOT_DEMO_MODE=1 is passed; `vercel pull` is never used.
 # Needs: secret VERCEL_TOKEN, repository variable VERCEL_EXPECTED_SCOPE (your Vercel username or team slug).
 name: preview-deploy
@@ -85,7 +85,7 @@ jobs:
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          URL=$(vercel deploy --yes --target=preview --build-env DEALPILOT_DEMO_MODE=1 --env DEALPILOT_DEMO_MODE=1 | tail -n1)
+          URL=$(vercel deploy --yes --environment=preview --build-env DEALPILOT_DEMO_MODE=1 --env DEALPILOT_DEMO_MODE=1 | tail -n1)
           case "$URL" in https://*.vercel.app) ;; *) echo "::error::unexpected deploy output"; exit 1;; esac
           echo "url=${URL}" >> "$GITHUB_OUTPUT"
       - name: Read the deployment back; refuse if it is production

@@ -33,3 +33,19 @@
 1. Vercel → Account Settings → Tokens → ליד `tachles-preview` לחץ Delete (הטוקן נפסל מיד).
 2. GitHub → Settings → Secrets and variables → Actions → `VERCEL_TOKEN` → Remove.
 3. אם יש חשד לחשיפה: בצע את שניהם מיד, ובדוק ב-Vercel → Activity שאין פריסות או פרויקטים שלא יצרת.
+
+## אימות מול תיעוד Vercel הרשמי ומול ה-CLI המקובע (2026-12-14)
+| פריט | תוצאה |
+|---|---|
+| `POST /v11/projects` עם `ssoProtection` | מופיע בתיעוד הרשמי (דוגמת multi-project platforms משתמשת ב-`ssoProtection` ביצירת פרויקט) ✔ |
+| `/v13/deployments` | קיים בתיעוד ✔ |
+| ערכי `ssoProtection.deploymentType` | `all`, `preview`, `prod_deployment_urls_and_all_previews`, `all_except_custom_domains` — **לא אומת חי** מול חשבון; ה-guard בודק את הערך שחוזר ונכשל אם אינו מכסה previews |
+| דגל פריסה | **תוקן:** `--target=preview` לא קיים ב-CLI 69.1.0. הפקודה הרשמית `--environment preview`. אומת מול `vercel@69.1.0` שהותקן (גרסה קיימת ב-npm, גם `latest`): `--environment`, `--build-env`, `--env`, `--yes` מופיעים בעזרה |
+| פריסה ראשונה לפרויקט חדש | התיעוד: דרך ה-API הפריסה הראשונה היא production. הפרויקט מבודד ומוגן והנתונים סינתטיים, אבל ה-guard עלול לדחות את הריצה הראשונה (`target=production`); במקרה כזה להריץ שוב — הריצה השנייה היא preview. לא אומת חי |
+| בידוד | שם פרויקט נדחה אם מכיל finzo/mortgai/kesher/mortgage; ללא Git link; scope חייב להתאים ל-`VERCEL_EXPECTED_SCOPE`; אין `vercel pull`; אין משתני סביבה זולת סימון הפרויקט ו-DEMO_MODE |
+
+## הגדרה קצרה (בדפדפן בלבד)
+1. Vercel → Account Settings → Tokens → Create. Scope: ה-team/חשבון שלך בלבד, תפוגה 30 יום. העתק פעם אחת.
+2. GitHub → ריפו → Settings → Secrets and variables → Actions: Secret בשם `VERCEL_TOKEN` (הדבק), ו-Variable בשם `VERCEL_EXPECTED_SCOPE` (ה-slug של ה-team/חשבון Vercel שלך, כפי שמופיע ב-URL).
+3. Actions → "Preview deploy" → Run workflow על הענף `feature/tachles-2-discovery-mvp`.
+4. ביטול: Vercel → Tokens → Delete; ב-GitHub למחוק את ה-secret.
