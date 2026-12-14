@@ -33,7 +33,7 @@
 .dp-offer-card .bl-card-media{position:relative}
 .dp-offer-card .bl-card-body{display:flex;flex-direction:column;gap:8px}
 .dp-offer-card h3{min-height:2.8em}
-.tc-off{position:absolute;inset-block-start:10px;inset-inline-start:10px;background:var(--t-promo);color:var(--t-green-950);font:800 13px/1 var(--t-font);font-variant-numeric:tabular-nums;padding:6px 8px;border-radius:8px;letter-spacing:-.01em}
+.tc-off{position:absolute;inset-block-start:10px;inset-inline-start:10px;background:var(--t-promo);color:#fff;font:800 13px/1 var(--t-font);font-variant-numeric:tabular-nums;padding:6px 8px;border-radius:8px;letter-spacing:-.01em}
 .tc-offer-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;border-top:1px dashed var(--bl-line);padding-top:10px;margin-top:auto}
 .tc-offer-price strong{font:800 22px/1 var(--t-font);letter-spacing:-.01em;color:var(--t-green);font-variant-numeric:tabular-nums}
 .tc-offer-price s{font:500 14px/1 var(--bl-mono);color:var(--bl-muted);font-variant-numeric:tabular-nums}

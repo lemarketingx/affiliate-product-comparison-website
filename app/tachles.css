@@ -216,7 +216,7 @@ a.bl-more:hover { color: var(--t-on-dark); }
 .bl-card .bl-card-foot a.tc-buy, .bl-card .bl-card-foot a.tc-buy:hover, .bl-card .bl-card-foot a.tc-buy:visited { color: var(--t-on-dark); }
 
 /* Discount badge: the one place orange appears, with dark text (6.3:1). */
-.tc-off { background: var(--t-promo); color: var(--t-green-950); font-weight: 800; }
+.tc-off { background: var(--t-promo); color: #fff; font-weight: 800; }
 
 /* Market switch and market tags. */
 .tc-market-switch a { border-color: var(--t-line-strong); color: var(--t-green); }

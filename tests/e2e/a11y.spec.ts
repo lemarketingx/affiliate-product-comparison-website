@@ -19,7 +19,7 @@ for (const viewport of [{ w: 1280, h: 900 }, { w: 390, h: 844 }]) {
       const result = await page.evaluate(async () => {
         // @ts-expect-error axe is injected above
         const r = await window.axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] });
-        return r.violations.map((v: { id: string; impact: string; nodes: { target: unknown[] }[] }) => ({ id: v.id, impact: v.impact, n: v.nodes.length, sample: v.nodes[0]?.target }));
+        return r.violations.map((v: { id: string; impact: string; nodes: { target: unknown[] }[] }) => ({ id: v.id, impact: v.impact, n: v.nodes.length, sample: v.nodes[0]?.target, why: (v.nodes[0] as unknown as { any: { data: unknown }[] }).any?.[0]?.data }));
       });
       const serious = result.filter((v: { impact: string }) => v.impact === "serious" || v.impact === "critical");
       if (result.length) console.log(path, viewport.w, JSON.stringify(result));
