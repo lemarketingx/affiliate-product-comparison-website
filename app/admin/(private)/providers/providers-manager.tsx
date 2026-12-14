@@ -62,8 +62,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
       }
       const plan = planKspImport(input);
       if (plan.error) { setMessage(plan.error); return; }
-      const acc: Saved = from > 0 && result ? result : { items: [], errors: [], warnings: [], duplicates: [...plan.duplicates], rowsRead: 0, saved: { inserted: 0, updated: 0, not_found: [] } };
-      if (from === 0) acc.rowsRead = 0;
+      const acc: Saved = from > 0 && result ? { ...result, items: [...result.items], errors: [...result.errors], warnings: [...result.warnings], duplicates: [...result.duplicates], saved: { ...result.saved } } : { items: [], errors: [], warnings: [], duplicates: [...plan.duplicates], rowsRead: 0, saved: { inserted: 0, updated: 0, not_found: [] } };
       for (let i = from; i < plan.chunks.length; i++) {
         setProgress({ done: i, total: plan.chunks.length, failedAt: null, rows: plan.rowsPlanned });
         let data: Saved | null = null;
