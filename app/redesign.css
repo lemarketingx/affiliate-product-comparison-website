@@ -200,3 +200,5 @@ a.bl-cta { color: #fff; }
 .rd-illu { display: block; margin: 0 auto 12px; max-width: 100%; height: auto; }
 .fit-empty > .rd-illu, .hm-empty > .rd-illu, .tc-empty > .rd-illu, .fp-empty > .rd-illu { margin-bottom: 8px; }
 @media (prefers-reduced-motion: no-preference) { .rd-illu { animation: rd-in 320ms var(--rd-ease, cubic-bezier(.23,1,.32,1)) both; } }
+/* Safety net: any control without its own focus style still shows one (specificity 0 beyond :focus-visible; component rules win). */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid var(--t-indigo, #4338ca); outline-offset: 2px; }

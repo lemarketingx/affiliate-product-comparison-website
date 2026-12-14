@@ -1,5 +1,5 @@
 // Commercial validation harness for the 20 customer scenarios.
-// Usage: BASE_URL=https://<preview> node scripts/commercial-validation.mjs [--out docs/tachles-2/commercial-run.json]
+// Usage: BASE_URL=https://<preview> node --experimental-strip-types scripts/commercial-validation.mjs [--out docs/tachles-2/commercial-run.json]
 // It opens each scenario in a real browser, follows the route TACHLES gives, and records what it can OBSERVE:
 // a product was shown, it has a price and how old the page says it is, the image really loaded (naturalWidth > 0),
 // the purchase link is a /go/ redirect to an allowed store host (checked WITHOUT following it), and the match level label.
@@ -7,6 +7,7 @@
 // Questions a machine cannot judge (does it solve the problem, is it better than going to the store) are left "needs-human".
 import { chromium } from "playwright";
 import { readFile, writeFile } from "node:fs/promises";
+import { routeIntent } from "../lib/tachles/intent.ts";
 
 const BASE = (process.env.BASE_URL || "").replace(/\/$/, "");
 if (!BASE) { console.error("Set BASE_URL (a PREVIEW url, never production)."); process.exit(2); }
@@ -23,14 +24,16 @@ for (const [i, s] of scenarios.entries()) {
   const r = { n: i + 1, q: s.q, engine: s.engine, checks: {}, notes: [] };
   const put = (k, v, note) => { r.checks[k] = v; if (note) r.notes.push(k + ": " + note); };
   try {
-    // 1. the route TACHLES gives for the sentence
-    await page.goto(BASE + "/start?q=" + encodeURIComponent(s.q), { waitUntil: "domcontentloaded" });
-    const target = page.locator('a[href^="/project/"], a[href^="/fit"], a[href^="/check"], a[href^="/search"], a[href^="/home"]').first();
-    await page.goto(BASE + (await target.getAttribute("href").catch(() => null) ?? s.href), { waitUntil: "networkidle" }).catch(() => {});
-    // 2. products shown
-    const cards = page.locator("article.bl-card, .fit-card, [data-testid=offer-line]");
-    const count = await cards.count();
-    put("product_found", count > 0 ? "pass" : "fail", count ? count + " shown" : "no product on the page");
+    // 1. the route TACHLES gives for the sentence (the same pure router the site uses)
+    const route = routeIntent(s.q);
+    r.route = route.href;
+    await page.goto(BASE + route.href, { waitUntil: "networkidle" });
+    // 2. products shown: the container of the first purchase or product link on the page
+    const link = page.locator('a[href*="/go/"], a[href^="/products/"]').first();
+    const count = await link.count();
+    put("product_found", count > 0 ? "pass" : "fail", count ? route.engine + " page shows products" : "no product link on " + route.href);
+    const cardOf = (l) => l.locator("xpath=ancestor::*[self::article or self::li or contains(@class,'fit-card')][1]");
+    const cards = { count: async () => count, first: () => cardOf(link) };
     if (count) {
       const first = cards.first();
       // 3. price shown and its freshness text
