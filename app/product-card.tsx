@@ -12,14 +12,16 @@ import { freshnessLabel, priceAgeHours, PRICE_WARN_AGE_HOURS } from "../lib/cata
 import type { UsdRate } from "../lib/preflight/tax-estimate";
 import { productDisplayTitle } from "../lib/dealpilot/product-titles";
 import { MarketTag } from "./market-tag";
+import { explainRelevance } from "../lib/tachles/relevance";
 
 /* "השורה התחתונה" card: brand, title, the price as a receipt line, and when
    that price was last checked. The whole card links to the product page. */
-export function ProductCard({ item, eager = false, usdRate = null }: { item: CatalogItem; eager?: boolean; usdRate?: UsdRate | null }) {
+export function ProductCard({ item, eager = false, usdRate = null, query = "" }: { item: CatalogItem; eager?: boolean; usdRate?: UsdRate | null; query?: string }) {
   const verified = evaluateEligibility(item).eligible;
   const brand = identifyListedBrand(item);
   const displayTitle = productDisplayTitle(item.title, brand?.name ?? null);
   const fresh = freshnessLabel(item.priceObservedAt);
+  const why = query ? explainRelevance(query, { title: item.title, category: item.category, price: item.price ? Number(item.price) : null, currency: item.currency }) : null;
   const israel = estimateIsraelTotal(item.currency === "ILS" && item.price ? Number(item.price) : null, usdRate, IMPORT_TAX);
   return (
     <article className="dp-product bl-card">
@@ -64,6 +66,11 @@ export function ProductCard({ item, eager = false, usdRate = null }: { item: Cat
               ? (fresh ?? "זמן הבדיקה אינו ידוע") + ((priceAgeHours(item.priceObservedAt) ?? 0) > PRICE_WARN_AGE_HOURS ? " · ייתכן שהשתנה" : "")
               : "המחיר האחרון לא עדכני ולכן אינו מוצג"}
           </small>
+        )}
+        {why && why.reasons.length > 0 && (
+          <p className="bl-card-why" data-testid="relevance">
+            <b>למה זה מופיע:</b> {why.reasons.map((r) => r.text).join(" · ")}. <span>{why.note}</span>
+          </p>
         )}
         <TaxBadge price={item.currency === "ILS" ? item.price : null} usdRate={usdRate} />
         {israel.totalIls !== null && israel.atLeast && (

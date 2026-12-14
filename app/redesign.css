@@ -189,3 +189,6 @@ a.bl-cta { color: #fff; }
 .pj-calc-wide{grid-column:1/-1}
 .pj-calc-out{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:.6rem;margin:.5rem 0}
 .pj-calc-out dt{font-size:.8rem;opacity:.75}.pj-calc-out dd{margin:0;font-weight:700;font-size:1.15rem}
+
+.bl-card-why{margin:.4rem 0 0;font-size:.8125rem;line-height:1.5;color:var(--ink-2,#44505c)}
+.bl-card-why span{display:block;color:var(--ink-3,#6a7682)}

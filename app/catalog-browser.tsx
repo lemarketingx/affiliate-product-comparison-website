@@ -170,7 +170,7 @@ export default function CatalogBrowser({
       ) : view.items.length ? (
         <div className="fp-grid">
           {view.items.map((item, i) => (
-            <ProductCard item={item} key={item.id} eager={i < 4} usdRate={usdRate} />
+            <ProductCard item={item} key={item.id} eager={i < 4} usdRate={usdRate} query={params.q ?? ""} />
           ))}
         </div>
       ) : (

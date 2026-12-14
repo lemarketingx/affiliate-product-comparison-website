@@ -57,3 +57,12 @@ test("pages make no requests to external hosts", async ({ page }) => {
   for (const path of ["/", "/search?q=dashcam", "/fit/roborock", "/check", "/home"]) await page.goto(path);
   expect(external).toEqual([]);
 });
+
+test("search results explain why they appear, as search relevance and not as a fit claim", async ({ page }) => {
+  await page.goto("/search?market=abroad&q=" + encodeURIComponent("הדגמה"));
+  const why = page.getByTestId("relevance").first();
+  await expect(why).toBeVisible();
+  await expect(why).toContainText("למה זה מופיע");
+  await expect(why).toContainText("תאימות טכנית נבדקת בנפרד");
+  expect(await page.getByTestId("relevance").allTextContents().then((t) => t.join(" "))).not.toMatch(/מתאים ל|תואם ל/);
+});
