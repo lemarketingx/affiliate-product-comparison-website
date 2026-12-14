@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 
 test("without API the model-focused homepage shows no commercial banners", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".fit-home-hero")).toBeVisible();
+  // New home (owner decision 2026-12-14): message, natural-language search, four actions.
+  await expect(page.locator(".rd-hero")).toBeVisible();
   await expect(page.locator(".fp-banners,.fp-product-promos,.dp-promotion-home,.dpb-campaign")).toHaveCount(0);
   await page.goto("/brands");
   // The brand wall (#69/#70) replaced the old "brands still being checked" heading; with no provider it must show an honest empty state, not invented brands.
@@ -43,7 +44,7 @@ test("a scheduled campaign includes valid off-catalog products and retains track
   await expect(page).toHaveURL(/\/products\/1005000000888\?via=promotions$/);
   await expect(page.locator("#product-purchase-link")).toHaveAttribute("href", /placement=promotions$/);
   await page.goto(origin);
-  await expect(page.locator(".fit-home-hero")).toBeVisible();
+  await expect(page.locator(".rd-hero")).toBeVisible();
   await expect(page.locator(".dp-promotion-home,#home-promotions-title")).toHaveCount(0);
 });
 
@@ -51,7 +52,7 @@ test.describe("isolated Affiliate API fixture on 3104", () => {
   test.use({ baseURL: "http://127.0.0.1:3104" });
   test("the public storefront lists only corroborated brand items, not generic campaign links", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".fit-home-hero")).toBeVisible();
+    await expect(page.locator(".rd-hero")).toBeVisible();
     await expect(page.locator(".fp-banners")).toHaveCount(0);
     // First visit to a cold catalog shows "מתעדכן" while it builds in the background (by design).
     await expect

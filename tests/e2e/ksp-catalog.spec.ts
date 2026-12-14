@@ -141,7 +141,7 @@ test("a KSP image that fails to load (blocked outside Israel, removed, 403) fall
     // The home page no longer renders KSP path cards (search-first home, #76); a failed thumbnail there is not applicable.
     // The home must still load without console-breaking image errors when KSP images are blocked.
     await page.goto(BASE + "/");
-    await expect(page.locator(".fit-home-hero")).toBeVisible();
+    await expect(page.locator(".rd-hero")).toBeVisible();
     await context.close();
   }
 });

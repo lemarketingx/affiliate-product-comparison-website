@@ -1,18 +1,18 @@
 import { test, expect } from "@playwright/test";
 
-test("one search above the fold on mobile, keyboard selection reaches the exact model", async ({ page }) => {
+test("the natural-language search is above the fold on mobile; keyboard selection in the model search reaches the exact model", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.route("**/api/fit/event", (route) => route.fulfill({ status: 204 }));
   await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
   await page.goto("/");
+  await expect(page.getByRole("textbox", { name: "מה אתם רוצים לעשות?" })).toBeInViewport();
+  await expect(page.getByRole("search")).toHaveCount(2); // natural-language search and the catalog/model search
   const search = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
-  await expect(search).toBeInViewport();
-  await expect(page.getByRole("search")).toHaveCount(1);
-  await expect(page.locator(".fit-home-hero").getByRole("link")).toHaveCount(2); // Logo and one editorial link.
   await expect(page.getByRole("navigation", { name: "דגמים פופולריים" })).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "ניווט ראשי" }).getByRole("link", { name: "כל המוצרים" })).toBeInViewport();
   await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await search.scrollIntoViewIfNeeded();
   await search.fill("דרימי X40");
   await expect(page.getByRole("listbox", { name: "תוצאות מקדימות לחיפוש" }).getByRole("option", { name: /Dreame X40 Ultra.*אביזרים לדגם/ })).toBeVisible();
   await search.press("ArrowDown");
@@ -52,8 +52,9 @@ test("a distinct parts finder supports photos and the complete model list withou
   await page.addInitScript(() => localStorage.setItem("dealpilot_analytics_choice_v2", "no"));
   await page.goto("/");
   const finder = page.getByRole("region", { name: "איזה שואב יש לכם בבית?" });
+  await finder.scrollIntoViewIfNeeded();
   await expect(finder.getByText("חלקי חילוף ואביזרים לשואבים")).toBeInViewport();
-  await expect(page.getByRole("search")).toHaveCount(1);
+  await expect(page.getByRole("search")).toHaveCount(2);
   await finder.getByRole("link", { name: "Dreame X40 Ultra" }).click();
   await expect(page).toHaveURL(/\/fit\/dreame\/x40-ultra$/);
   await page.goto("/");
@@ -180,9 +181,8 @@ test("one compact homepage banner leads to the three-model guide and then an int
   await page.route("**/api/view", (route) => route.fulfill({ status: 204 }));
   await page.route("**/go/**", (route) => route.abort());
   await page.goto(base);
-  const banner = page.getByRole("link", { name: "בחרו מצלמת דרך 70mai" });
-  await expect(banner).toContainText("אל תסתמכו על הזיכרון בכביש.");
-  await expect(banner.locator("img")).toHaveAttribute("src", "/media/featured/dashcam-night-v1.webp");
+  const banner = page.getByRole("link", { name: /מדריך: מצלמות דרך 70mai/ });
+  await expect(banner).toContainText("השוואה בין הדגמים");
   const image = await request.get(base + "/media/featured/dashcam-night-v1.webp");
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"]).toContain("image/webp");

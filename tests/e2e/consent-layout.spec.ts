@@ -24,7 +24,7 @@ test("the page's primary search can be used while the consent panel is still ope
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator(".dp-consent")).toBeVisible();
-  const field = page.getByRole("combobox", { name: "חיפוש בכל המוצרים" });
+  const field = page.getByRole("textbox", { name: "מה אתם רוצים לעשות?" });
   await field.click();
   await field.fill("roborock");
   await expect(field).toHaveValue("roborock");
