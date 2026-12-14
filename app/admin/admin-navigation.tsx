@@ -35,6 +35,7 @@ const navigation = [
   ["channels", "ערוצי הפצה", Radio],
   ["clicks", "ביצועים וקליקים", MousePointerClick],
   ["orders", "הזמנות ועמלות", ReceiptText],
+  ["readiness", "מוכנות מסחרית", Radar],
   ["commissions", "ייבוא עמלות והכנסות", ReceiptText],
   ["automations", "אוטומציות", Workflow],
   ["settings", "הגדרות", Settings2],

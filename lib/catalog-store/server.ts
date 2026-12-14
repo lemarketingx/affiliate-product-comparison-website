@@ -12,12 +12,13 @@ import { cleanListingTitle, resolveCategory } from "../dealpilot/listing-rules";
 import { queryAffiliateProductsPage, queryProductDetails } from "../aliexpress/affiliate";
 import { newProfileState, rejectedProfiles } from "../aliexpress/detail-profiles";
 import { runDiscovery, runLinkCheck, runPriceRefresh, type Rpc, type Trigger } from "./pipeline";
-import { isCatalogPreview, isDemo, PreviewReadOnlyError, READ_ONLY_RPCS } from "../preview-mode";
+import { isCatalogPreview, isDemo, previewDatabaseUrl, PreviewReadOnlyError, READ_ONLY_RPCS } from "../preview-mode";
 import { DEMO_MARK } from "../demo/seed";
 import { checkAffiliateLink } from "../aliexpress/link-check";
 import { createPacer } from "../aliexpress/pacer";
 import { displayPrice, PRICE_MAX_AGE_HOURS } from "./price-view";
 import type { CatalogItem, CatalogSnapshot } from "../aliexpress/catalog";
+import { previewRpc } from "./preview-db";
 
 // Dedicated DealPilot database (never the mortgage projects). Server-only
 // service role; never exposed with a NEXT_PUBLIC_ prefix.
@@ -26,6 +27,8 @@ const key = () => process.env.DEALPILOT_SUPABASE_SERVICE_ROLE_KEY?.trim();
 
 export function storeConfigured() {
   if (isDemo()) return true; // synthetic in-process data, no external service
+  // Catalog preview reads through the read-only role only; a service-role key in that environment is a mistake: fail closed.
+  if (isCatalogPreview()) return Boolean(previewDatabaseUrl()) && !key();
   const u = url();
   return Boolean(u && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) && key());
 }
@@ -44,7 +47,11 @@ export const rpc: Rpc = async (fn, args) => {
     const { demoRpc } = await import("../demo/runtime");
     return demoRpc(fn, args);
   }
-  if (isCatalogPreview() && !READ_ONLY_RPCS.has(fn)) throw new PreviewReadOnlyError();
+  if (isCatalogPreview()) {
+    if (!READ_ONLY_RPCS.has(fn)) throw new PreviewReadOnlyError();
+    if (!storeConfigured()) throw new Error("STORE_NOT_CONFIGURED");
+    return previewRpc(fn, args);
+  }
   const { data, error } = await db().rpc(fn, { p: args });
   // Never forward database messages to callers; keep a short, safe code.
   if (error) {
