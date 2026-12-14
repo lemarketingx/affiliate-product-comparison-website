@@ -1,26 +1,25 @@
-# 20. Launch readiness matrix (2026-12-14)
+# 20. Launch readiness matrix (2026-12-14, updated)
 
-**Verdict: NOT ready to launch.** Core engines work on fixtures and the gate is green, but items below are open or untested against real data.
+**Verdict: NOT ready to launch.** The product opens and works end to end on fixtures and on synthetic demo data. Nothing has been verified against real provider data (prices, images, links, orders).
 
 | Area | Status | Evidence / gap |
 |---|---|---|
-| Home hierarchy (message, NL search, 4 actions, examples, projects, models, offers, trust, disclosure) | DONE | `app/page.tsx`, e2e updated to the new experience (reason: the old tests asserted the old order) |
-| Search: next steps, lone-result layout, zero-result guidance | DONE (CSS `:has` layout + `SearchAssist`) | viewed at 1440 and 390; no "why this matched" per result yet |
-| Design system on all public pages | PARTIAL | home, search, category, product, PROJECT, FIT, CHECK, HOME checked by screenshot. Admin, personal area (`/watchlist`), compare pages: shared CSS only, not redesigned |
-| Original visual language (graphics, icons, illustration set) | NOT DONE | calm DS look + Lucide icons; no original illustration system |
-| Four engines integrated | PARTIAL | intent router connects entry → engines; context hand-off (budget, model, product) between engines is not complete |
-| Project templates | PARTIAL | 14 approved + 3 drafts (garden, gaming, workstation) hidden. Printers, moving, tools, pets, home maintenance, car accessories, robot vacuums: NOT BUILT (need verified rules/quantities; none invented) |
-| Commission import | PARTIAL | KSP report import exists (`dp_report_upsert`); AliExpress settlement CSV is session-only. New tested parser/validator `lib/reports/commission-import.ts` (7 tests: mapping, validation, duplicates, cancellations, currency) is **not yet wired to a UI or database**. Excel (.xlsx): NOT DONE. AliExpress/USD persistence needs a migration |
-| Real images (KSP/AliExpress) | NOT TESTED | proxy blocks `img.ksp.co.il`, `ae01.alicdn.com`; only fixture/fallback tiles verified |
-| Real prices / availability / affiliate links | NOT TESTED | no live provider access in this environment |
-| 20 customer scenarios (business view) | NOT RE-RUN | fixture-based report in doc 17 only |
-| Vercel Preview | BLOCKED | MCP cannot create projects (403). Owner steps in doc 19 |
-| Supabase isolation | VERIFIED | doc 19. Open: `mona_private` schema purpose |
-| Repository isolation | BRANCH READY | `feature/tachles-repository-isolation` unmerged; new repo not created (no existing May Financial repo found: only `lemarketingx/mortgai` = FINZO) |
-| Search Console token | NOT VERIFIABLE here | owner steps in doc 19 |
-| Software gate on this commit | PASS | typecheck, lint 0/0, unit 334/334, build, Playwright 146/146 |
-| PG16 migration/RLS check, a11y audit tool, rollback drill | NOT RE-RUN this round | last run on `817feaf`: ALL CHECKS PASSED |
-| Admin screenshots | NOT TESTED | needs an admin session |
+| Four engines (PROJECT, FIT, CHECK, HOME) | WORKS on fixtures/demo | e2e; hand-off keeps budget, model, part, project, requirements and the way back (`lib/tachles/handoff.ts`, 7 unit + 4 e2e). PROJECT→CHECK→back: unit only |
+| Demo Preview (`DEALPILOT_DEMO_MODE=1`) | BUILT, NOT DEPLOYED | own build (`build:demo`), pglite in-process, no network, banner, noindex, admin/cron closed, writes refused; 7 e2e. Not tested on Vercel serverless |
+| Catalog Preview (`DEALPILOT_PREVIEW_MODE=catalog`) | CODE ONLY | read-only RPC allowlist, writes refused. Never run against a real DB; needs a dedicated read-only role (owner approval) |
+| Templates (10 requested) | DONE behind a gate | `lib/tachles/template-gate.ts` (4 tests); all ten pass and are approved by `owner-request:readiness-gate`, revocable. Content is questionnaires, things to measure and "when not to do it yourself"; no invented quantities or fits |
+| Commission import | DONE in test env | CSV + xlsx, mapping, preview, duplicates, cancellations, original currency, ILS only with verified rate+source+date, history, error CSV, dashboard. PG16 + rollback + pglite + e2e pass. **Migration `20261214120000` NOT applied to production** (needs approval) |
+| Search relevance explanation | DONE | `lib/tachles/relevance.ts`; says "search relevance only", never "fits"; unit + e2e |
+| 20 commercial scenarios | ROUTING VERIFIED, **NOT COMMERCIALLY VERIFIED** | `23-commercial-scenarios.md` |
+| Accessibility | axe 4.10 PASS (serious/critical) on 9 pages x 2 widths, demo build | fixed link-in-text underline, discount badge and card button contrast. Moderate/minor not triaged. Not a manual screen-reader test |
+| Admin screens (visual) | NOT TESTED visually | functional e2e only; blocked in preview by design |
+| Original visual language / full redesign of admin, watchlist, compare | NOT DONE | calm DS + icons only |
+| Real images, prices, availability, affiliate links | NOT TESTED | no provider access here |
+| Vercel Preview | BLOCKED | project creation refused (403). Steps in `22-preview-setup.md` |
+| May Financial separation | BUNDLE READY, REPO NOT CREATED | GitHub 403 on repo creation; `exports/may-finance-partner-portal/` on `feature/tachles-repository-isolation`, commands in `SEPARATION.md`. Legacy code still in TACHLES (not deleted) |
+| MONA | DOCUMENTED, UNTOUCHED | `docs/recorded-migrations/mona/` (record only) + `21-mona-report.md` |
+| Search Console token | NOT VERIFIABLE here | steps in doc 16/19 |
+| Software gate (one commit) | see PROGRESS.md | typecheck, lint, 367 unit, PG16 (RLS, rollback, re-apply), builds, Playwright |
 
 ## Owner actions
 1. Create the Vercel preview project (doc 19) or give the MCP token project-create permission.
