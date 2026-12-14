@@ -62,7 +62,8 @@ export default function Autopilot({
 
   const type = types.find((t) => t.id === typeId) ?? null;
   const questions = type ? questionsFor(type, answers) : [];
-  const plan = useMemo(() => (type ? buildPlan(type, answers) : null), [type, answers]);
+  // No manual useMemo: React Compiler memoizes this; buildPlan is a pure, cheap function of (type, answers).
+  const plan = type ? buildPlan(type, answers) : null;
   const offers = type ? offersByType[type.id] ?? [] : [];
   const matchingOffers = offers.filter((offer) => {
     if (type?.id === "charger" && answers.phone === "samsung") return /\bPPS\b/i.test(offer.sourceTitle);

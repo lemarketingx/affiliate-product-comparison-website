@@ -68,9 +68,15 @@ test("live preview returns actual products from both stored catalogs before subm
   const response = await request.get(base + "/api/search/suggestions?q=base");
   expect(response.ok()).toBeTruthy();
   const { products } = await response.json();
+  // Other specs share this fixture database and add many "Baseus" imports, so a generic query cannot promise which
+  // AliExpress rows fill the four slots. Assert what is stable: both catalogs contribute, and a specific query finds the exact row.
   expect(products).toEqual(expect.arrayContaining([
     { id: "79221", title: expect.stringContaining("מטען Baseus לבדיקת חיפוש ישראל"), provider: "ksp" },
-    { id: "1005000000888", title: expect.stringContaining("Baseus"), provider: "aliexpress" },
+    expect.objectContaining({ provider: "aliexpress", title: expect.stringContaining("Baseus") }),
+  ]));
+  const exact = await (await request.get(base + "/api/search/suggestions?q=" + encodeURIComponent("baseus היסטוריית"))).json();
+  expect(exact.products).toEqual(expect.arrayContaining([
+    { id: "1005000000888", title: expect.stringContaining("היסטוריית מחיר"), provider: "aliexpress" },
   ]));
   expect(products.some((item: { id: string }) => item.id === "79222")).toBe(false);
   expect(products.length).toBeLessThanOrEqual(4);

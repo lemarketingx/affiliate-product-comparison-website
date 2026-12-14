@@ -297,6 +297,7 @@ export default function ProductWorkbench({
             </div>
             <div className="dp-review-product">
               {selected.image && (
+                // eslint-disable-next-line @next/next/no-img-element -- provider-hosted review image shown at its own size
                 <img
                   src={selected.image}
                   alt={selected.title}
@@ -396,6 +397,7 @@ export default function ProductWorkbench({
                     rel="noopener noreferrer"
                     aria-label={"פתיחת תמונת ספק " + (index + 1)}
                   >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- provider-hosted review image */}
                     <img
                       src={image}
                       width={80}

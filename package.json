@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "lint:tachles": "eslint app/start app/project app/check app/home app/design app/track-beacon.tsx \"app/admin/(private)/specs\" \"app/admin/(private)/tachles\" app/api/track app/api/admin/specs lib/tachles lib/preflight/product-types-extra.ts tests/e2e/start.spec.ts tests/e2e/project.spec.ts tests/e2e/check.spec.ts tests/e2e/check-store.spec.ts tests/e2e/home.spec.ts tests/e2e/design.spec.ts tests/e2e/admin-tachles.spec.ts"
   },
   "dependencies": {

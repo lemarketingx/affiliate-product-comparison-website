@@ -55,7 +55,6 @@ export default function CatalogBrowser({
     : branded;
   const view = filterCatalog(pool, { ...params, cat: lockedCategory ?? params.cat });
   const published = branded.length;
-  const report = snapshot.report;
   const href = (p: Partial<ViewParams>) => viewHref(base, { ...params, ...p }, Boolean(lockedCategory));
   const activeCat = lockedCategory ?? params.cat;
   const filtered = Boolean(params.q || activeCat || exemptOnly || (params.brand && !lockedBrand) || params.min !== undefined || params.max !== undefined);

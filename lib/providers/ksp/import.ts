@@ -236,7 +236,7 @@ export function parseKspImport(text: string, options: { now?: Date; verifiedNow?
     const sale = parsePrice(v.sale_price);
     if (v.regular_price && regular === null) warn("price", "מחיר רגיל לא מזוהה; לא נשמר.");
     if (v.sale_price && sale === null) warn("sale_price", "מחיר מבצע לא מזוהה; לא נשמר.");
-    let price = sale ?? regular;
+    const price = sale ?? regular;
     let listPrice = sale !== null && regular !== null && regular > sale ? regular : null;
     if (sale !== null && regular !== null && regular < sale) {
       warn("sale_price", "מחיר המבצע גבוה מהמחיר הרגיל; לא תוצג הנחה.");

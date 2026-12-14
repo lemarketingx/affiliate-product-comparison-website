@@ -8,7 +8,7 @@ import { MapPin, Globe, Eye, Scale, Wand2, BookOpen } from "lucide-react";
 import { liveCategorySlugs } from "../lib/dealpilot/categories";
 import { cache, Suspense } from "react";
 import Link from "next/link";
-import { ArrowUpLeft, ArrowLeft, BadgeCheck, ShieldCheck, Calculator, Search, Headphones, Camera, Home, PlugZap, Laptop, Sparkles } from "lucide-react";
+import { ArrowUpLeft, ArrowLeft, ShieldCheck, Headphones, Camera, Home, PlugZap, Laptop, Sparkles } from "lucide-react";
 import type { CatalogSnapshot } from "../lib/aliexpress/catalog";
 import { BRANDS, identifyListedBrand } from "../lib/dealpilot/brands";
 import type { PublicPromotions } from "../lib/aliexpress/banners";
@@ -37,7 +37,6 @@ import { HomeSearchHero } from "./fit/home-search-hero";
 
 const homeFacets = cache(() => getOfferFacets({}));
 
-function imageOf(p: CatalogItem) { return p.image ?? null; }
 // The home page asks for the brand of the same catalog item many times per render
 // (category row, shelves, hero picks, collections): about 60,000 matcher calls for
 // 1,300 products. Remember the answer per item object so each item is matched once.
@@ -77,13 +76,9 @@ function summarizeCatalog(items: CatalogItem[]) {
 
 type HomeCatalogData = Promise<ReturnType<typeof summarizeCatalog>>;
 
-async function HomeCollections({ ranked, live }: {
-  ranked: CatalogItem[];
+async function HomeCollections({ live }: {
   live: ReturnType<typeof liveCategorySlugs>;
 }) {
-  const imagesFor = (slugs: readonly string[]) =>
-    ranked.filter(p => {const b = brandOf(p); return b && slugs.includes(b.slug) && imageOf(p);})
-      .slice(0, 3).map(p => p.image!).filter(Boolean);
   const slides: PromoSlide[] = [];
   if (live.has("tech")) slides.push({key:"tech-brands",eyebrow:"מותגים שעושים את ההבדל",title:"טכנולוגיה עם שם מוכר.",subtitle:"מטענים, אביזרי מחשב ומוצרי סלולר של מותגים מזוהים מהקטלוג שלנו.",notice:"זהו אוסף מוצרים, לא מבצע עם הנחה מובטחת.",label:"גלו מותגי טכנולוגיה",href:"/categories/tech",external:false,tone:"midnight",images:["charger","cable","powerbank"].map(stageImg)});
   if (live.has("home")) slides.push({key:"smart-home",eyebrow:"חיים חכמים יותר",title:"מחדשים את הבית, חכם.",subtitle:"מוצרי בית חכם ומותגי ניקיון מוכרים, עם בדיקת עלות לפני הקנייה.",notice:"המחיר, המשלוח והזמינות הסופיים מוצגים בקופה.",label:"למותגים לבית",href:"/categories/home",external:false,tone:"emerald",images:["robot-vacuum","camera","smart-bulb"].map(stageImg)});
@@ -107,7 +102,7 @@ async function FeaturedProductGrid({ items, usdRate }: { items: CatalogItem[]; u
 }
 
 async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; usdRate: HomeData["usdRate"]; middle?: React.ReactNode }) {
-  const [{ items, brandCounts, available, byCount }, facets] = await Promise.all([data, homeFacets()]);
+  const [{ items, brandCounts, byCount }, facets] = await Promise.all([data, homeFacets()]);
   // The brand wall lists brands from both sources: the AliExpress catalog and KSP offers.
   const wall = buildBrandDirectory(brandCounts, facets.brand);
   // Technology first (owner decision 2026-12-06), best sellers first inside each group.
@@ -193,7 +188,7 @@ async function HomeCatalog({ data, usdRate, middle }: { data: HomeCatalogData; u
         </li>)}</ul>
       </article>)}</div>
     </section>}
-    <HomeCollections ranked={ranked} live={live}/>
+    <HomeCollections live={live}/>
   </>;
 }
 

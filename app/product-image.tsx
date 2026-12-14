@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ImgHTMLAttributes, ReactNode } from "react";
 
 import { thumbUrl } from "../lib/dealpilot/thumb";
 export { thumbUrl };
@@ -22,18 +23,31 @@ export function ImageFallback({ label, big = false }: { label?: string | null; b
 /**
  * An <img> whose failure is caught even when it happened before hydration
  * (server-rendered images can error before React attaches onError).
- * `sources` are tried in order; when all fail, `onFail` fires once.
+ * `sources` are tried in order; when all fail, `fallback` renders and `onFail` fires once.
  */
-export function useImageSource(sources: string[]) {
+export function SafeImage({
+  sources,
+  fallback = null,
+  onFail,
+  alt,
+  ...imgProps
+}: {
+  sources: string[];
+  fallback?: ReactNode;
+  onFail?: () => void;
+  alt: string;
+} & Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "onError" | "ref">) {
   const [index, setIndex] = useState(0);
-  const ref = useRef<HTMLImageElement>(null);
   const failed = index >= sources.length;
-  const next = () => setIndex((i) => i + 1);
-  useEffect(() => {
-    const el = ref.current;
+  const next = useCallback(() => setIndex((i) => i + 1), []);
+  // Callback ref: checks once on mount, so a failure that happened before hydration is still caught.
+  const check = useCallback((el: HTMLImageElement | null) => {
     if (el && el.complete && el.naturalWidth === 0 && el.getAttribute("src")) next();
-  }, [index]);
-  return { ref, src: failed ? null : sources[index], failed, onError: next };
+  }, [next]);
+  useEffect(() => { if (failed) onFail?.(); }, [failed, onFail]);
+  if (failed) return <>{fallback}</>;
+  // eslint-disable-next-line @next/next/no-img-element -- provider-hosted images with their own thumbnail URLs and a pre-hydration failure fallback; next/image would add proxy cost and hide load errors
+  return <img {...imgProps} alt={alt} ref={check} src={sources[index]} onError={next} />;
 }
 
 export default function ProductImage({
@@ -55,19 +69,16 @@ export default function ProductImage({
   label?: string | null;
 }) {
   const candidates = !src ? [] : thumb && thumbUrl(src) !== src ? [thumbUrl(src), src] : [src];
-  const img = useImageSource(candidates);
-  if (img.failed) return <ImageFallback label={label} />;
   return (
-    <img
-      ref={img.ref}
-      src={img.src ?? undefined}
+    <SafeImage
+      sources={candidates}
+      fallback={<ImageFallback label={label} />}
       alt={alt}
       width={width}
       height={height}
       loading={lazy ? "lazy" : "eager"}
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={img.onError}
     />
   );
 }

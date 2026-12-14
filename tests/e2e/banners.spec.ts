@@ -5,7 +5,10 @@ test("without API the model-focused homepage shows no commercial banners", async
   await expect(page.locator(".fit-home-hero")).toBeVisible();
   await expect(page.locator(".fp-banners,.fp-product-promos,.dp-promotion-home,.dpb-campaign")).toHaveCount(0);
   await page.goto("/brands");
-  await expect(page.getByRole("heading", { name: "מוצרים של מותגים מזוהים עדיין נבדקים" })).toBeVisible();
+  // The brand wall (#69/#70) replaced the old "brands still being checked" heading; with no provider it must show an honest empty state, not invented brands.
+  await expect(page.getByRole("heading", { level: 1, name: "קיר המותגים" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "אין כרגע מותגים בקטגוריה הזו" })).toBeVisible();
+  await expect(page.locator(".fp-brand-card")).toHaveCount(0);
 });
 
 test("a scheduled campaign includes valid off-catalog products and retains tracked catalog links", async ({ page, request }) => {
