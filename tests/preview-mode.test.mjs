@@ -7,7 +7,7 @@ const withEnv = (env, fn) => {
   for (const k of ["DEALPILOT_DEMO_MODE", "DEALPILOT_PREVIEW_MODE"]) delete process.env[k];
   Object.assign(process.env, env);
   try { return fn(); } finally {
-    for (const [k, v] of [["DEALPILOT_DEMO_MODE", keep.d], ["DEALPILOT_PREVIEW_MODE", keep.c]]) v === undefined ? delete process.env[k] : (process.env[k] = v);
+    for (const [k, v] of [["DEALPILOT_DEMO_MODE", keep.d], ["DEALPILOT_PREVIEW_MODE", keep.c]]) if (v === undefined) delete process.env[k]; else process.env[k] = v;
   }
 };
 

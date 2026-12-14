@@ -76,8 +76,9 @@ test("loose accessory words do not hijack other needs (מערכת contains ער�
   const x = r("אני רוצה לבנות מערכת השקיה לגינה");
   assert.notEqual(x.engine, "fit");
   assert.equal(x.intent, "plan_project");
-  assert.equal(x.typeId, null); // the irrigation template is a draft (hidden in production): low confidence, no deep link
-  assert.equal(x.confidence, "low");
+  // Updated 2026-12-14: the irrigation template passed the readiness gate and was approved, so it now deep-links.
+  assert.equal(x.typeId, "garden-irrigation");
+  assert.notEqual(x.confidence, "low");
   const withDrafts = routeIntent("אני רוצה לבנות מערכת השקיה לגינה", visibleTypes({ DEALPILOT_SHOW_DRAFTS: "true" }));
   assert.equal(withDrafts.typeId, "garden-irrigation");
   assert.equal(r("מסנן").engine === "fit", false);

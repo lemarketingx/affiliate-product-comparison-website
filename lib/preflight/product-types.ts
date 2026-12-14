@@ -1,5 +1,6 @@
 import type { ProductType } from "./types.ts";
 import { EXTRA_TYPES } from "./product-types-extra.ts";
+import { MORE_TYPES } from "./product-types-more.ts";
 
 // Product types ("destinations"). Each one is a need, not a catalog category.
 // Shared advice comes from traits; only type-specific knowledge lives here.
@@ -514,4 +515,4 @@ const BASE_TYPES: ProductType[] = [
   },
 ];
 
-export const PRODUCT_TYPES: ProductType[] = [...BASE_TYPES, ...EXTRA_TYPES];
+export const PRODUCT_TYPES: ProductType[] = [...BASE_TYPES, ...EXTRA_TYPES, ...MORE_TYPES];

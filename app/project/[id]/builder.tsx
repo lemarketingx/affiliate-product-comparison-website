@@ -7,6 +7,7 @@ import { LEVEL_LABEL, templateReadiness } from "../../../lib/tachles/readiness";
 import { linesFromPlan, type OfferMap } from "../../../lib/tachles/project";
 import { calculateBasketCost } from "../../../lib/preflight/basket-cost";
 import { IMPORT_TAX } from "../../../lib/preflight/import-tax";
+import IrrigationCalc from "./irrigation-calc";
 import { withHandoff } from "../../../lib/tachles/handoff";
 
 const STATUS: Record<string, string> = { required: "חובה", in_box: "בדרך כלל כלול", recommended: "מומלץ", optional: "אופציונלי" };
@@ -107,7 +108,21 @@ export default function Builder({ type, offers, nowMs, initialAnswers, initialSt
         </section>
       )}
 
-      <section className="pj-sec" aria-labelledby="pj-l">
+            {(type.measure?.length ?? 0) > 0 && (
+        <section className="pj-measure" aria-labelledby="pj-m">
+          <h2 id="pj-m">מה למדוד או לברר לפני שקונים</h2>
+          <p className="pj-fine">הכמויות תלויות בבית, במכשיר או במשק הבית שלכם, ולכן אנחנו לא מנחשים אותן.</p>
+          <ul>{type.measure!.map((m) => <li key={m.label}><b>{m.label}.</b> {m.why}</li>)}</ul>
+        </section>
+      )}
+      {type.id === "garden-irrigation" && <IrrigationCalc />}
+      {type.professional && (
+        <section className="pj-pro" aria-labelledby="pj-p">
+          <h2 id="pj-p">מתי לא לעשות לבד</h2>
+          <p><b>{type.professional.when}.</b> {type.professional.note}</p>
+        </section>
+      )}
+<section className="pj-sec" aria-labelledby="pj-l">
         <h2 id="pj-l">רשימת הציוד</h2>
         <ul className="pj-lines">
           {lines.map((l) => {

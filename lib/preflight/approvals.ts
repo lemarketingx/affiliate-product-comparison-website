@@ -23,6 +23,12 @@ APPROVALS["guide:usb-c-cable-fast-charging"] = { approvedAt: "2026-12-02", by: "
 APPROVALS["guide:iphone-charger-watts"] = { approvedAt: "2026-12-02", by: "owner" };
 APPROVALS["guide:power-bank-flight"] = { approvedAt: "2026-12-02", by: "owner" };
 
+// TACHLES 2.0 templates: the owner (2026-12-14, "FULL GO") asked to complete all ten and keep hidden only the ones
+// that fail the readiness gate (lib/tachles/template-gate.ts, enforced by tests/template-gate.test.mjs). These ten pass it.
+// Revoke any of them by deleting its line. Approval does not mean any product is verified: readiness stays per offer.
+for (const id of ["garden-irrigation", "gaming-setup", "home-workstation", "printers", "moving-home", "hand-tools", "pets", "home-maintenance", "car-accessories", "robot-vacuum"])
+  APPROVALS["type:" + id] = { approvedAt: "2026-12-14", by: "owner-request:readiness-gate" };
+
 export type Visibility = { status: "approved" | "draft"; visible: boolean };
 
 /** Drafts are visible only in development or when explicitly enabled for QA. */
