@@ -680,3 +680,11 @@ Backlog / open (owner or access needed):
 - Commission rollback is non-destructive (moves to dp_archive) + restore script: PG16 PASS (data preserved, restore twice, archive not reachable by anon). Migration NOT applied.
 - Real catalog read-only audit (docs 29, 31): KSP offers all stale from 2026-12-02, will leave storefront 2026-12-16; FIT 0 verified; home/garden coverage ~0 on AliExpress.
 - Gate on one commit: typecheck, lint 0 warnings, unit 371/371, prod+demo builds, Playwright 195/195 (incl. axe 18, keyboard, readiness, commissions), PG16 migration+role checks, npm audit prod 0 vulnerabilities, secret grep clean. NOT run: real Vercel deploy, real Supabase role test, manual screen reader, scenario validation on real catalog in a browser.
+
+## 2026-12-14 · Approvals & execution round
+- Role dp_preview_ro v3 (explicit top-level/nested output allowlist + input allowlist, future-key tests), not applied.
+- Preview workflow: flag fixed to `--environment=preview` (verified against vercel@69.1.0), docs verified.
+- KSP import: 5,000-row files via chunking/progress/resume; 50k design (doc 37).
+- PROJECT↔KSP lines (25 components, name rules tested on real names), gap list by rule coverage (doc 39), FIT listing-identity distinction.
+- KSP FIT migration NOT applied: no backup available (Supabase Free). See doc 38.
+- Gate on this commit: typecheck, lint 0, unit 397/397, prod+demo build, Playwright 195/195, PG16 migration + role checks.
