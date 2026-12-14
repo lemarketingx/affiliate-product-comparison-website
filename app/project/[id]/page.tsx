@@ -6,6 +6,9 @@ import { findVisibleType, visibleTypes } from "../../../lib/preflight";
 import { decodeAnswers } from "../../../lib/preflight/plan";
 import { decodeState } from "../../../lib/tachles/basket";
 import { offerMap, type Listing } from "../../../lib/tachles/project";
+import { buildPlan } from "../../../lib/preflight/plan";
+import { KSP_LINE_RULES, kspRuleKey, kspToOffer, matchKspOffers } from "../../../lib/tachles/ksp-lines";
+import { getOfferPage } from "../../../lib/providers/server";
 import Builder from "./builder";
 import { HandoffBar } from "../../handoff-bar";
 import { getUsdRate } from "../../../lib/dealpilot/fx";
@@ -39,6 +42,12 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
     priceObservedAt: i.priceObservedAt ?? null, priceStatus: i.priceStatus,
   }));
   const offers = offerMap(type, listings, visibleTypes());
+  // KSP (Israel) offers for the components whose name rule is defined; at most one query per component, cached by the offers layer.
+  await Promise.all(buildPlan(type).items.filter((it) => it.status !== "in_box" && KSP_LINE_RULES[kspRuleKey(type.id, it.id)]).map(async (it) => {
+    const page = await getOfferPage({ q: KSP_LINE_RULES[kspRuleKey(type.id, it.id)].q, sort: "relevance" }, 40);
+    const hits = matchKspOffers(type.id, it.id, page.items).map(kspToOffer);
+    if (hits.length) offers[it.id] = [...(offers[it.id] ?? []), ...hits];
+  }));
   const usd = await getUsdRate();
   // Free text: understood by the same deterministic router as /start. A different template is only suggested, never forced.
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 200) : "";

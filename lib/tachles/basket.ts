@@ -22,6 +22,8 @@ export type Offer = {
   currency: string | null;
   /** ISO time the provider price was observed. */
   observedAt: string | null;
+  /** KSP: the stored price is shown with its update time and is not withheld by age (owner decision); never shown as verified. */
+  noExpiry?: boolean;
 };
 
 export type Line = {
@@ -44,7 +46,7 @@ export function usablePrice(o: Offer, nowMs: number, maxAgeHours = MAX_PRICE_AGE
   if (o.currency !== "ILS" || o.price === null || !Number.isFinite(o.price) || o.price <= 0) return null;
   if (!o.observedAt) return null;
   const t = Date.parse(o.observedAt);
-  if (!Number.isFinite(t) || t > nowMs + 60_000 || nowMs - t > maxAgeHours * 3_600_000) return null;
+  if (!Number.isFinite(t) || t > nowMs + 60_000 || (!o.noExpiry && nowMs - t > maxAgeHours * 3_600_000)) return null;
   return o.price;
 }
 

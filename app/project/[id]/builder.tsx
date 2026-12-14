@@ -22,6 +22,11 @@ function age(observedAt: string | null, nowMs: number) {
   return h < 1 ? "נבדק לפני פחות משעה" : `נבדק לפני ${h} שעות`;
 }
 
+function ksp(observedAt: string | null) {
+  const t = observedAt ? Date.parse(observedAt) : NaN;
+  return Number.isFinite(t) ? `מחיר KSP שנשמר ב־${new Date(t).toLocaleDateString("he-IL")}; ייתכן שהשתנה, ולא נבדק מול KSP` : "מחיר KSP לא מתויג בתאריך";
+}
+
 export default function Builder({ type, offers, nowMs, initialAnswers, initialState, usdIls, freeText }: {
   type: ProductType; offers: OfferMap; nowMs: number; initialAnswers: Answers; initialState: BasketState; usdIls: number | null;
   freeText: { q: string; suggestion: { id: string; name: string } | null; understood: boolean };
@@ -151,6 +156,7 @@ export default function Builder({ type, offers, nowMs, initialAnswers, initialSt
                 </div>
                 {counts && (
                   l.offers.length > 0 ? (
+                    <>{l.offers.some((x) => x.provider === "ksp") && <p className="pj-meta">הצעות KSP: המחיר הוא המחיר ש־KSP פרסמה והוא נשמר אצלנו, לא נבדק מולה בזמן אמת. הקישור הוא קישור שותפים והרכישה אצל KSP.</p>}
                     <ul className="pj-offers">
                       {l.offers.map((o) => {
                         const unit = usablePrice(o, nowMs);
@@ -163,12 +169,12 @@ export default function Builder({ type, offers, nowMs, initialAnswers, initialSt
                               <span className="pj-otitle">{o.title.slice(0, 110)}</span>
                             </label>
                             <span className="pj-price">{unit !== null ? money(unit) : "אין מחיר עדכני"}</span>
-                            <span className="pj-meta">{unit !== null ? age(o.observedAt, nowMs) : "המחיר לא נבדק לאחרונה ולכן אינו מוצג"} · מפרט: {VERIFY[v?.spec ?? "unknown"]} · התאמה: {VERIFY[v?.compat ?? "unknown"]}</span>
-                            <a className="pj-check" href={withHandoff("/check?id=" + o.id, { from: "project", ret: "/project/" + type.id + (query ? "?" + query : ""), budget: state.budget, project: type.id })}>בדקו אם המחיר משתלם</a>{pick && <a className="pj-buy" href={"/go/" + o.id + "?source=catalog&placement=plan"} target="_blank" rel="sponsored noopener noreferrer">לרכישה ב־AliExpress</a>}
+                            <span className="pj-meta">{unit !== null ? (o.provider === "ksp" ? ksp(o.observedAt) : age(o.observedAt, nowMs)) : "המחיר לא נבדק לאחרונה ולכן אינו מוצג"} · מפרט: {VERIFY[v?.spec ?? "unknown"]} · התאמה: {VERIFY[v?.compat ?? "unknown"]}</span>
+                            {o.provider !== "ksp" && <a className="pj-check" href={withHandoff("/check?id=" + o.id, { from: "project", ret: "/project/" + type.id + (query ? "?" + query : ""), budget: state.budget, project: type.id })}>בדקו אם המחיר משתלם</a>}{pick && (o.provider === "ksp" ? <a className="pj-buy" href={"/go/ksp/" + o.id.slice(4) + "?source=catalog&placement=project"} target="_blank" rel="sponsored noopener">לרכישה ב־KSP</a> : <a className="pj-buy" href={"/go/" + o.id + "?source=catalog&placement=plan"} target="_blank" rel="sponsored noopener noreferrer">לרכישה ב־AliExpress</a>)}
                           </li>
                         );
                       })}
-                    </ul>
+                    </ul></>
                   ) : (
                     <p className="pj-none">אין כרגע הצעת רכישה מאומתת לרכיב הזה.{plan.items.find((i) => i.id === l.id)?.search ? ` מה לחפש: ${plan.items.find((i) => i.id === l.id)!.search}.` : ""}</p>
                   )

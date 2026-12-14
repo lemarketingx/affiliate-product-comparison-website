@@ -22,7 +22,7 @@ export async function GET(request: Request, context: { params: Promise<{ uin: st
   const placement = params.get("placement");
   // FIT clicks are counted per exact model and accessory kind, like AliExpress FIT clicks (provider = ksp).
   const page = placement === "fit" ? fitClickPage(params.get("model"), params.get("kind"))
-    : placement && ["home", "israel", "deals", "search", "brand"].includes(placement) ? "/go/ksp/" + placement : "/go/ksp";
+    : placement && ["home", "israel", "deals", "search", "brand", "project"].includes(placement) ? "/go/ksp/" + placement : "/go/ksp";
   try { after(() => recordOfferClick(uin, source, page)); } catch { void recordOfferClick(uin, source, page); }
   const response = NextResponse.redirect(url, 307);
   response.headers.set("Cache-Control", "no-store, max-age=0");
