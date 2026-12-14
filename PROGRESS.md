@@ -673,3 +673,10 @@ Backlog / open (owner or access needed):
 - Real prices/images/links and commercial scenario verification: no provider access here.
 - Original illustration system; visual redesign of admin, watchlist, compare pages; manual screen-reader test; pglite demo on Vercel serverless untested.
 - Search Console token verification (doc 16/19).
+
+## 2026-12-14 · BLOCKER RESOLUTION (base commit b6f1aee + docs commit)
+- Browser-only preview: .github/preview-deploy.yml (push trigger on .github/preview-trigger.txt + dispatch; one secret VERCEL_TOKEN), .devcontainer for Codespaces. Not run for real (no token). Smoke checks (noindex, /admin 404, cron 404) verified locally. docs/tachles-2/30.
+- dp_preview_ro revision 2: no table/column access; 7 STABLE SECURITY DEFINER wrappers in dp_preview strip commission/fields/internal keys; app uses begin read only. PG16: role, permissions, PUBLIC/inherited, definer inventory, app-path login, rollback, re-apply: PASS. Not tested on a real Supabase (PG17) project.
+- Commission rollback is non-destructive (moves to dp_archive) + restore script: PG16 PASS (data preserved, restore twice, archive not reachable by anon). Migration NOT applied.
+- Real catalog read-only audit (docs 29, 31): KSP offers all stale from 2026-12-02, will leave storefront 2026-12-16; FIT 0 verified; home/garden coverage ~0 on AliExpress.
+- Gate on one commit: typecheck, lint 0 warnings, unit 371/371, prod+demo builds, Playwright 195/195 (incl. axe 18, keyboard, readiness, commissions), PG16 migration+role checks, npm audit prod 0 vulnerabilities, secret grep clean. NOT run: real Vercel deploy, real Supabase role test, manual screen reader, scenario validation on real catalog in a browser.
