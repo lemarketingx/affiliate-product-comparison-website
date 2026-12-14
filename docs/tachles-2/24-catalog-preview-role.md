@@ -32,3 +32,15 @@
 ## הפעלה (רק אחרי אישור, ורצוי קודם בענף Supabase/פרויקט בדיקה)
 1. הרץ `01-role.sql` ב-SQL Editor. 2. הגדר סיסמה: `alter role dp_preview_ro password '<חזקה>';` (לא להדביק בצ׳אט או בקובץ). 3. ב-Vercel (פרויקט ה-Preview בלבד) הגדר `DEALPILOT_PREVIEW_MODE=catalog` ו-`DEALPILOT_PREVIEW_DATABASE_URL=postgresql://dp_preview_ro:<סיסמה>@<host>:5432/postgres` (מחרוזת ה-pooler של Supabase). **אל תגדיר** `DEALPILOT_SUPABASE_SERVICE_ROLE_KEY` שם: האפליקציה מסרבת לעבוד אם הוא קיים (fail closed). 4. rollback: `99-rollback.sql`.
 קוד האפליקציה (`lib/catalog-store/preview-db.ts`) מקבל רק כתובת של `dp_preview_ro`. **לא הורץ מול מסד אמיתי.**
+
+---
+## עדכון 2026-12-14 (גרסה 2): אין גישה לטבלאות כלל
+בעקבות הנחיית הבעלים (להסיר עמלות, נתוני הכנסות/משתמשים/עסקאות ושדות פנימיים):
+- התפקיד `dp_preview_ro` **אינו מחזיק שום הרשאת SELECT על טבלה או עמודה**, ואין לו policies. הוסרו: `commission_rate`, `commission_percent/amount`, `fields` (שדות גולמיים של הספק), `run_id`, `link_detail`, `price_missing_count`, הערות פנימיות של החלטות FIT.
+- הוא מריץ רק 7 פונקציות עטיפה בסכמה `dp_preview` (STABLE, `SECURITY DEFINER`, `search_path=''`, בלי SQL דינמי), שקוראות לפונקציה הציבורית הקיימת ומסירות בכל עומק את המפתחות הרגישים (`dp_preview.strip`). הפונקציות הציבוריות עצמן STABLE (בדיקה) ולכן אינן מסוגלות לכתוב.
+- SECURITY DEFINER: בדיקה שיש בדיוק 7, שאין בהן `execute/format` ושה-search_path נעול. `dp_active_campaign` הציבורית כבר הייתה DEFINER ומחזירה רק כותרת ותאריכים.
+- ארכיטקטורת Supabase: החיבור הוא התחברות אמיתית כתפקיד (פורט pooler, משתמש `dp_preview_ro.<project_ref>`), כל קריאה עטופה ב-`begin read only` באפליקציה (גם אם pooler במצב transaction מאבד ברירות מחדל של סשן), ללא PostgREST וללא service role.
+- בדיקות (PG16 מקומי, `scripts/pg-preview-role-check.sh`, כולל התחברות כתפקיד ב-`scripts/pg-preview-app-check.mjs`): חיוביות (7 הפונקציות מחזירות נתונים, `strip` בעומק), שליליות (קריאת טבלאות, עמודות עמלה/fields, כל כתיבה, DDL, `SET ROLE`, פונקציות ציבוריות ופרטיות, גם בטרנזקציית read write), הרשאות PUBLIC/בירושה (בדיקת כל ה-pg_proc), הפעלה חוזרת, Rollback והפעלה אחרי Rollback: **כולן עברו**.
+- **מגבלה חשובה:** הבדיקה רצה על PG16 מקומי. Supabase פועל על PG17 ויש בו תפקידים נוספים; לא נבדק על מסד Supabase אמיתי (לא הופעל בשום פרויקט).
+- **פער גרסאות מסד:** בפרודקשן אין עדיין `dp_product_specs` ושאר מיגרציות 20261213+, אבל 7 הפונקציות בסקופ קיימות ב-20261207. לכן הסקריפט הזה ניתן להפעלה גם בלי המיגרציות החדשות (אומת: הפונקציות בסקופ נוצרות ב-20261116–20261207; לא הורץ מול הפרודקשן).
+- הערה: בעץ הנוכחי, `dp_fit_candidates` מחזיר גם מוצרים שאינם "published" (לצד FIT של צד שלישי). זה מידע קטלוגי ציבורי ואינו כולל עמלות אחרי ה-strip.

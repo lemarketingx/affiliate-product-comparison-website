@@ -32,3 +32,15 @@ RLS פעיל בשלוש הטבלאות, בלי מדיניות (רק `service_rol
 
 ## מה אני צריך ממך
 אישור מפורש להרצה בייצור (או בענף Supabase קודם, מומלץ). עד אז לא הורצה.
+
+---
+## חבילת סקירה סופית (2026-12-14)
+**קבצים:** `supabase/migrations/20261214120000_commission_imports.sql` (SQL מלא), `supabase/rollbacks/20261214120000_commission_imports.down.sql`, `supabase/rollbacks/20261214120000_commission_imports.restore.sql`, `supabase/tests/commission_imports.pgtest.sql`, `scripts/pg-migration-check.sh`.
+
+**שינוי מהותי מגרסה קודמת: Rollback אינו מוחק נתוני עמלות.** ה-down מעביר את שלוש הטבלאות (`dp_commission_imports`, `dp_commissions`, `dp_commission_events`) עם האינדקסים לסכמה `dp_archive` (לא נגישה ל-anon/authenticated). נתוני העמלות נשמרים. ה-restore מחזיר אותם אחרי הפעלה מחדש, אידמפוטנטי ללא דריסה. נבדק על PG16: 2/3/3 שורות לפני rollback, אותן שורות בארכיון, אותן שורות אחרי restore (פעמיים, בלי כפילויות), והארכיון לא נגיש ל-anon.
+
+**טבלאות חדשות:** 3 (לעיל). **שינוי בטבלאות קיימות:** אין. דבר אחד נוגע בקיים: `grant usage, select on all sequences … to service_role`. **RLS:** מופעל על כל השלוש, בלי policies (service role בלבד). **הרשאות:** פונקציות `dp_commission_*` ו-`dp_click_engine` מוגבלות ל-service_role. **אינדקסים:** `dp_commissions_product_idx`, `dp_commissions_ordered_idx`, `dp_commission_events_order_idx`. **נעילות:** יצירת טבלאות חדשות בלבד; ללא נעילה על טבלאות קיימות; שניות בודדות. **השפעה על קוד:** רק מסלולי `/admin/commissions` ו-`/admin/readiness`; האתר הציבורי לא קורא לטבלאות אלה. **הפעלה חוזרת:** נבדקה (`if not exists`, rollback, החלה מחדש, restore).
+
+**גיבוי לפני הפעלה (נדרש מהבעלים, אני לא מבצע):** (1) Supabase Dashboard → Database → Backups: ודא גיבוי יומי אחרון או הפעל Point-in-Time; (2) לפני ההפעלה, ייצוא לוגי: `pg_dump --schema-only` של סכמת public (בדפדפן: Dashboard → Database → Backups → Download). המיגרציה יוצרת טבלאות חדשות בלבד, לכן אין נתונים קיימים בסיכון.
+
+**מצב נוכחי:** לא הופעלה בשום מסד אמיתי. **הפעלה רק באישור מפורש נפרד.** שים לב: בפרודקשן חסרות גם מיגרציות 20261213 (מפרטים ואירועים) ו-20261214; יש להחליט אם מפעילים אותן יחד או בנפרד.
