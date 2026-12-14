@@ -50,7 +50,7 @@
 - `git mv` (היסטוריה נשמרת) של כל קוד הפורטל, הסכמות, הבדיקות וה-README ההיסטורי אל `legacy/mortgage-portal/` (+ `QUARANTINE.md`).
 - הוצאת `zod` ו-`@supabase/ssr` מהתלויות החיות; `tsconfig`/ESLint מדלגים על `legacy/`; סקריפט `npm run test:legacy` להרצת בדיקות הפורטל בנפרד (5 בדיקות עוברות).
 - `tests/isolation.test.mjs` (4 בדיקות): הקוד החי לא מייבא מ-`legacy/`, לא מכיל הפניות למארחים/פרויקטים/מותגים של אתרים אחרים, קורא רק `DEALPILOT_SUPABASE_*`, ונתיבי הפורטל נשארים 404.
-- תג גיבוי: `archive/pre-isolation-2026-12-14` (הקומיט שלפני ההעברה).
+- תג גיבוי: `archive/pre-isolation-2026-12-14` (מקומי בלבד; ה-push של תגיות נחסם) = הקומיט `817feaf`, קצה הענף `feature/tachles-2-discovery-mvp`.
 
 ## תוכנית הפרדה מלאה (שלבים)
 | שלב | פעולה | סטטוס | אישור נדרש |
@@ -66,7 +66,7 @@
 
 ## Rollback
 - לפני מיזוג: מחיקת הענף. אחרי מיזוג: `git revert <merge-commit>` מחזיר את כל הקבצים למקומם ואת התלויות (`npm ci`).
-- שחזור מלא: `git checkout archive/pre-isolation-2026-12-14`.
+- שחזור מלא: `git checkout 817feaf`.
 - אין שינוי בתשתית (Vercel/Supabase/DNS) בשלב זה ולכן אין rollback תשתיתי.
 
 ## נדרש מהבעלים (לא ניתן מהסביבה)

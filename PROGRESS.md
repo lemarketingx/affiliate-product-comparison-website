@@ -651,4 +651,4 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - לא בוצע: merge, deploy, מיגרציה בפרודקשן.
 
 ## 2026-12-14 · Repository isolation audit (branch feature/tachles-repository-isolation)
-- Audit in `docs/tachles-2/18-repository-isolation-audit.md`: no cross-site data exposure found; mortgage portal code quarantined under `legacy/mortgage-portal/` (git mv), unused deps removed, guard test `tests/isolation.test.mjs`. Not exported/deleted; needs owner approval. Rollback: `git revert` or tag `archive/pre-isolation-2026-12-14`.
+- Audit in `docs/tachles-2/18-repository-isolation-audit.md`: no cross-site data exposure found; mortgage portal code quarantined under `legacy/mortgage-portal/` (git mv), unused deps removed, guard test `tests/isolation.test.mjs`. Not exported/deleted; needs owner approval. Rollback: `git revert` or commit `817feaf`.
