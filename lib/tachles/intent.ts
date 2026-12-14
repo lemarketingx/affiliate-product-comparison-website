@@ -131,6 +131,9 @@ export function routeIntent(raw: string, types: ProductType[] = visibleTypes()):
   else if (build.length && !top) add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query), confidence: "low", reasons: ["זוהה רצון לבנות או להתקין, אבל לא נמצאה תבנית מתאימה"] }, query));
   if (top && !candidates.some((c) => c.engine === "project"))
     add(resolve({ intent: "find_product", engine: "catalog", href: searchHref(query), confidence: "medium", reasons: ["מוצר מוכר: " + top.type.name] }, query));
+  // A known product type also has a planning page: offered next to the search, never instead of it.
+  if (top && !candidates.some((c) => c.engine === "project"))
+    add(resolve({ intent: "plan_project", engine: "project", href: projectHref(query, typeId), confidence: "low", reasons: ["אפשר גם לתכנן את הקנייה: " + top.type.name] }, query));
   if (!candidates.length) add({ intent: "find_product", engine: "catalog", href: searchHref(query), confidence: tokens(query).length >= 2 ? "medium" : "low", reasons: ["חיפוש מוצר בקטלוג"] });
 
   const [first, ...secondary] = candidates;
