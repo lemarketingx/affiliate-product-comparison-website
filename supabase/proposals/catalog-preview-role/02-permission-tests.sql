@@ -24,9 +24,9 @@ end $$;
 do $$ declare extra text; begin
   select string_agg(n.nspname || '.' || p.proname, ', ') into extra from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname not in ('pg_catalog', 'information_schema') and has_function_privilege('dp_preview_ro', p.oid, 'execute') and p.prorettype <> 'trigger'::regtype
-     and not (n.nspname = 'dp_preview' and p.proname in ('dp_catalog', 'dp_price_history', 'dp_offers_public_page', 'dp_offers_public_facets', 'dp_fit_candidates', 'dp_fit_decisions_list', 'dp_active_campaign', 'strip', 'pick'));
+     and not (n.nspname = 'dp_preview' and p.proname in ('dp_catalog', 'dp_price_history', 'dp_offers_public_page', 'dp_offers_public_facets', 'dp_fit_candidates', 'dp_fit_decisions_list', 'dp_active_campaign', 'strip', 'pick', 'args'));
   if extra is not null then raise exception 'EXTRA_EXECUTE: %', extra; end if;
-  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'dp_preview' and p.proname not in ('strip', 'pick') and p.provolatile <> 's') then raise exception 'WRAPPER_NOT_STABLE'; end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'dp_preview' and p.proname not in ('strip', 'pick', 'args') and p.provolatile <> 's') then raise exception 'WRAPPER_NOT_STABLE'; end if;
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'dp_preview' and (p.proconfig is null or not ('search_path=""' = any (p.proconfig)))) then raise exception 'WRAPPER_SEARCH_PATH_NOT_PINNED'; end if;
   -- every public function the wrappers call must itself be STABLE (no writes)
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
@@ -81,6 +81,26 @@ alter table dp_provider_offers drop column future_secret;
 alter table dp_fit_decisions drop column future_secret;
 delete from dp_provider_offers where external_id = '990002';
 delete from dp_fit_decisions where note = 'PRIVATE NOTE';
+
+\echo '== future TOP-LEVEL and nested keys in the source functions are not returned; input is allow-listed'
+alter function public.dp_offers_public_page(jsonb) rename to dp_offers_public_page_orig;
+alter function public.dp_offers_public_facets(jsonb) rename to dp_offers_public_facets_orig;
+create function public.dp_offers_public_page(p jsonb) returns jsonb language sql stable as $f$
+  select public.dp_offers_public_page_orig(p) || jsonb_build_object('leak_top', 'LEAK_TOP', 'echo_args', p) $f$;
+create function public.dp_offers_public_facets(p jsonb) returns jsonb language sql stable as $f$
+  select public.dp_offers_public_facets_orig(p) || jsonb_build_object('leak_top', 'LEAK_TOP', 'brand_extra', jsonb_build_object('deep', jsonb_build_object('commission_x', 1, 'LEAK_DEEP', 1)), 'echo_args', p) $f$;
+do $$ declare j text; begin
+  j := dp_preview.dp_offers_public_page('{"limit": 5, "evil_param": "LEAK_PARAM"}'::jsonb)::text || dp_preview.dp_offers_public_facets('{"q": "x", "evil_param": "LEAK_PARAM"}'::jsonb)::text;
+  if j like '%LEAK_TOP%' or j like '%LEAK_DEEP%' or j like '%echo_args%' or j like '%LEAK_PARAM%' or j like '%brand_extra%' then raise exception 'TOP_LEVEL_OR_INPUT_LEAK %', j; end if;
+  if dp_preview.args('{"limit":1,"evil":2}'::jsonb, array['limit']) <> '{"limit":1}'::jsonb then raise exception 'ARGS_NOT_FILTERED'; end if;
+  if dp_preview.args('[1]'::jsonb, array['limit']) <> '{}'::jsonb or dp_preview.args(null, array['limit']) <> '{}'::jsonb then raise exception 'ARGS_NONOBJECT'; end if;
+  if (select array_agg(k order by k) from jsonb_object_keys(dp_preview.dp_offers_public_page('{}'::jsonb)) k) <> array['items','total'] then raise exception 'PAGE_TOP_KEYS'; end if;
+  if (select array_agg(k order by k) from jsonb_object_keys(dp_preview.dp_offers_public_facets('{}'::jsonb)) k) <> array['brand','cat','price_updated_max','price_updated_min','sale','tc','total'] then raise exception 'FACET_TOP_KEYS'; end if;
+end $$;
+drop function public.dp_offers_public_page(jsonb);
+drop function public.dp_offers_public_facets(jsonb);
+alter function public.dp_offers_public_page_orig(jsonb) rename to dp_offers_public_page;
+alter function public.dp_offers_public_facets_orig(jsonb) rename to dp_offers_public_facets;
 
 \echo '== behaviour as dp_preview_ro'
 set session authorization dp_preview_ro;

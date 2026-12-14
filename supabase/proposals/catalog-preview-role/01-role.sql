@@ -51,31 +51,45 @@ language sql immutable set search_path = '' as $$
     else j end
 $$;
 
+-- Input allowlist: only the parameters each source function really reads are passed on (anything else, and any non-object input, becomes {}).
+create or replace function dp_preview.args(p jsonb, keys text[]) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case when jsonb_typeof(p) = 'object' then coalesce((select jsonb_object_agg(k, v) from jsonb_each(p) as e(k, v) where k = any (keys)), '{}'::jsonb) else '{}'::jsonb end
+$$;
+
+-- Output: every wrapper returns an explicit allowlist at the top level AND inside every nested structure; `strip` stays as a second layer.
 create or replace function dp_preview.dp_catalog(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  select dp_preview.strip(dp_preview.pick(public.dp_catalog(p), array['product_id', 'title', 'title_language', 'brand', 'supplier_brand', 'shop_name',
+  select dp_preview.strip(dp_preview.pick(public.dp_catalog(dp_preview.args(p, array['limit'])), array['product_id', 'title', 'title_language', 'brand', 'supplier_brand', 'shop_name',
     'category_slug', 'category_label', 'image', 'images', 'video_url', 'product_url', 'affiliate_url', 'orders', 'positive_feedback', 'price', 'currency',
     'price_field', 'price_method', 'sku_id', 'price_observed_at', 'first_published_at', 'last_seen_at'])) $$;
 create or replace function dp_preview.dp_price_history(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  select dp_preview.strip(dp_preview.pick(public.dp_price_history(p), array['observed_at', 'method', 'price', 'currency', 'price_field', 'sku_id'])) $$;
+  select dp_preview.strip(dp_preview.pick(public.dp_price_history(dp_preview.args(p, array['product_id', 'limit'])), array['observed_at', 'method', 'price', 'currency', 'price_field', 'sku_id'])) $$;
+-- top level: only total + items; each item only the listed columns.
 create or replace function dp_preview.dp_offers_public_page(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  select dp_preview.strip(r || jsonb_build_object('items', dp_preview.pick(r->'items', array['external_id', 'provider', 'sku', 'name', 'brand', 'model', 'category',
+  select dp_preview.strip(jsonb_build_object('total', r->'total', 'items', dp_preview.pick(r->'items', array['external_id', 'provider', 'sku', 'name', 'brand', 'model', 'category',
     'tc_category', 'price', 'list_price', 'currency', 'discount_pct', 'affiliate_url', 'image_url', 'observed_at', 'verified_at', 'published_at'])))
-  from (select public.dp_offers_public_page(p) as r) x $$;
+  from (select public.dp_offers_public_page(dp_preview.args(p, array['limit', 'offset', 'q', 'tc', 'cat', 'category', 'brand', 'min', 'max', 'sale', 'sort', 'external_id', 'prefer'])) as r) x $$;
+-- facets: explicit top-level keys; tc = {category: count}, cat/brand = [[label, count]], numbers and two timestamps. Nothing else is copied.
 create or replace function dp_preview.dp_offers_public_facets(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  select dp_preview.strip(public.dp_offers_public_facets(p)) $$;
+  select dp_preview.strip(jsonb_build_object(
+    'tc', case when jsonb_typeof(r->'tc') = 'object' then r->'tc' else '{}'::jsonb end,
+    'cat', case when jsonb_typeof(r->'cat') = 'array' then r->'cat' else '[]'::jsonb end,
+    'brand', case when jsonb_typeof(r->'brand') = 'array' then r->'brand' else '[]'::jsonb end,
+    'sale', r->'sale', 'total', r->'total', 'price_updated_min', r->'price_updated_min', 'price_updated_max', r->'price_updated_max'))
+  from (select public.dp_offers_public_facets(dp_preview.args(p, array['q', 'tc', 'brand', 'sale', 'pause_days'])) as r) x $$;
 create or replace function dp_preview.dp_fit_candidates(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
   select dp_preview.strip(jsonb_build_object(
     'products', dp_preview.pick(r->'products', array['product_id', 'title', 'image', 'affiliate_url', 'orders', 'price', 'currency', 'price_observed_at', 'sku_id', 'status', 'reject_reasons', 'shop_name']),
     'offers', dp_preview.pick(r->'offers', array['external_id', 'name', 'brand', 'price', 'currency', 'affiliate_url', 'observed_at', 'image_url'])))
-  from (select public.dp_fit_candidates(p) as r) x $$;
+  from (select public.dp_fit_candidates(dp_preview.args(p, array['min_orders', 'pause_days'])) as r) x $$;
 create or replace function dp_preview.dp_fit_decisions_list(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  select dp_preview.strip(dp_preview.pick(public.dp_fit_decisions_list(p), array['product_id', 'model', 'decision', 'kinds', 'origin', 'decided_at'])) $$;
+  select dp_preview.strip(dp_preview.pick(public.dp_fit_decisions_list(dp_preview.args(p, array[]::text[])), array['product_id', 'model', 'decision', 'kinds', 'origin', 'decided_at'])) $$;
 create or replace function dp_preview.dp_active_campaign(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
-  select dp_preview.strip(dp_preview.pick(public.dp_active_campaign(p), array['title', 'first_day', 'last_day', 'time_zone'])) $$;
+  select dp_preview.strip(dp_preview.pick(public.dp_active_campaign(dp_preview.args(p, array[]::text[])), array['title', 'first_day', 'last_day', 'time_zone'])) $$;
 
 -- Only the owner (and service role if it needs them) may run the wrappers besides the preview role.
 revoke all on all functions in schema dp_preview from public, anon, authenticated;
 grant execute on function dp_preview.dp_catalog(jsonb), dp_preview.dp_price_history(jsonb), dp_preview.dp_offers_public_page(jsonb),
   dp_preview.dp_offers_public_facets(jsonb), dp_preview.dp_fit_candidates(jsonb), dp_preview.dp_fit_decisions_list(jsonb),
-  dp_preview.dp_active_campaign(jsonb), dp_preview.strip(jsonb), dp_preview.pick(jsonb, text[]) to dp_preview_ro;
+  dp_preview.dp_active_campaign(jsonb), dp_preview.strip(jsonb), dp_preview.pick(jsonb, text[]), dp_preview.args(jsonb, text[]) to dp_preview_ro;
 commit;
