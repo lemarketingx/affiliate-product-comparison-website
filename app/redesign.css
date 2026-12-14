@@ -170,3 +170,11 @@ a.bl-cta { color: #fff; }
 
 /* Demo / preview environment banner */
 .demo-banner{position:sticky;top:0;z-index:60;background:#fff3c4;color:#3d2f00;border-bottom:1px solid #d9b94a;padding:8px 16px;font-size:.875rem;line-height:1.4;text-align:center}
+
+/* Engine hand-off bar: what the visitor already told us, and the way back */
+.ho-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin:0 0 1rem;padding:.6rem .85rem;border:1px solid var(--rd-line,#d8d5cc);border-radius:12px;background:var(--rd-card,#fff);font-size:.9rem}
+.ho-bar .ho-back{font-weight:600;text-decoration:none;color:inherit;min-height:44px;display:inline-flex;align-items:center}
+.ho-bar .ho-back:hover{text-decoration:underline}
+.ho-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:0;padding:0;list-style:none}
+.ho-chips li{padding:.2rem .65rem;border-radius:999px;background:var(--rd-soft,#f1efe8)}
+.pj-wrap a.pj-check{display:inline-flex;align-items:center;min-height:44px;padding:0 .5rem;font-size:.9rem;color:inherit;text-decoration:underline;text-underline-offset:3px}

@@ -1,3 +1,4 @@
+import { HandoffBar } from "../handoff-bar";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -57,6 +58,11 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
   const name = modelLabel(m);
   const base = kindPage ? kindPath(m, kindPage) : modelPath(m);
   const origin = siteOrigin();
+  const retQs = new URLSearchParams();
+  if (!kindPage && view.kind) retQs.set("kind", view.kind);
+  if (view.store) retQs.set("store", view.store);
+  if (view.sort !== "match") retQs.set("sort", view.sort);
+  const returnPath = base + (retQs.size ? "?" + retQs.toString() : "");
   const faq = modelFaq(m, c);
   const crumbs = [{ name: "בית", path: "/" }, { name: FIT_NAME, path: "/fit" }, { name: brandName(m.brand), path: "/fit/" + m.brand }, { name: m.name, path: modelPath(m) },
     ...(kindPage ? [{ name: KIND_BY_SLUG.get(kindPage)!.plural, path: base }] : [])];
@@ -75,6 +81,7 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
         collectionJsonLd(origin, base, h1, modelIntro(m, c, kind), kindPages),
         faqJsonLd(faq),
       ]) }} />
+      <HandoffBar sp={sp} />
       <nav className="bl-crumbs fit-crumbs" aria-label="מיקום באתר">{crumbs.map((x, i) => i < crumbs.length - 1
         ? <span key={x.path}><Link href={x.path}>{x.name}</Link><span aria-hidden="true">/</span></span>
         : <span key={x.path} aria-current="page">{x.name}</span>)}</nav>
@@ -95,7 +102,7 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
       {c.total > 0 && <FitControls base={base} kind={kindPage ? null : kind} store={view.store} sort={view.sort}
         kinds={kindPage ? [] : kindChips(c)} stores={storeCounts} />}
       <section aria-label="מוצרים מתאימים" className="fit-results">
-        {results.length ? results.map((r, i) => <FitCard key={r.listing.store + r.listing.id} r={r} model={key} kind={kind} eager={i < 2} />)
+        {results.length ? results.map((r, i) => <FitCard key={r.listing.store + r.listing.id} r={r} model={key} kind={kind} eager={i < 2} ret={returnPath} />)
           : data.available && <div className="fit-empty">
             <h2>עדיין אין כאן {k ? k.plural : "אביזרים"} שמתאימים ל־{name}</h2>
             <p>אנחנו מציגים רק מוצר שהמוכר או היצרן מציינים בו את הדגם המדויק, כדי שלא תקנו חלק שלא מתאים. {kind && c.total > 0 ? <Link href={modelPath(m)}>לכל האביזרים ל־{name}</Link> : "בדקו שהדגם נכון (המדבקה בתחתית הרובוט), או בחרו דגם קרוב מהרשימה למטה."}</p>

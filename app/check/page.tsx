@@ -16,6 +16,8 @@ import { freshnessLabel, priceHistorySeries } from "../../lib/catalog-store/pric
 import { storedPriceHistory } from "../../lib/catalog-store/server";
 import { judgePrice, productIdFromLink } from "../../lib/tachles/check";
 import { TrackBeacon } from "../track-beacon";
+import { HandoffBar } from "../handoff-bar";
+import { parseHandoff, withHandoff } from "../../lib/tachles/handoff";
 import "../start/start.css";
 import "./check.css";
 
@@ -42,6 +44,7 @@ const VERDICT_CLASS: Record<string, string> = { at_low: "good", near_low: "good"
 
 export default async function Check({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
+  const h = parseHandoff(sp);
   const q = one(sp.q);
   const linkId = q ? productIdFromLink(q) : null;
   const id = /^\d{4,24}$/.test(one(sp.id)) ? one(sp.id) : linkId;
@@ -51,7 +54,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
   const results = !id && q && snapshot ? search(items, q) : [];
 
   let body: React.ReactNode = null;
-  if (product) body = await Report({ p: product, items, store: snapshot?.source === "store" });
+  if (product) body = await Report({ p: product, items, store: snapshot?.source === "store", h });
   else if (id) body = (
     <section className="ck-card" aria-live="polite"><h2>המוצר אינו בקטלוג שלנו</h2>
       <p>לא נמצא מוצר עם המזהה הזה, ולכן אין לנו היסטוריית מחיר לשפוט לפיה. אנחנו לא פונים לספק בכל בדיקה. נסו לחפש לפי שם או דגם.</p></section>);
@@ -61,7 +64,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
   else if (results.length) body = (
     <section aria-labelledby="ck-res"><h2 id="ck-res" className="ck-h">בחרו את המוצר שהתכוונתם אליו</h2>
       <ul className="ck-results">{results.map((r) => (
-        <li key={r.id}><Link href={"/check?id=" + r.id}>
+        <li key={r.id}><Link href={withHandoff("/check?id=" + r.id, h)}>
           <span className="ck-rt" dir="auto">{productDisplayTitle(r.title, identifyListedBrand(r)?.name ?? null)}</span>
           <span className="ck-rp" dir="ltr">{r.priceStatus === "current" && r.price && r.currency ? formatMoney(r.price, r.currency) : "אין מחיר עדכני"}</span>
         </Link></li>))}</ul></section>);
@@ -79,6 +82,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
             <button type="submit"><Search size={18} aria-hidden="true" /> בדקו</button>
           </form>
         </header>
+        <HandoffBar sp={sp} />
         {(q || id) && <TrackBeacon engine="check" event="check_started" />}
         {product && <TrackBeacon engine="check" event="check_completed" />}
         {body}
@@ -88,7 +92,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
   );
 }
 
-async function Report({ p, items, store }: { p: CatalogItem; items: CatalogItem[]; store: boolean }) {
+async function Report({ p, items, store, h }: { p: CatalogItem; items: CatalogItem[]; store: boolean; h: ReturnType<typeof parseHandoff> }) {
   const brand = identifyListedBrand(p);
   const title = productDisplayTitle(p.title, brand?.name ?? null);
   const priced = p.priceStatus !== "stale" && p.priceStatus !== "unknown" && !!p.price && p.currency === "ILS";
@@ -136,11 +140,12 @@ async function Report({ p, items, store }: { p: CatalogItem; items: CatalogItem[
       {alts.length > 0 && <section className="ck-card" aria-labelledby="ck-alt">
         <h2 id="ck-alt">חלופות מאותו סוג בקטלוג</h2>
         <p className="ck-fine">אלה מוצרים דומים בסוג, לא בהכרח שווים במפרט. בדקו התאמה לפני החלטה.</p>
-        <ul className="ck-results">{alts.map((a) => <li key={a.id}><Link href={"/check?id=" + a.id}><span className="ck-rt" dir="auto">{productDisplayTitle(a.title, identifyListedBrand(a)?.name ?? null)}</span><span className="ck-rp" dir="ltr">{money(Number(a.price))}</span></Link></li>)}</ul>
+        <ul className="ck-results">{alts.map((a) => <li key={a.id}><Link href={withHandoff("/check?id=" + a.id, h)}><span className="ck-rt" dir="auto">{productDisplayTitle(a.title, identifyListedBrand(a)?.name ?? null)}</span><span className="ck-rp" dir="ltr">{money(Number(a.price))}</span></Link></li>)}</ul>
       </section>}
       <div className="ck-actions">
         {buy && <a className="st-cta" href={"/go/" + p.id + "?source=catalog&placement=check"} rel="sponsored noopener noreferrer" target="_blank">לדף המוצר אצל המוכר</a>}
         <Link className="ck-secondary" href={"/products/" + p.id}>דף המוצר המלא</Link>
+        <Link className="ck-secondary" href={withHandoff("/home?add=" + encodeURIComponent(title.slice(0, 120)), { from: "check", ret: withHandoff("/check?id=" + p.id, h), budget: h.budget, model: h.model })}>הוספה לבית שלי</Link>
       </div>
     </div>
   );

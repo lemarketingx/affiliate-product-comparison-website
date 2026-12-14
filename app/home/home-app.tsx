@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { withHandoff } from "../../lib/tachles/handoff";
 import {
   checkLinkFor, groupByRoom, HOME_STORAGE_KEY, ITEM_LIMIT, newId, parseHome, reminders, repurchaseList, ROOMS, serializeHome,
   warranty, type HomeItem, type HomeState, type Room,
@@ -12,10 +13,10 @@ const STATE_LABEL = { overdue: "באיחור", soon: "בקרוב", ok: "תקין
 const W_LABEL = { unknown: "אחריות: לא הוזנה", active: "באחריות", ending_soon: "האחריות מסתיימת בקרוב", expired: "האחריות הסתיימה" } as const;
 const fmt = new Intl.DateTimeFormat("he-IL", { dateStyle: "medium", timeZone: "UTC" });
 
-export function HomeApp() {
+export function HomeApp({ prefill = null }: { prefill?: { name: string; model: string; budget: number | null } | null }) {
   const [state, setState] = useState<HomeState | null>(null);
   const [storageError, setStorageError] = useState(false);
-  const [form, setForm] = useState(blank);
+  const [form, setForm] = useState(prefill ? { ...blank, name: prefill.name, model: prefill.model } : blank);
   const [fitLinks, setFitLinks] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [msg, setMsg] = useState("");
@@ -103,7 +104,7 @@ export function HomeApp() {
         <section className="hm-card hm-empty"><h2>עוד אין כאן מוצרים</h2><p>הוסיפו מוצר ראשון, ונציג לו אחריות, תחזוקה וחלקים מתאימים. אפשר גם <Link href="/check">לבדוק מוצר לפני קנייה</Link> או <Link href="/start">לתכנן קנייה</Link>.</p></section>
       ) : (<>
         {buy.length > 0 && <section className="hm-card" aria-labelledby="hm-buy"><h2 id="hm-buy">רשימת רכישה חוזרת</h2>
-          <ul className="hm-list">{buy.map((r) => <li key={r.upkeep.id}><b>{r.upkeep.label}</b> · {r.itemName} · {STATE_LABEL[r.state]}{fitLinks[r.itemId] && <> · <Link href={fitLinks[r.itemId]}>לחלקים מתאימים</Link></>}</li>)}</ul></section>}
+          <ul className="hm-list">{buy.map((r) => <li key={r.upkeep.id}><b>{r.upkeep.label}</b> · {r.itemName} · {STATE_LABEL[r.state]}{fitLinks[r.itemId] && <> · <Link href={withHandoff(fitLinks[r.itemId], { from: "home", ret: "/home" })}>לחלקים מתאימים</Link></>}</li>)}</ul></section>}
         <section className="hm-card" aria-labelledby="hm-rem"><h2 id="hm-rem">תזכורות תחזוקה</h2>
           {rs.length === 0 ? <p className="hm-fine">לא הגדרתם עדיין משימות תחזוקה. הוסיפו למוצר למטה.</p> :
             <ul className="hm-list">{rs.map((r) => <li key={r.upkeep.id} className={"is-" + r.state}>
@@ -118,8 +119,9 @@ export function HomeApp() {
               <li key={i.id}><div className="hm-row"><div><h3 dir="auto">{i.name}{i.model && <span className="hm-fine"> · <bdi>{i.model}</bdi></span>}</h3>
                 <p className={"hm-w is-" + w.status}>{W_LABEL[w.status]}{w.endsAt && <> · עד {fmt.format(new Date(w.endsAt))}</>}</p></div>
                 <div className="hm-acts">
-                  <Link href={checkLinkFor(i)}>בדקו מחיר</Link>
-                  {fitLinks[i.id] ? <Link href={fitLinks[i.id]}>חלקים ואביזרים מתאימים</Link> : <span className="hm-fine">חלקים מתאימים: אין דגם מוכר ב־FIT</span>}
+                  <Link href={withHandoff(checkLinkFor(i), { from: "home", ret: "/home" })}>בדקו מחיר</Link>
+                  <Link href={withHandoff("/start?q=" + encodeURIComponent((i.name + " " + i.model).trim().slice(0, 120)), { from: "home", ret: "/home" })}>תכננו פרויקט סביב הפריט</Link>
+                  {fitLinks[i.id] ? <Link href={withHandoff(fitLinks[i.id], { from: "home", ret: "/home" })}>חלקים ואביזרים מתאימים</Link> : <span className="hm-fine">חלקים מתאימים: אין דגם מוכר ב־FIT</span>}
                   <button type="button" className="hm-link" onClick={() => patch(i.id, (x) => ({ ...x, room: ROOMS[(ROOMS.indexOf(x.room) + 1) % ROOMS.length] }))}>העבירו חדר</button>
                   <button type="button" className="hm-link hm-del" aria-label={"מחיקת " + i.name} onClick={() => save({ v: 1, items: items.filter((x) => x.id !== i.id) })}>מחיקה</button>
                 </div></div>

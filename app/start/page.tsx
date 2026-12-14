@@ -1,3 +1,4 @@
+import { HandoffBar } from "../handoff-bar";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowUpLeft, Search } from "lucide-react";
@@ -27,6 +28,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<SP
   return (
     <PublicShell>
       <main id="main" className="st-wrap">
+        <HandoffBar sp={sp} />
         <section className="st-hero" aria-labelledby="st-h1">
           <h1 id="st-h1">מה אתם רוצים לעשות היום?</h1>
           <p className="st-lead">ספרו לנו מה אתם צריכים. תכל׳ס יעזור לכם להבין מה לקנות, מה מתאים לכם ומה מיותר.</p>

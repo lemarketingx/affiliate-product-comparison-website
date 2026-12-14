@@ -7,6 +7,7 @@ import { decodeAnswers } from "../../../lib/preflight/plan";
 import { decodeState } from "../../../lib/tachles/basket";
 import { offerMap, type Listing } from "../../../lib/tachles/project";
 import Builder from "./builder";
+import { HandoffBar } from "../../handoff-bar";
 import { getUsdRate } from "../../../lib/dealpilot/fx";
 import { nowMs } from "../../../lib/tachles/clock";
 import { routeIntent } from "../../../lib/tachles/intent";
@@ -48,6 +49,7 @@ export default async function ProjectPage({ params, searchParams }: { params: Pr
   return (
     <PublicShell>
       <main id="main" className="st-wrap pj-wrap">
+        <HandoffBar sp={sp} />
         <TrackBeacon engine="project" event="project_started" template={type.id} />
         <Builder type={type} offers={offers} nowMs={nowMs()} initialAnswers={decodeAnswers(one(sp.a))} initialState={state} usdIls={usd?.rate ?? null} freeText={{ q, suggestion, understood: !!routed && routed.intent !== "unknown" && (!!routed.typeId || routed.confidence !== "low") }} />
       </main>

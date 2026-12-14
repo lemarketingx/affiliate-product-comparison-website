@@ -22,8 +22,9 @@ import { unitPrice } from "../../lib/fit/extras";
 import { similarVariants } from "../../lib/fit/extras";
 import { modelLabel } from "../../lib/fit/reference";
 import { modelPath } from "../../lib/fit/content";
+import { withHandoff } from "../../lib/tachles/handoff";
 
-export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model: string; kind?: string | null; eager?: boolean }) {
+export function FitCard({ r, model, kind, eager = false, ret = null }: { r: FitResult; model: string; kind?: string | null; eager?: boolean; ret?: string | null }) {
   const l = r.listing;
   const href = (l.store === "ksp" ? `/go/ksp/${l.id}` : `/go/${l.id}`) +
     `?placement=fit&model=${encodeURIComponent(model)}${kind ? "&kind=" + kind : ""}`;
@@ -45,7 +46,7 @@ export function FitCard({ r, model, kind, eager = false }: { r: FitResult; model
           {l.orders ? <li>{l.orders.toLocaleString("he-IL")} הזמנות לפי החנות</li> : null}
           {l.matches.length > 1 && <li>המוכר מציין {l.matches.length} דגמים</li>}
           {unit && <li>מחיר ליחידה: <bdi dir="ltr">{ils(unit.perUnit)}</bdi> (לפי {unit.qty} יחידות שמצוינות בכותרת; בדקו אצל המוכר)</li>}
-          {l.store === "aliexpress" && l.price !== null && <li><a href={"/check?id=" + l.id}>בדקו אם המחיר משתלם</a></li>}
+          {l.store === "aliexpress" && l.price !== null && <li><a href={withHandoff("/check?id=" + l.id, { from: "fit", ret, model })}>בדקו אם המחיר משתלם</a></li>}
         </ul>
         <div className="fit-card-foot">
           <div className="fit-price">

@@ -7,6 +7,7 @@ import { LEVEL_LABEL, templateReadiness } from "../../../lib/tachles/readiness";
 import { linesFromPlan, type OfferMap } from "../../../lib/tachles/project";
 import { calculateBasketCost } from "../../../lib/preflight/basket-cost";
 import { IMPORT_TAX } from "../../../lib/preflight/import-tax";
+import { withHandoff } from "../../../lib/tachles/handoff";
 
 const STATUS: Record<string, string> = { required: "חובה", in_box: "בדרך כלל כלול", recommended: "מומלץ", optional: "אופציונלי" };
 const LEVEL_TONE: Record<string, string> = { NOT_READY: "is-no", PLANNING_READY: "is-plan", PARTIALLY_SHOPPABLE: "is-part", FULLY_SHOPPABLE: "is-full" };
@@ -148,7 +149,7 @@ export default function Builder({ type, offers, nowMs, initialAnswers, initialSt
                             </label>
                             <span className="pj-price">{unit !== null ? money(unit) : "אין מחיר עדכני"}</span>
                             <span className="pj-meta">{unit !== null ? age(o.observedAt, nowMs) : "המחיר לא נבדק לאחרונה ולכן אינו מוצג"} · מפרט: {VERIFY[v?.spec ?? "unknown"]} · התאמה: {VERIFY[v?.compat ?? "unknown"]}</span>
-                            {pick && <a className="pj-buy" href={"/go/" + o.id + "?source=catalog&placement=plan"} target="_blank" rel="sponsored noopener noreferrer">לרכישה ב־AliExpress</a>}
+                            <a className="pj-check" href={withHandoff("/check?id=" + o.id, { from: "project", ret: "/project/" + type.id + (query ? "?" + query : ""), budget: state.budget, project: type.id })}>בדקו אם המחיר משתלם</a>{pick && <a className="pj-buy" href={"/go/" + o.id + "?source=catalog&placement=plan"} target="_blank" rel="sponsored noopener noreferrer">לרכישה ב־AliExpress</a>}
                           </li>
                         );
                       })}
