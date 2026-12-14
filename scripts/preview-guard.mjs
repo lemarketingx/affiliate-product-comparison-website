@@ -35,6 +35,21 @@ export function scopeOk(expected, user, teams) {
   const t = (teams ?? []).find((x) => x.slug === expected);
   return t ? { ok: true, teamId: t.id } : { ok: false, reason: "the token does not belong to the expected Vercel account or team" };
 }
+/** Vercel makes a project's FIRST deployment a production one (docs: the first deployment of a new project is always production).
+ *  So the first deployment of this isolated project is a deliberate, empty placeholder, uploaded only while protection covers
+ *  PRODUCTION too (type "all"). Every real upload after that is a preview. */
+export const BOOTSTRAP_PROTECTION = "all";
+export const needsBootstrap = (deployments) => Array.isArray(deployments) && deployments.length === 0;
+export function bootstrapBody(name, projectId) {
+  return { name, project: projectId, target: "production", projectSettings: { framework: null },
+    files: [{ file: "index.html", data: "<!doctype html><title>placeholder</title><p>Isolated preview project. Intentionally empty.</p>", encoding: "utf-8" }] };
+}
+export function bootstrapAllowed(project, envKeys) {
+  if (project?.ssoProtection?.deploymentType !== BOOTSTRAP_PROTECTION) return { ok: false, reason: "bootstrap needs Vercel Authentication on ALL deployments (production included)" };
+  if (project?.link) return { ok: false, reason: "project is connected to Git" };
+  if (!envKeys.includes(MARKER)) return { ok: false, reason: "project is not marked as ours" };
+  return { ok: true };
+}
 export function deploymentIsPreview(d) { return d?.target == null || d.target === "preview"; }
 
 async function api(token, path, init = {}) {
@@ -57,7 +72,7 @@ async function main() {
   let p = await api(token, `/v9/projects/${name}${q}`);
   if (p.status === 404) {
     const c = await api(token, `/v11/projects${q}`, { method: "POST", body: JSON.stringify({ name, framework: "nextjs",
-      ssoProtection: { deploymentType: "all_except_custom_domains" },
+      ssoProtection: { deploymentType: BOOTSTRAP_PROTECTION },
       environmentVariables: [{ key: MARKER, value: "1", type: "plain", target: ["preview"] }, { key: "DEALPILOT_DEMO_MODE", value: "1", type: "plain", target: ["preview"] }] }) });
     if (c.status >= 300) fail("could not create the project (" + c.status + ")");
     console.log("created project " + name);
@@ -72,6 +87,20 @@ async function main() {
   }
   const v = await api(token, `/v9/projects/${p.body.id}${q}`);
   if (!protectionOk(v.body)) fail("Vercel Authentication is NOT active for previews; nothing was uploaded");
+  const ds = await api(token, `/v6/deployments?projectId=${p.body.id}&limit=1${q ? "&" + q.slice(1) : ""}`);
+  if (ds.status !== 200) fail("cannot list deployments (" + ds.status + "); refusing to guess whether this is the first one");
+  if (needsBootstrap(ds.body.deployments)) {
+    // First deployment would be production. Make sure production is protected, then upload ONLY the empty placeholder.
+    if (v.body?.ssoProtection?.deploymentType !== BOOTSTRAP_PROTECTION) {
+      const s2 = await api(token, `/v9/projects/${p.body.id}${q}`, { method: "PATCH", body: JSON.stringify({ ssoProtection: { deploymentType: BOOTSTRAP_PROTECTION } }) });
+      if (s2.status !== 200) fail("could not protect production before the placeholder deployment (" + s2.status + ")");
+    }
+    const v2 = await api(token, `/v9/projects/${p.body.id}${q}`);
+    const ba = bootstrapAllowed(v2.body, keys); if (!ba.ok) fail(ba.reason);
+    const b = await api(token, `/v13/deployments${q}`, { method: "POST", body: JSON.stringify(bootstrapBody(name, p.body.id)) });
+    if (b.status >= 300) fail("placeholder deployment failed (" + b.status + ")");
+    console.log("bootstrap: empty protected placeholder deployed as the project's first deployment; real uploads are previews");
+  }
   console.log("guard OK: scope verified, project is ours, no Git link, no extra env vars, preview protection active");
   appendFileSync(process.env.GITHUB_ENV, `VERCEL_ORG_ID=${accountId}\nVERCEL_PROJECT_ID=${p.body.id}\nVERCEL_TEAM_QS=${q}\n`);
 }

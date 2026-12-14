@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { kspTemplateCsv, KSP_MAX_FILE_BYTES, planKspImport, type ImportResult } from "../../../../lib/providers/ksp/import";
+import { errorsCsv as buildErrorsCsv, runChunks, type ChunkReply, type RunState } from "../../../../lib/providers/ksp/run-import";
 
 type Row = {
   id: string; name: string; brand: string | null; model: string | null; status: "draft" | "published" | "disabled";
@@ -43,6 +44,7 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState<{ done: number; total: number; failedAt: number | null; rows: number } | null>(null);
+  const [runState, setRunState] = useState<RunState | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [uinList, setUinList] = useState("");
   const listIds = [...new Set((uinList.match(/\d{4,12}/g) ?? []))].slice(0, 500);
@@ -62,20 +64,14 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
       }
       const plan = planKspImport(input);
       if (plan.error) { setMessage(plan.error); return; }
-      const acc: Saved = from > 0 && result ? { ...result, items: [...result.items], errors: [...result.errors], warnings: [...result.warnings], duplicates: [...result.duplicates], saved: { ...result.saved } } : { items: [], errors: [], warnings: [], duplicates: [...plan.duplicates], rowsRead: 0, saved: { inserted: 0, updated: 0, not_found: [] } };
-      for (let i = from; i < plan.chunks.length; i++) {
-        setProgress({ done: i, total: plan.chunks.length, failedAt: null, rows: plan.rowsPlanned });
-        let data: Saved | null = null;
-        for (let attempt = 0; attempt < 2 && !data; attempt++) {
-          try { data = (await post({ action: prefix + step, text: plan.chunks[i], format: "json", verifiedNow })) as Saved; }
-          catch (e) { if (attempt === 1) { setProgress({ done: i, total: plan.chunks.length, failedAt: i, rows: plan.rowsPlanned }); setResult(acc); throw e; } }
-        }
-        if (!data) break;
-        acc.items.push(...data.items); acc.errors.push(...data.errors); acc.warnings.push(...data.warnings); acc.rowsRead += data.rowsRead;
-        if (step === "import" && data.saved) {
-          acc.saved = { inserted: (acc.saved?.inserted ?? 0) + (data.saved.inserted ?? 0), updated: (acc.saved?.updated ?? 0) + (data.saved.updated ?? 0),
-            not_found: [...(acc.saved?.not_found ?? []), ...(data.saved.not_found ?? [])] };
-        }
+      const prior: RunState | undefined = from > 0 ? runState ?? undefined : undefined;
+      const st = await runChunks(plan, prefix + step, (b) => post(b) as Promise<ChunkReply>, { verifiedNow, state: prior ? { ...prior, nextChunk: from } : undefined,
+        onProgress: (done, total) => setProgress({ done, total, failedAt: null, rows: plan.rowsPlanned }) });
+      setRunState(st);
+      const acc: Saved = { items: st.items as Saved["items"], errors: st.errors, warnings: st.warnings, duplicates: st.duplicates, rowsRead: st.rowsRead, saved: st.saved };
+      if (st.failedAt !== null) {
+        setProgress({ done: st.failedAt, total: plan.chunks.length, failedAt: st.failedAt, rows: plan.rowsPlanned });
+        setResult(acc); throw new Error(st.failure ?? "ACTION_FAILED");
       }
       setProgress({ done: plan.chunks.length, total: plan.chunks.length, failedAt: null, rows: plan.rowsPlanned });
       setResult({ ...acc });
@@ -96,9 +92,8 @@ export default function ProvidersManager({ offers, log, enabled }: { offers: Row
 
   function errorsCsv() {
     if (!result) return;
-    const lines = ["row,field,message", ...result.errors.map((e) => [e.row, e.field, e.message].map((c) => '"' + String(c).replace(/"/g, '""').replace(/^[=+\-@]/, "'$&") + '"').join(","))];
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv;charset=utf-8" }));
+    a.href = URL.createObjectURL(new Blob([buildErrorsCsv(result.errors)], { type: "text/csv;charset=utf-8" }));
     a.download = "ksp-import-errors.csv"; a.click(); URL.revokeObjectURL(a.href);
   }
 

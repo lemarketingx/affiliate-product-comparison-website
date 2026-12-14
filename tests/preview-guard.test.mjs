@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkRef, checkProjectName, classifyExistingProject, protectionOk, scopeOk, deploymentIsPreview, MARKER } from "../scripts/preview-guard.mjs";
+import { needsBootstrap, bootstrapBody, bootstrapAllowed, checkRef, checkProjectName, classifyExistingProject, protectionOk, scopeOk, deploymentIsPreview, MARKER } from "../scripts/preview-guard.mjs";
 test("only the exact feature branch may deploy", () => {
   assert.equal(checkRef("refs/heads/feature/tachles-2-discovery-mvp").ok, true);
   for (const r of ["refs/heads/main", "refs/heads/master", "refs/heads/feature/tachles-2-discovery-mvp2", "refs/heads/claude/x", "refs/tags/v1", "refs/pull/1/merge", undefined]) assert.equal(checkRef(r).ok, false, String(r));
@@ -32,4 +32,14 @@ test("a production deployment is refused", () => {
   assert.equal(deploymentIsPreview({ target: "production" }), false);
   assert.equal(deploymentIsPreview({ target: null }), true);
   assert.equal(deploymentIsPreview({ target: "preview" }), true);
+});
+
+test("first deployment is an empty placeholder uploaded only under full protection", () => {
+  assert.equal(needsBootstrap([]), true); assert.equal(needsBootstrap([{ uid: "x" }]), false); assert.equal(needsBootstrap(undefined), false);
+  const b = bootstrapBody("tachles-preview", "prj_1");
+  assert.equal(b.files.length, 1); assert.equal(b.files[0].file, "index.html"); assert.ok(!JSON.stringify(b).includes("DEALPILOT"));
+  assert.equal(bootstrapAllowed({ ssoProtection: { deploymentType: "all_except_custom_domains" } }, ["TACHLES_PREVIEW_PROJECT"]).ok, false);
+  assert.equal(bootstrapAllowed({ ssoProtection: { deploymentType: "all" } }, ["TACHLES_PREVIEW_PROJECT"]).ok, true);
+  assert.equal(bootstrapAllowed({ ssoProtection: { deploymentType: "all" }, link: {} }, ["TACHLES_PREVIEW_PROJECT"]).ok, false);
+  assert.equal(bootstrapAllowed({ ssoProtection: { deploymentType: "all" } }, []).ok, false);
 });
