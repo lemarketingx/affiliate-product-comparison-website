@@ -41,17 +41,41 @@ language sql immutable set search_path = '' as $$
     else j end
 $$;
 
-create or replace function dp_preview.dp_catalog(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_catalog(p)) $$;
-create or replace function dp_preview.dp_price_history(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_price_history(p)) $$;
-create or replace function dp_preview.dp_offers_public_page(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_offers_public_page(p)) $$;
-create or replace function dp_preview.dp_offers_public_facets(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_offers_public_facets(p)) $$;
-create or replace function dp_preview.dp_fit_candidates(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_fit_candidates(p)) $$;
-create or replace function dp_preview.dp_fit_decisions_list(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_fit_decisions_list(p)) $$;
-create or replace function dp_preview.dp_active_campaign(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$ select dp_preview.strip(public.dp_active_campaign(p)) $$;
+-- Allowlist layer: keeps only the named keys of every object in an array (or of one object). A column added to a table or to a
+-- to_jsonb(row) result in the future is therefore NOT returned until it is added here and reviewed. `strip` above stays as a second layer.
+create or replace function dp_preview.pick(j jsonb, keys text[]) returns jsonb
+language sql immutable set search_path = '' as $$
+  select case jsonb_typeof(j)
+    when 'array' then coalesce((select jsonb_agg(dp_preview.pick(v, keys)) from jsonb_array_elements(j) as a(v)), '[]'::jsonb)
+    when 'object' then coalesce((select jsonb_object_agg(k, v) from jsonb_each(j) as e(k, v) where k = any (keys)), '{}'::jsonb)
+    else j end
+$$;
+
+create or replace function dp_preview.dp_catalog(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(dp_preview.pick(public.dp_catalog(p), array['product_id', 'title', 'title_language', 'brand', 'supplier_brand', 'shop_name',
+    'category_slug', 'category_label', 'image', 'images', 'video_url', 'product_url', 'affiliate_url', 'orders', 'positive_feedback', 'price', 'currency',
+    'price_field', 'price_method', 'sku_id', 'price_observed_at', 'first_published_at', 'last_seen_at'])) $$;
+create or replace function dp_preview.dp_price_history(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(dp_preview.pick(public.dp_price_history(p), array['observed_at', 'method', 'price', 'currency', 'price_field', 'sku_id'])) $$;
+create or replace function dp_preview.dp_offers_public_page(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(r || jsonb_build_object('items', dp_preview.pick(r->'items', array['external_id', 'provider', 'sku', 'name', 'brand', 'model', 'category',
+    'tc_category', 'price', 'list_price', 'currency', 'discount_pct', 'affiliate_url', 'image_url', 'observed_at', 'verified_at', 'published_at'])))
+  from (select public.dp_offers_public_page(p) as r) x $$;
+create or replace function dp_preview.dp_offers_public_facets(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(public.dp_offers_public_facets(p)) $$;
+create or replace function dp_preview.dp_fit_candidates(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(jsonb_build_object(
+    'products', dp_preview.pick(r->'products', array['product_id', 'title', 'image', 'affiliate_url', 'orders', 'price', 'currency', 'price_observed_at', 'sku_id', 'status', 'reject_reasons', 'shop_name']),
+    'offers', dp_preview.pick(r->'offers', array['external_id', 'name', 'brand', 'price', 'currency', 'affiliate_url', 'observed_at', 'image_url'])))
+  from (select public.dp_fit_candidates(p) as r) x $$;
+create or replace function dp_preview.dp_fit_decisions_list(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(dp_preview.pick(public.dp_fit_decisions_list(p), array['product_id', 'model', 'decision', 'kinds', 'origin', 'decided_at'])) $$;
+create or replace function dp_preview.dp_active_campaign(p jsonb) returns jsonb language sql stable security definer set search_path = '' as $$
+  select dp_preview.strip(dp_preview.pick(public.dp_active_campaign(p), array['title', 'first_day', 'last_day', 'time_zone'])) $$;
 
 -- Only the owner (and service role if it needs them) may run the wrappers besides the preview role.
 revoke all on all functions in schema dp_preview from public, anon, authenticated;
 grant execute on function dp_preview.dp_catalog(jsonb), dp_preview.dp_price_history(jsonb), dp_preview.dp_offers_public_page(jsonb),
   dp_preview.dp_offers_public_facets(jsonb), dp_preview.dp_fit_candidates(jsonb), dp_preview.dp_fit_decisions_list(jsonb),
-  dp_preview.dp_active_campaign(jsonb), dp_preview.strip(jsonb) to dp_preview_ro;
+  dp_preview.dp_active_campaign(jsonb), dp_preview.strip(jsonb), dp_preview.pick(jsonb, text[]) to dp_preview_ro;
 commit;

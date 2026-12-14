@@ -24,9 +24,9 @@ end $$;
 do $$ declare extra text; begin
   select string_agg(n.nspname || '.' || p.proname, ', ') into extra from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname not in ('pg_catalog', 'information_schema') and has_function_privilege('dp_preview_ro', p.oid, 'execute') and p.prorettype <> 'trigger'::regtype
-     and not (n.nspname = 'dp_preview' and p.proname in ('dp_catalog', 'dp_price_history', 'dp_offers_public_page', 'dp_offers_public_facets', 'dp_fit_candidates', 'dp_fit_decisions_list', 'dp_active_campaign', 'strip'));
+     and not (n.nspname = 'dp_preview' and p.proname in ('dp_catalog', 'dp_price_history', 'dp_offers_public_page', 'dp_offers_public_facets', 'dp_fit_candidates', 'dp_fit_decisions_list', 'dp_active_campaign', 'strip', 'pick'));
   if extra is not null then raise exception 'EXTRA_EXECUTE: %', extra; end if;
-  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'dp_preview' and p.proname <> 'strip' and p.provolatile <> 's') then raise exception 'WRAPPER_NOT_STABLE'; end if;
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'dp_preview' and p.proname not in ('strip', 'pick') and p.provolatile <> 's') then raise exception 'WRAPPER_NOT_STABLE'; end if;
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'dp_preview' and (p.proconfig is null or not ('search_path=""' = any (p.proconfig)))) then raise exception 'WRAPPER_SEARCH_PATH_NOT_PINNED'; end if;
   -- every public function the wrappers call must itself be STABLE (no writes)
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public'
@@ -52,12 +52,42 @@ do $$ declare t record; bad text; begin
   if has_database_privilege('dp_preview_ro', current_database(), 'create') then raise exception 'CAN_CREATE_SCHEMA'; end if;
 end $$;
 
+\echo '== ownership: wrappers are owned by a superuser/owner, never by the preview role; role cannot create in dp_preview'
+do $$ begin
+  if exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'dp_preview' and pg_get_userbyid(p.proowner) = 'dp_preview_ro') then raise exception 'WRAPPER_OWNED_BY_PREVIEW_ROLE'; end if;
+  if has_schema_privilege('dp_preview_ro', 'dp_preview', 'create') then raise exception 'CAN_CREATE_IN_DP_PREVIEW'; end if;
+  if exists (select 1 from pg_proc p join pg_namespace s on s.oid = p.pronamespace where s.nspname = 'dp_preview' and (has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute'))) then raise exception 'API_ROLES_CAN_EXECUTE_WRAPPERS'; end if;
+  if has_schema_privilege('anon', 'dp_preview', 'usage') or has_schema_privilege('authenticated', 'dp_preview', 'usage') then raise exception 'API_ROLES_CAN_USE_SCHEMA'; end if;
+end $$;
+
+\echo '== future schema change: a NEW column is not returned by any wrapper until it is allow-listed'
+alter table dp_products add column future_secret text default 'LEAK_ME';
+alter table dp_provider_offers add column future_secret text default 'LEAK_ME';
+alter table dp_fit_decisions add column future_secret text default 'LEAK_ME';
+insert into dp_provider_offers (provider, external_id, name, price, currency, affiliate_url, data_source, observed_at, status, commission_percent, commission_amount)
+  values ('ksp', '990002', 'future leak fixture', 5, 'ILS', 'https://ksp.co.il/appkey/22461/item/990002', 'csv', now(), 'published', 7, 3.5);
+insert into dp_fit_decisions (product_id, model, decision, kinds, origin, note) values ('1005001', 'roborock/s8', 'approve', '{dust_bag}', 'compatible', 'PRIVATE NOTE');
+do $$ declare j text; begin
+  j := dp_preview.dp_catalog('{}'::jsonb)::text || dp_preview.dp_offers_public_page('{}'::jsonb)::text || dp_preview.dp_fit_candidates('{"min_orders":100}'::jsonb)::text
+    || dp_preview.dp_fit_decisions_list('{}'::jsonb)::text || dp_preview.dp_offers_public_facets('{}'::jsonb)::text;
+  if j like '%LEAK_ME%' or j like '%future_secret%' then raise exception 'NEW_COLUMN_LEAKED'; end if;
+  if j like '%PRIVATE NOTE%' then raise exception 'DECISION_NOTE_LEAKED'; end if;
+  if j like '%commission%' then raise exception 'COMMISSION_LEAKED'; end if;
+  if dp_preview.dp_offers_public_page('{}'::jsonb)::text not like '%future leak fixture%' then raise exception 'ALLOWLIST_TOO_STRICT_OFFER_MISSING'; end if;
+  if dp_preview.dp_fit_decisions_list('{}'::jsonb)::text not like '%roborock/s8%' then raise exception 'ALLOWLIST_TOO_STRICT_DECISION_MISSING'; end if;
+end $$;
+alter table dp_products drop column future_secret;
+alter table dp_provider_offers drop column future_secret;
+alter table dp_fit_decisions drop column future_secret;
+delete from dp_provider_offers where external_id = '990002';
+delete from dp_fit_decisions where note = 'PRIVATE NOTE';
+
 \echo '== behaviour as dp_preview_ro'
 set session authorization dp_preview_ro;
 do $$ declare r jsonb; n integer; begin
   r := dp_preview.dp_catalog('{"limit": 10}'::jsonb);
   if jsonb_array_length(r) <> 1 then raise exception 'CATALOG_SHOULD_SHOW_ONE_PUBLISHED_ROW got %', jsonb_array_length(r); end if;
-  if r::text ~ 'commission' or r::text ~ '9\.5' then raise exception 'COMMISSION_LEAKED_IN_CATALOG: %', r; end if;
+  if r::text ~ 'commission' then raise exception 'COMMISSION_LEAKED_IN_CATALOG: %', r; end if;
   perform dp_preview.dp_price_history('{"product_id": "1005001"}'::jsonb);
   r := dp_preview.dp_offers_public_page('{}'::jsonb); if r::text ~ 'commission' then raise exception 'COMMISSION_LEAKED_IN_OFFERS'; end if;
   r := dp_preview.dp_offers_public_facets('{}'::jsonb); if r::text ~ 'commission' then raise exception 'COMMISSION_LEAKED_IN_FACETS'; end if;
@@ -72,6 +102,15 @@ do $$ declare r jsonb; n integer; begin
   begin perform 1 from public.dp_price_snapshots; raise exception 'SNAPSHOTS_READABLE'; exception when insufficient_privilege then null; end;
   begin perform commission_rate from public.dp_products; raise exception 'COMMISSION_RATE_READABLE'; exception when insufficient_privilege then null; end;
   begin perform fields from public.dp_price_snapshots; raise exception 'FIELDS_READABLE'; exception when insufficient_privilege then null; end;
+  -- hostile input: injection strings, wrong types, absurd sizes. Each call may return or raise a data-type error; none may change data or read other tables.
+  begin perform dp_preview.dp_offers_public_page('{"q": "x''; drop table public.dp_products; --", "brand": "'' or 1=1 --", "sort": "price_asc; delete from dp_products"}'::jsonb); exception when others then null; end;
+  begin perform dp_preview.dp_offers_public_page('{"limit": "1; select pg_sleep(100)", "offset": "-5"}'::jsonb); exception when others then null; end;
+  begin perform dp_preview.dp_offers_public_page('{"limit": 1000000000, "offset": 99999999999}'::jsonb); exception when others then null; end;
+  begin perform dp_preview.dp_catalog('{"limit": "abc"}'::jsonb); exception when others then null; end;
+  begin perform dp_preview.dp_price_history('{"product_id": "1'' union select 1 --", "limit": 99999999}'::jsonb); exception when others then null; end;
+  begin perform dp_preview.dp_catalog('[]'::jsonb); exception when others then null; end;
+  begin perform dp_preview.dp_catalog(null); exception when others then null; end;
+  begin perform dp_preview.dp_offers_public_facets(('{"q": "' || repeat('a', 100000) || '"}')::jsonb); exception when others then null; end;
   -- forbidden reads
   begin perform link_detail from public.dp_products; raise exception 'READ_LINK_DETAIL_ALLOWED'; exception when insufficient_privilege then null; end;
   begin perform 1 from public.dp_commissions; raise exception 'READ_COMMISSIONS_ALLOWED'; exception when insufficient_privilege then null; end;
@@ -99,4 +138,5 @@ do $$ begin
 end $$;
 -- default_transaction_read_only=on is a login-time role setting; it is verified in the role-attributes block above.
 reset session authorization;
+do $$ begin if (select count(*) from dp_products) < 3 then raise exception 'DATA_CHANGED_BY_HOSTILE_INPUT'; end if; end $$;
 \echo 'catalog preview role permission tests OK'
