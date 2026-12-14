@@ -1,6 +1,6 @@
 // The chunk loop behind the admin import screen, kept free of React so it can be tested end to end.
 // Each chunk is its own request; a failed chunk stops the run, keeps what was saved, and the run resumes from that chunk.
-import { planKspImport, type ImportIssue, type ImportPlan } from "./import.ts";
+import type { ImportIssue, ImportPlan } from "./import.ts";
 
 export type ChunkReply = { items: unknown[]; errors: ImportIssue[]; warnings: ImportIssue[]; duplicates?: string[]; rowsRead: number;
   saved?: { inserted?: number; updated?: number; not_found?: string[] } };
