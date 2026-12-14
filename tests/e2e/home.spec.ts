@@ -13,7 +13,7 @@ test("HOME: add item, warranty, upkeep reminder, repurchase list, persistence, e
   await page.getByLabel("אחריות (חודשים)").fill("12");
   await page.getByRole("button", { name: "הוסיפו לבית" }).click();
   await expect(page.getByText("האחריות הסתיימה")).toBeVisible();
-  await expect(page.getByRole("link", { name: "חלקים ואביזרים מתאימים" })).toHaveAttribute("href", "/fit/roborock/s8");
+  await expect(page.getByRole("link", { name: "חלקים ואביזרים מתאימים" })).toHaveAttribute("href", /^\/fit\/roborock\/s8(\?.*from=home.*)?$/); // hand-off adds the way back (from=home&ret=/home)
   await page.getByText("הוספת משימת תחזוקה").click();
   await page.getByLabel("מה עושים").fill("החלפת פילטר");
   await page.getByLabel("כל כמה ימים").fill("30");

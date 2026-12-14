@@ -192,3 +192,5 @@ a.bl-cta { color: #fff; }
 
 .bl-card-why{margin:.4rem 0 0;font-size:.8125rem;line-height:1.5;color:var(--ink-2,#44505c)}
 .bl-card-why span{display:block;color:var(--ink-3,#6a7682)}
+/* Links inside running text must not rely on colour alone (WCAG 1.4.1). */
+.tc-listing-note a, .st-trust li a, main li > a[href$="disclosure"] { text-decoration: underline; text-underline-offset: 3px; }
