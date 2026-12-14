@@ -1,3 +1,4 @@
+import { demoPurchaseResponse, isDemo } from "../../../../lib/preview-mode";
 import { NextResponse, after } from "next/server";
 import { getPublicOfferById, recordOfferClick } from "../../../../lib/providers/server";
 import { safeOfferUrl } from "../../../../lib/providers/offers";
@@ -10,6 +11,7 @@ const noStore = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollo
 
 // Redirects only to the stored affiliate link of a published KSP offer. Never to a visitor-supplied URL.
 export async function GET(request: Request, context: { params: Promise<{ uin: string }> }) {
+  if (isDemo()) return demoPurchaseResponse();
   const { uin } = await context.params;
   if (!/^\d{4,12}$/.test(uin)) return new Response("Not found", { status: 404, headers: noStore });
   const offer = await getPublicOfferById(uin);

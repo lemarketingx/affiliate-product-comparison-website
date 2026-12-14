@@ -12,6 +12,8 @@ import { cleanListingTitle, resolveCategory } from "../dealpilot/listing-rules";
 import { queryAffiliateProductsPage, queryProductDetails } from "../aliexpress/affiliate";
 import { newProfileState, rejectedProfiles } from "../aliexpress/detail-profiles";
 import { runDiscovery, runLinkCheck, runPriceRefresh, type Rpc, type Trigger } from "./pipeline";
+import { isCatalogPreview, isDemo, PreviewReadOnlyError, READ_ONLY_RPCS } from "../preview-mode";
+import { DEMO_MARK } from "../demo/seed";
 import { checkAffiliateLink } from "../aliexpress/link-check";
 import { createPacer } from "../aliexpress/pacer";
 import { displayPrice, PRICE_MAX_AGE_HOURS } from "./price-view";
@@ -23,6 +25,7 @@ const url = () => process.env.DEALPILOT_SUPABASE_URL?.trim();
 const key = () => process.env.DEALPILOT_SUPABASE_SERVICE_ROLE_KEY?.trim();
 
 export function storeConfigured() {
+  if (isDemo()) return true; // synthetic in-process data, no external service
   const u = url();
   return Boolean(u && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) && key());
 }
@@ -37,6 +40,11 @@ function db() {
 /** One dp_* SQL function, one jsonb argument (same contract as the pglite tests). */
 export const rpc: Rpc = async (fn, args) => {
   if (!/^dp_[a-z_]+$/.test(fn)) throw new Error("INVALID_RPC");
+  if (isDemo()) {
+    const { demoRpc } = await import("../demo/runtime");
+    return demoRpc(fn, args);
+  }
+  if (isCatalogPreview() && !READ_ONLY_RPCS.has(fn)) throw new PreviewReadOnlyError();
   const { data, error } = await db().rpc(fn, { p: args });
   // Never forward database messages to callers; keep a short, safe code.
   if (error) {
@@ -117,7 +125,7 @@ export const getStoredSnapshot = cache(async (): Promise<CatalogSnapshot> => {
   const rows = decodeCatalogCache<Row[]>(await cachedRows());
   // Rules tightened after a row was published still apply: a row whose brand
   // no longer verifies (e.g. a multi-brand parts store) is not listed.
-  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null || isReviewedCompatibleListing(i.id, i.title, i.priceFields?.skuId));
+  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null || (isDemo() && i.title.startsWith(DEMO_MARK)) || isReviewedCompatibleListing(i.id, i.title, i.priceFields?.skuId));
   const seen = rows.map((r) => r.last_seen_at).sort();
   // Reaching the cap means some published products were not returned: say so instead of hiding them.
   const truncated = rows.length >= STORE_CATALOG_LIMIT;

@@ -13,7 +13,7 @@ import "./ds.css";
 import "./redesign.css";
 import { CardSpotlight } from "./card-spotlight";
 import { DemoBanner } from "./demo-banner";
-import { demoMode } from "../lib/demo-mode";
+import { previewMode } from "../lib/preview-mode";
 
 const metadataBase: Metadata = {
   title: "תכל׳ס | קונים בישראל או מחו״ל, בודקים מחיר לפני שקונים",
@@ -34,7 +34,7 @@ const metadataBase: Metadata = {
 
 export function generateMetadata(): Metadata {
   // Preview/demo environments are never indexed and carry no Search Console token.
-  if (demoMode()) return { ...metadataBase, robots: { index: false, follow: false }, verification: undefined };
+  if (previewMode()) return { ...metadataBase, robots: { index: false, follow: false }, verification: undefined };
   return metadataBase;
 }
 

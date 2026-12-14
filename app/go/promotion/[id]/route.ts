@@ -1,3 +1,4 @@
+import { demoPurchaseResponse, isDemo } from "../../../../lib/preview-mode";
 import { after, NextResponse } from "next/server";
 import { getPublicPromotions } from "../../../../lib/aliexpress/banners";
 import { campaignPurchaseLink, campaignSourceLink, campaignWindow } from "../../../../lib/aliexpress/promo-parse";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex, nofollow" };
 
 export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
+  if (isDemo()) return demoPurchaseResponse();
   const { id } = await context.params;
   if (!/^\d{4,24}$/.test(id)) return new Response("Not found", { status: 404, headers });
   const { campaigns } = await getPublicPromotions(12_000);

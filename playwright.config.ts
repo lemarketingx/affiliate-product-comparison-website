@@ -119,5 +119,12 @@ export default defineConfig({
         DEALPILOT_CACHE_NAMESPACE: `qa-store-${Date.now()}`,
       },
     },
+      {
+      // DEMO PREVIEW: synthetic in-process data, no Supabase, no secrets, no provider keys.
+      command: "node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3106",
+      url: "http://127.0.0.1:3106/api/health",
+      reuseExistingServer: false,
+      env: { DEALPILOT_DEMO_MODE: "1", DEALPILOT_DIST_DIR: ".next-demo", NEXTAUTH_URL: "http://127.0.0.1:3106" },
+    },
   ],
 });

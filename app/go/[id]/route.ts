@@ -1,3 +1,4 @@
+import { demoPurchaseResponse, isDemo } from "../../../lib/preview-mode";
 import { DASHCAM_PLACEMENT, isDashcamPlacement } from "../../../lib/dealpilot/dashcam-guide";
 import { getCatalog } from "../../../lib/aliexpress/catalog";
 import { recordClick, safeSource } from "../../../lib/dealpilot/tracking";
@@ -9,6 +10,7 @@ export const runtime="nodejs";
 export const dynamic="force-dynamic";
 
 export async function GET(request:Request, context:{params:Promise<{id:string}>}) {
+  if (isDemo()) return demoPurchaseResponse();
   const {id}=await context.params;
   if (!/^\d{4,24}$/.test(id)) return new Response("Not found",{status:404,headers:{"Cache-Control":"no-store"}});
   // Redirects must not treat a cold catalog-cache miss as a missing product.
