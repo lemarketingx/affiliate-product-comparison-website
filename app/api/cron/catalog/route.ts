@@ -4,6 +4,8 @@ import { refreshBannerSnapshot } from "../../../../lib/aliexpress/banners";
 import { freshCampaignSnapshot } from "../../../../lib/aliexpress/promo-parse";
 import { isCatalogJob, runCatalogJobs, storeConfigured } from "../../../../lib/catalog-store/server";
 import { syncFitMatches } from "../../../../lib/fit/server";
+import { providerFreshness } from "../../../../lib/providers/freshness";
+import { catalogHealth } from "../../../../lib/providers/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,8 +25,19 @@ function authorized(request: Request) {
 
 export async function GET(request: Request) {
   if (!authorized(request)) return json({ code: "UNAUTHORIZED" }, 401);
-  if (!configured()) return json({ code: "ALIEXPRESS_NOT_CONFIGURED" }, 503);
   const jobParam = new URL(request.url).searchParams.get("job");
+  // Read-only freshness report for provider catalogs (no provider call, no write). The scheduled workflow fails on warn/critical
+  // so GitHub notifies the owner. Needs only the database, not the AliExpress credentials.
+  if (jobParam === "freshness") {
+    if (!storeConfigured()) return json({ code: "STORE_NOT_CONFIGURED" }, 503);
+    try {
+      const ksp = providerFreshness("ksp", await catalogHealth());
+      return json({ checkedAt: new Date().toISOString(), providers: [ksp], worst: ksp.level });
+    } catch {
+      return json({ code: "FRESHNESS_CHECK_FAILED" }, 503);
+    }
+  }
+  if (!configured()) return json({ code: "ALIEXPRESS_NOT_CONFIGURED" }, 503);
   if (jobParam === "promotions") {
     try {
       const snapshot = await refreshBannerSnapshot();
