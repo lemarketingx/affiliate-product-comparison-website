@@ -63,7 +63,8 @@ alter table public.dp_project_events enable row level security;
 revoke all on table public.dp_product_specs, public.dp_spec_changes, public.dp_project_events from public, anon, authenticated;
 grant select, insert, update on table public.dp_product_specs, public.dp_project_events to service_role;
 grant select, insert on table public.dp_spec_changes to service_role;
-grant usage, select on all sequences in schema public to service_role;
+-- Only the two identity sequences this migration creates (no blanket grant on existing sequences).
+grant usage, select on sequence public.dp_product_specs_id_seq, public.dp_spec_changes_id_seq to service_role;
 
 -- Create or edit a spec. An edit always returns it to "unverified" (a person re-verifies).
 create or replace function public.dp_spec_save(p jsonb) returns jsonb

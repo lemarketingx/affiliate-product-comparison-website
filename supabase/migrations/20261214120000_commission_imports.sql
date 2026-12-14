@@ -203,6 +203,7 @@ do $$ declare f text; begin
 end $$;
 revoke all on public.dp_commission_imports, public.dp_commissions, public.dp_commission_events from public, anon, authenticated;
 grant select, insert, update on public.dp_commission_imports, public.dp_commissions, public.dp_commission_events to service_role;
-grant usage, select on all sequences in schema public to service_role;
+-- Only the two identity sequences this migration creates (no blanket grant on existing sequences).
+grant usage, select on sequence public.dp_commission_imports_id_seq, public.dp_commission_events_id_seq to service_role;
 
 commit;

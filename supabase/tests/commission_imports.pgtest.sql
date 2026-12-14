@@ -38,3 +38,14 @@ do $$ declare r jsonb; n integer; begin
 end $$;
 reset role;
 \echo 'commission_imports pgtest OK'
+
+\echo '== service_role works with the focused sequence grants (no blanket grant)'
+set session authorization service_role;
+do $$ declare id1 bigint; begin
+  insert into public.dp_commission_imports (provider, file_kind, rows_total) values ('ksp', 'csv', 0) returning id into id1;
+  insert into public.dp_commission_events (provider, order_id, import_id, kind) values ('ksp', 'SEQTEST1', id1, 'created');
+end $$;
+reset session authorization;
+do $$ begin
+  if has_sequence_privilege('anon', 'public.dp_commission_events_id_seq', 'usage') or has_sequence_privilege('authenticated', 'public.dp_commission_imports_id_seq', 'select') then raise exception 'API_ROLE_SEQUENCE_ACCESS'; end if;
+end $$;
