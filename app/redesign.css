@@ -1,0 +1,122 @@
+/* TACHLES redesign layer (loaded last). Replaces the hard-shadow "price tag" look of atelier.css with the
+   calm design-system look: 1px hairlines, soft elevation, 16-20px radii, one primary button, restrained motion.
+   Motion: transform/opacity only, ease-out, hover gated to fine pointers, press = scale(.97), reduced motion respected.
+   No data, copy or price logic lives here. */
+:root {
+  --rd-line: #dfe3ee; --rd-ink: var(--t-green-950, #101337); --rd-soft: #f5f6fc;
+  --rd-shadow: 0 1px 2px rgb(16 19 55 / .05), 0 10px 24px -16px rgb(16 19 55 / .28);
+  --rd-shadow-up: 0 2px 4px rgb(16 19 55 / .06), 0 18px 32px -18px rgb(16 19 55 / .36);
+  --rd-r: 18px; --rd-ease: cubic-bezier(.23, 1, .32, 1);
+}
+
+/* ---------- Listing cards ---------- */
+.bl-card { border: 1px solid var(--rd-line); border-radius: var(--rd-r); box-shadow: var(--rd-shadow); background: #fff; overflow: hidden; }
+.bl-card::after { display: none; }
+.bl-card-media { background: var(--rd-soft); border-radius: 0; }
+.bl-card-action { background: var(--rd-ink); color: #fff; border: 0; border-radius: 12px; font-weight: 700; box-shadow: none; }
+.bl-card .dp-product-price strong { color: var(--rd-ink); }
+@media (hover: hover) and (pointer: fine) {
+  .bl-card:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-up); border-color: #c9cfe6; }
+}
+.bl-card:active { transform: scale(.985); }
+.bl-trust { border: 1px solid var(--rd-line); border-radius: 14px; background: var(--rd-soft); box-shadow: none; }
+
+/* Responsive listing grid: cards keep a readable width, a lone result does not stretch. */
+.tc-offer-grid, .bl-grid, .fp-product-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: clamp(12px, 2vw, 20px); align-items: stretch; }
+
+/* ---------- Chips, tabs, filters ---------- */
+.sr-brand-chip, .fp-tabs button, .fp-filters button, .fp-pager-step { border: 1px solid var(--rd-line) !important; border-radius: 999px !important; font-weight: 700; background: #fff; }
+.sr-brand-chip.is-all, .sr-brand-chip[aria-current="true"], .sr-brand-chip[aria-pressed="true"], .fp-tabs [aria-selected="true"], .fp-tabs [aria-current="true"] { background: var(--rd-ink); color: #fff; border-color: var(--rd-ink) !important; }
+.tc-budget-chip { border: 1px solid var(--rd-line); background: #fff; }
+.tc-budget-chip[aria-current="true"] { background: var(--rd-ink); color: #fff; border-color: var(--rd-ink); }
+.at-cat-chips a[aria-current="true"] .at-chip-count { background: #fff; color: var(--rd-ink); }
+.at-cat-chips a:focus-visible, .fp-brands-page .fp-brand-card:focus-visible, .dpb-logo-tile:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+.fp-status-line, .fp-section-head p { font-family: inherit; }
+
+/* ---------- Page headers: one pattern for deals, search, category, catalog ---------- */
+.bl-catalog h1, .fp-catalog-title { font-weight: 800; font-size: clamp(30px, 4.4vw, 52px); line-height: 1.08; letter-spacing: -.025em; }
+
+/* ---------- Product page ---------- */
+.bl-product h1, .bl-product-heading h1 { font-weight: 800; font-size: clamp(26px, 3.4vw, 42px); line-height: 1.12; letter-spacing: -.02em; }
+.bl-product-media { border: 1px solid var(--rd-line); border-radius: 22px; box-shadow: var(--rd-shadow); background: var(--rd-soft); overflow: hidden; }
+.bl-receipt { border: 1px solid var(--rd-line); border-radius: 22px; box-shadow: var(--rd-shadow); background: #fff; padding-bottom: 0; margin-bottom: 0; }
+.bl-receipt::after { display: none; }
+.bl-receipt-price strong { font: 800 clamp(36px, 4.4vw, 54px)/1 var(--t-font); letter-spacing: -.03em; font-variant-numeric: tabular-nums lining-nums; color: var(--rd-ink); }
+.bl-cta { border: 0; border-radius: 14px; background: var(--rd-ink); color: #fff !important; font-weight: 800; box-shadow: none; min-height: 52px;
+  transition: transform 160ms var(--rd-ease), background-color 160ms ease; }
+a.bl-cta { color: #fff; }
+.bl-cta:hover { background: var(--t-green-800, #292686); }
+.bl-cta:active { transform: scale(.97); box-shadow: none; }
+.bl-cta.is-ghost { background: #fff; color: var(--rd-ink) !important; border: 1.5px solid var(--rd-line); }
+.bl-cta.is-ghost:hover { background: var(--rd-soft); border-color: var(--t-indigo, #4338ca); }
+.bl-purchase-disclosure { border-inline-start: 4px solid var(--t-indigo, #4338ca); background: var(--rd-soft); border-radius: 0 12px 12px 0; font-weight: 500; }
+.bl-purchase-tool, .bl-checklist, .bl-section.bl-checklist { border: 1px solid var(--rd-line); border-radius: var(--rd-r); box-shadow: none; background: #fff; }
+
+/* ---------- Brand tiles keep their calm look; category tiles ---------- */
+.tc-cat, .tc-path2 { border: 1px solid var(--rd-line); border-radius: var(--rd-r); box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .tc-cat:hover, .tc-path2:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-up); } }
+.bl-home .tc-tile { border: 1px solid var(--rd-line); border-radius: 16px; box-shadow: none; }
+@media (hover: hover) and (pointer: fine) { .bl-home .tc-tile:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-up); } }
+.fp-brands-page .fp-brand-card { border: 1px solid var(--rd-line); box-shadow: var(--rd-shadow); }
+.sr-home .bl-marquee-track a { border: 1px solid var(--rd-line); border-radius: 10px; }
+
+/* ---------- PROJECT: one readable button, one readable field ---------- */
+.pj-btn { background: var(--rd-ink); color: #fff; border: 0; }
+.pj-btn:hover { background: var(--t-green-800, #292686); }
+.pj-ft input { color: var(--t-ink, #141414); background: #fff; }
+.pj-ft input::placeholder { color: #5b6078; opacity: 1; }
+.pj-sec { border-radius: var(--rd-r); }
+
+/* ---------- FIT: the hero button must be readable on its white card ---------- */
+.fit-go { background: var(--rd-ink); color: #fff; border: 0; border-radius: 14px; box-shadow: none; }
+.fit-go:hover { background: var(--t-green-800, #292686); }
+.fit-go:active { transform: scale(.97); }
+.fit-hero { border-radius: 28px; background: linear-gradient(135deg, var(--t-green-950, #101337), #20227a); }
+.fit-finder { border-radius: 22px; }
+
+/* ---------- Home: engine cards and principles ---------- */
+.rd-section { max-width: 1200px; margin: clamp(28px, 5vw, 56px) auto 0; padding-inline: 20px; }
+.rd-section h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; color: var(--rd-ink); }
+.rd-section > p.rd-sub { margin: 0 0 18px; color: var(--t-ink-2, #3f4358); max-width: 62ch; }
+.rd-engines { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; }
+.rd-engine { position: relative; display: grid; align-content: start; gap: 8px; height: 100%; padding: 20px; border: 1px solid var(--rd-line); border-radius: 20px; background: #fff; color: var(--rd-ink); text-decoration: none;
+  box-shadow: var(--rd-shadow); transition: transform 200ms var(--rd-ease), box-shadow 200ms var(--rd-ease), border-color 160ms ease; }
+.rd-engine svg { width: 28px; height: 28px; color: var(--t-indigo, #4338ca); }
+.rd-engine strong { font-size: 1.15rem; font-weight: 800; }
+.rd-engine span { color: var(--t-ink-2, #3f4358); font-size: .95rem; line-height: 1.5; }
+.rd-engine em { font-style: normal; font-weight: 700; font-size: .9rem; color: var(--t-indigo, #4338ca); margin-top: 4px; }
+.rd-engine:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+.rd-engine:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) { .rd-engine:hover { transform: translateY(-2px); box-shadow: var(--rd-shadow-up); border-color: #c9cfe6; } }
+.rd-principles { list-style: none; margin: 0; padding: clamp(18px, 3vw, 28px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 18px 28px; border-radius: 24px; background: var(--rd-soft); border: 1px solid var(--rd-line); }
+.rd-principles li { display: grid; gap: 4px; }
+.rd-principles strong { color: var(--rd-ink); font-weight: 800; }
+.rd-principles span { color: var(--t-ink-2, #3f4358); font-size: .95rem; line-height: 1.55; }
+.rd-more { margin-top: 14px; font-weight: 700; }
+.rd-more a { color: var(--t-indigo, #4338ca); }
+@keyframes rd-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.rd-engines > li { animation: rd-in 360ms var(--rd-ease) both; }
+.rd-engines > li:nth-child(2) { animation-delay: 50ms; } .rd-engines > li:nth-child(3) { animation-delay: 100ms; } .rd-engines > li:nth-child(4) { animation-delay: 150ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-engines > li { animation: none; }
+  .rd-engine, .bl-cta, .bl-card { transition: none; }
+  .rd-engine:hover, .rd-engine:active, .bl-card:hover, .bl-card:active, .tc-cat:hover, .tc-path2:hover, .bl-home .tc-tile:hover { transform: none; }
+}
+
+/* Purchase CTA: same primary button everywhere (beats the showroom coral rules by specificity). */
+.bl-product .bl-purchase-action > a.bl-cta:not(.is-ghost), .bl-buybar a.bl-cta { background: var(--rd-ink); color: #fff; border-color: transparent; }
+.bl-product .bl-purchase-action > a.bl-cta:not(.is-ghost):hover { background: var(--t-green-800, #292686); }
+.bl-product .bl-purchase-disclosure { background: var(--rd-soft); padding: 10px 14px; border-radius: 12px; border-inline-start: 4px solid var(--t-indigo, #4338ca); color: var(--t-ink-2, #3f4358); }
+
+/* `.fp button { color: inherit }` (0,1,1) beat single-class button colours: restate with higher specificity. */
+.pj .pj-btn, .fp .pj-btn { background: var(--rd-ink); color: #fff; }
+.fp .fit-go, .fit-finder .fit-go { background: var(--rd-ink); color: #fff; }
+.fp button.bl-cta:not(.is-ghost) { background: var(--rd-ink); color: #fff; }
+.bl-card-media { border-bottom: 1px solid var(--rd-line); }
+
+/* Home (fit-home): same ink as the rest of the site instead of a separate green. */
+.fit-home-searchbar button, .fit-all-models button { background: var(--rd-ink); color: #fff; }
+.fit-home-suggestions a:hover, .fit-home-suggestions a[aria-selected="true"] { background: var(--rd-soft); }
+.fit-home-nav .bl-header-row a:hover { background: var(--t-green-100); color: var(--rd-ink); }
+.fit-browse-home { color: var(--t-ink, #141414); }

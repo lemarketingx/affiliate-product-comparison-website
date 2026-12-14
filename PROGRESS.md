@@ -649,3 +649,9 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Lint מלא (`npm run lint`): בסיס קיים 37 שגיאות/119 אזהרות בקבצים ישנים; לא שונו.
 - לא נבדק/חסום: פרודקשן, Search Console (ראו 16), Supabase אמיתי/branch (עולה כסף), הכנסות מאומתות (לא ידוע, לא אפס), Figma (קריאה בלבד).
 - לא בוצע: merge, deploy, מיגרציה בפרודקשן.
+
+## 2026-12-14 — Redesign (home, search/deals, category, product, PROJECT, FIT)
+- `app/redesign.css` (loaded last) replaces the hard-shadow "price tag" look of `atelier.css` with the calm design-system look: hairline borders, soft elevation, 18–22px radii, one dark primary button, responsive `auto-fill` listing grid, gated hover lift, press `scale(.97)`, reduced-motion safe.
+- Home: search hero → model browser → four engine cards (`app/home-engines.tsx`: plan / check / FIT / home) → principles strip (price from provider with update time, verified match with source, clicks ≠ purchases, link to /disclosure). No numbers or claims added.
+- Contrast fixes: PROJECT "הבינו אותי" and FIT "בואו נראה מה מתאים" were dark/low-contrast because `.fp button { color: inherit }` out-ranked single-class button rules; restated with higher specificity.
+- Verified: typecheck, lint 0/0, unit 327/327, build, full Playwright 146/146; screenshots 320/390/768/1440/1920 with no horizontal overflow (only console errors: provider image hosts blocked by sandbox proxy).

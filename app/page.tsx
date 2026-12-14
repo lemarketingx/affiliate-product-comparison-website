@@ -2,6 +2,7 @@ import { siteOrigin } from "../lib/site-url";
 import { PublicShell } from "./public-shell";
 import { HomeSearchHero } from "./fit/home-search-hero";
 import { HomeModelBrowser } from "./fit/home-model-browser";
+import { HomeEngines, HomePrinciples } from "./home-engines";
 
 export const revalidate = 60;
 export const metadata = { alternates: { canonical: "/" } };
@@ -22,6 +23,8 @@ export default function HomePage() {
       <main id="main" className="fit-browse-home">
         <HomeSearchHero />
         <HomeModelBrowser />
+        <HomeEngines />
+        <HomePrinciples />
       </main>
     </PublicShell>
   </>;

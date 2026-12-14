@@ -10,6 +10,7 @@ import "./showroom.css";
 import "./tachles.css";
 import "./atelier.css";
 import "./ds.css";
+import "./redesign.css";
 import { CardSpotlight } from "./card-spotlight";
 
 export const metadata: Metadata = {
