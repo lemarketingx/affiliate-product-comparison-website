@@ -4,7 +4,7 @@ import { safeAliUrl, formatMoney } from "../lib/dealpilot/urls.ts";
 import { allowedAdminId } from "../lib/dealpilot/auth-policy.ts";
 import { allowRequest } from "../lib/dealpilot/rate-limit.ts";
 import { sameRequestOrigin } from "../lib/dealpilot/request-origin.ts";
-import { supabaseConfig } from "../lib/supabase/config.ts";
+import { readFileSync } from "node:fs";
 
 test("redirect allowlist rejects lookalikes, credentials, ports and unsafe schemes", () => {
   for (const url of [
@@ -51,10 +51,10 @@ test("CSRF check uses browser Host while rejecting foreign origins and missing O
   assert.equal(sameRequestOrigin(request("http://evil.test")), false);
   assert.equal(sameRequestOrigin(request(null)), false);
 });
-test("legacy Supabase configuration stays disconnected even when old variables exist", () => {
-  const original = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  process.env.NEXT_PUBLIC_SUPABASE_URL = "https://legacy.example.supabase.co";
-  assert.equal(supabaseConfig(), null);
-  if (original === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
-  else process.env.NEXT_PUBLIC_SUPABASE_URL = original;
+test("other sites' Supabase variables never configure the DealPilot store", () => {
+  // The quarantined portal used NEXT_PUBLIC_SUPABASE_*; FINZO uses SUPABASE_URL / SUPABASE_SERVICE_KEY. server.ts is not
+  // importable in node:test (extensionless imports), so assert on its source: the only variables it may read are DEALPILOT_*.
+  const source = readFileSync(new URL("../lib/catalog-store/server.ts", import.meta.url), "utf8");
+  const read = [...source.matchAll(/process\.env\.([A-Z0-9_]*SUPABASE[A-Z0-9_]*)/g)].map((m) => m[1]).sort();
+  assert.deepEqual([...new Set(read)], ["DEALPILOT_SUPABASE_SERVICE_ROLE_KEY", "DEALPILOT_SUPABASE_URL"]);
 });
