@@ -32,7 +32,7 @@ test("real KSP names seen in production: SD with adapter matches; toner of Xerox
   assert.equal(matchKspOffers("garden-irrigation", "timer", [o("אקדח השקיה מצב זרימה יחיד")]).length, 0);
   assert.equal(matchKspOffers("home-workstation", "stand", [o("כיסוי מעמד Premium 360 Leather ל- Apple iPad")]).length, 0);
 });
-test("component without a rule gets nothing (no similarity matching)", () => assert.deepEqual(matchKspOffers("smart-home", "hub", [o("Zigbee hub")]), []));
+test("component without a rule gets nothing (no similarity matching)", () => assert.deepEqual(matchKspOffers("led-lighting", "psu", [o("ספק כוח 750W למחשב")]), []));
 test("KSP offer keeps its real update time, is never verified and is not hidden by age", () => {
   const k = kspToOffer(o("כרטיס זיכרון microSD"));
   assert.equal(k.observedAt, "2026-12-02T14:31:06Z");
@@ -41,4 +41,22 @@ test("KSP offer keeps its real update time, is never verified and is not hidden 
   assert.equal(usablePrice({ ...k, noExpiry: false }, Date.parse("2026-12-30T00:00:00Z")), null);
   assert.equal(usablePrice({ ...k, observedAt: null }, Date.now()), null);
   assert.equal(usablePrice(kspToOffer(o("x", { price: 0 })), Date.now()), null);
+});
+
+test("mandatory components: real KSP names (2026-12) match precisely, lookalikes do not", () => {
+  const m = (t, i, n) => matchKspOffers(t, i, [o(n)]).length;
+  assert.equal(m("home-workstation", "inputs", "סט מקלדת ועכבר Logitech Desktop Set MK120 Retail"), 1);
+  assert.equal(m("home-workstation", "inputs", "מתג KVM של UGREEN עבור 2 מסכים"), 0);
+  assert.equal(m("gaming-setup", "cable", "כבל 8K 60Hz HDMI 2.1 באורך 1.5 מטר מבית UGREEN - צבע שחור"), 1);
+  assert.equal(m("gaming-setup", "cable", "מתאם USB C ל HDMI 4K"), 0);
+  assert.equal(m("car-accessories", "charger", "מטען USB כפול לרכב Xiaomi Mi Charger 37W צבע כסוף"), 1);
+  assert.equal(m("car-accessories", "charger", "מגן תא מטען לרכב Bpower"), 0);
+  assert.equal(m("car-accessories", "charger", "זרוע מטען מגנטי אלחוטי לרכב Eco 15W"), 0);
+  assert.equal(m("car-accessories", "holder", "מעמד אוניברסלי לדשבורד ברכב עם זרוע גמישה Toiko TK-DW3"), 1);
+  assert.equal(m("car-accessories", "holder", "מעמד MagSafe מתכוונן לרכב לטלפון נייד VicoFlex"), 1);
+  assert.equal(m("robot-vacuum", "robot", "שואב אבק רובוטי שוטף Narwal Freo Z10 Ultra"), 1);
+  assert.equal(m("robot-vacuum", "robot", "מודול חיבור למים וניקוז לשואב אבק רובוטי שוטף Narwal"), 0);
+  assert.equal(m("robot-vacuum", "robot", "ערכת אביזרים לשואב אבק רובוטי Anker Eufy"), 0);
+  assert.equal(m("smart-home", "hub", "רכזת חכמה תומכת Matter דגם Hub Mini מבית SwitchBot"), 1);
+  assert.equal(m("smart-home", "hub", "באנדל מנעול חכם לדלת + רכזת חכמה תומכת Matter"), 0);
 });

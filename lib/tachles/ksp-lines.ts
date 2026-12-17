@@ -35,6 +35,13 @@ export const KSP_LINE_RULES: Record<string, Rule> = {
   "hand-tools:bits": { q: "מברג", must: [/(ביט|ביטים)/] },
   "hand-tools:level": { q: "פלס", must: [W("פלס|פלס (?:לייזר|מים|בועה)")] },
   "robot-vacuum:brushes": { q: "מברשת", must: [/מברשת/, /(רובוטי|רובוט שואב|roborock|dreame|xiaomi|רובורוק|דרים|שיאומי)/i] },
+  "home-workstation:inputs": { q: "סט מקלדת ועכבר", must: [/סט מקלדת ועכבר/] },
+  "gaming-setup:cable": { q: "כבל hdmi", must: [/^כבל/, /(hdmi|displayport)/i], mustNot: [/(מתאם|מפצל|מתג|תחנת|hub|מטען)/i] },
+  "car-accessories:charger": { q: "מטען לרכב", must: [/^מטען/, /לרכב/], mustNot: [/(אלחוטי|מגנטי|מעמד|תא מטען|קפיצה|סוללת)/] },
+  "car-accessories:holder": { q: "מעמד לרכב", must: [/^מעמד/, /(לרכב|ברכב|הרכב)/], mustNot: [/(מטען|תא מטען)/] },
+  "robot-vacuum:robot": { q: "שואב אבק רובוטי", must: [/^שואב אבק (?:שוטף )?רובוטי/], mustNot: [/(קפסול|מודול|נוזל|ערכת|אביזר|מברשת|פילטר|מסנן|שקית|מטלית|מיכל|סוללה|תחנת|חלפים)/] },
+  "robot-vacuum:filters": { q: "פילטר לשואב רובוטי", must: [/(פילטר|מסנן)/, /רובוטי/] },
+  "smart-home:hub": { q: "רכזת חכמה", must: [/^רכזת חכמה/], mustNot: [/(מנעול|באנדל|קודן)/] },
   "charger:cable": { q: "כבל usb", must: [/כבל/, /usb/i], mustNot: [/(מתאם|מפצל|hdmi)/i] },
 };
 
