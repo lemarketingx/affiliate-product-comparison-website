@@ -2,7 +2,8 @@ import { adminSession } from "../../../../lib/dealpilot/auth";
 import { allowRequest } from "../../../../lib/dealpilot/rate-limit";
 import { sameRequestOrigin } from "../../../../lib/dealpilot/request-origin";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
-import { decideFit, syncFitMatches } from "../../../../lib/fit/server";
+import { decideFit, deleteVerification, saveVerification, syncFitMatches } from "../../../../lib/fit/server";
+import { parseRecordInput } from "../../../../lib/fit/verification-input";
 import { isKind, modelByKey } from "../../../../lib/fit/reference";
 
 export const runtime = "nodejs";
@@ -39,6 +40,18 @@ export async function POST(request: Request) {
       const origin = body.origin === "original" || body.origin === "compatible" ? body.origin : null;
       const note = typeof body.note === "string" ? body.note.replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 200) : null;
       const r = await decideFit({ product_id: productId, model, decision, kinds, origin, note: note || null });
+      return Response.json({ ok: true, sync: r }, { headers });
+    }
+    if (body.action === "verify_save") {
+      const parsed = parseRecordInput(body.record);
+      if (!parsed.ok) return fail(parsed.code, 400);
+      const id = Number.isSafeInteger(body.id) && (body.id as number) > 0 ? (body.id as number) : undefined;
+      const r = await saveVerification(parsed.record, id);
+      return Response.json({ ok: true, sync: r }, { headers });
+    }
+    if (body.action === "verify_delete") {
+      if (!Number.isSafeInteger(body.id) || (body.id as number) < 1) return fail("INVALID_ID", 400);
+      const r = await deleteVerification(body.id as number);
       return Response.json({ ok: true, sync: r }, { headers });
     }
     return fail("UNKNOWN_ACTION", 400);

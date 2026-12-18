@@ -1,10 +1,11 @@
 import { requireAdmin } from "../../../../lib/dealpilot/auth";
 import { storeConfigured } from "../../../../lib/catalog-store/server";
-import { fitStats, getFitAdminData, type FitStats } from "../../../../lib/fit/server";
+import { fitStats, getFitAdminData, listVerifications, type FitStats } from "../../../../lib/fit/server";
 import { coverage, FIT_MIN_ORDERS, SEO_MIN_PRODUCTS, seoIndex, STORE_LABEL, type FitListing } from "../../../../lib/fit/listing";
 import { ACCESSORY_KINDS, FIT_BRANDS, FIT_MODELS, KIND_BY_SLUG, MANUFACTURER_RELATIONS, modelByKey, modelKey, modelLabel, modelsOf } from "../../../../lib/fit/reference";
 import { modelPath } from "../../../../lib/fit/content";
-import { CorrectForm, DecideButtons, SyncButton } from "./actions";
+import { CorrectForm, DecideButtons, DeleteVerification, SyncButton, VerificationForm } from "./actions";
+import type { VerificationRow } from "../../../../lib/fit/verification-store";
 
 export const dynamic = "force-dynamic";
 const label = (key: string) => { const m = modelByKey(key); return m ? modelLabel(m) : key || "—"; };
@@ -28,9 +29,11 @@ function Product({ l }: { l: FitListing }) {
 export default async function FitAdminPage() {
   await requireAdmin();
   const ready = storeConfigured();
-  const [data, stats] = await Promise.all([
+  const [data, stats, records] = await Promise.all([
     getFitAdminData(),
     ready ? fitStats(30).catch(() => null) : Promise.resolve(null as FitStats | null),
+    // null = the verification functions are not installed in this database yet (migration 20261218100000 pending).
+    ready ? listVerifications().catch(() => null) : Promise.resolve(null as VerificationRow[] | null),
   ]);
   const listings = data.listings;
   const cov = coverage(listings);
@@ -160,6 +163,31 @@ export default async function FitAdminPage() {
             ))}</tbody>
           </table></div>
         ) : <p className="dp-muted">אין עדיין.</p>}
+      </section>
+
+      <section className="dp-panel">
+        <h2>רשומות אימות מול היצרן ({records?.length ?? 0})</h2>
+        <p className="dp-muted">רשימה הופכת ל&quot;מאומתת&quot; רק עם מק&quot;ט יצרן, עמוד רשמי של היצרן, ציטוט, תאריך, וקישור מוכח בין הרשימה לחלק (מק&quot;ט בכותרת או אישור ידני). דמיון שמות, הזמנות ודירוגים לא נחשבים.</p>
+        {records === null ? <p className="dp-muted" role="status">הפונקציות לשמירת רשומות אימות טרם הותקנו במסד הנתונים (ממתין לאישור מיגרציה).</p> : (
+          <>
+            <VerificationForm models={modelOptions} kinds={kindOptions} />
+            {records.length ? (
+              <div className="dp-table-wrap"><table className="dp-table">
+                <thead><tr><th>דגם</th><th>סוג</th><th>רמה</th><th>מק&quot;ט</th><th>מקור</th><th>נבדק</th><th>מוצר</th><th></th></tr></thead>
+                <tbody>{records.map((r) => (
+                  <tr key={r.id}>
+                    <td>{label(r.model)}</td><td>{kindLabel(r.kind)}</td><td>{r.level === "verified" ? "מאומת" : r.level === "possible" ? "אפשרי" : "נדחה"}</td>
+                    <td><code dir="ltr">{r.part_number ?? "—"}</code></td>
+                    <td>{r.source_url ? <a href={r.source_url} rel="noopener noreferrer nofollow" target="_blank">{r.source_name || "מקור"}</a> : "—"}</td>
+                    <td>{r.checked_at ?? "—"}</td>
+                    <td>{r.listing_id ? <code dir="ltr">{r.listing_id}</code> : "—"}</td>
+                    <td><DeleteVerification id={r.id} /></td>
+                  </tr>
+                ))}</tbody>
+              </table></div>
+            ) : <p className="dp-muted">אין עדיין.</p>}
+          </>
+        )}
       </section>
 
       <section className="dp-panel">

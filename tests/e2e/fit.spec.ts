@@ -107,3 +107,30 @@ test("admin can reject and restore a match; anonymous callers are refused", asyn
     await page.screenshot({ path: `test-results/admin-fit-${width}.png`, fullPage: true });
   }
 });
+
+test("admin verification records: invalid refused, valid saved and listed, deleted; no console errors", async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await asAdmin(context);
+  await page.goto(BASE + "/admin/fit");
+  const api = (record: object) => page.request.post(BASE + "/api/admin/fit", { data: { action: "verify_save", record }, headers: { origin: BASE } });
+  const base = { model: "dreame/l10s-ultra", kind: "filter" };
+  expect((await api({ ...base, level: "verified" })).status()).toBe(400);
+  expect((await api({ ...base, level: "verified", partNumber: "RAA1-AB12", sourceUrl: "https://evil.example/p", checkedAt: "2026-12-01", evidence: "official quote" })).status()).toBe(400);
+  expect((await api({ model: "dreame/l99", kind: "filter", level: "possible" })).status()).toBe(400);
+  const ok = await api({ ...base, level: "verified", partNumber: "RAA1-AB12", sourceUrl: "https://www.dreametech.com/p", sourceName: "Dreame", checkedAt: "2026-12-01", evidence: "official quote" });
+  expect(ok.status()).toBe(200);
+  await page.goto(BASE + "/admin/fit");
+  await expect(page.getByRole("heading", { name: /רשומות אימות מול היצרן \(1\)/ })).toBeVisible();
+  await expect(page.getByText("RAA1-AB12")).toBeVisible();
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(BASE + "/admin/fit");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await page.screenshot({ path: `test-results/admin-fit-verification-${width}.png`, fullPage: true });
+  }
+  await page.getByRole("button", { name: "מחיקה" }).click();
+  await expect(page.getByRole("heading", { name: /רשומות אימות מול היצרן \(0\)/ })).toBeVisible();
+  expect(errors).toEqual([]);
+});
