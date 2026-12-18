@@ -44,3 +44,10 @@ Free: אין גיבוי אוטומטי. כל שלוש החבילות מוסיפ�
 - אומת אחרי: 3 טבלאות קיימות, RLS פעיל בכולן, anon/authenticated ללא select ולא ב־ACL של PUBLIC, service_role כן; 6 פונקציות — EXECUTE ל־service_role בלבד; `dp_spec_stats`/`dp_spec_list` מחזירות `[]`; 0 שורות בטבלאות.
 - ללא שינוי: dp_products 9,289 (אותו ערך לפני/אחרי ההרצה), dp_provider_offers 50,287, טביעת אצבע KSP זהה (`4007e52b…`).
 - לא נבדק: טעינת האתר החי (`/`, `/fit`, `/api/health`) — אין לי גישה. לא הופעלו B ו־C.
+
+## תוצאת הרצה — חבילה C (2026-12-18, באישור הבעלים)
+- צעד 0: `dealpilot` PG 17.11 בריא; הטבלה לא הייתה קיימת ולא רשומה.
+- הורצה דרך `apply_migration` (`fit_verification_sources`), נרשמה בגרסה `20261218073638`. נוסח ה־SQL זהה לקובץ בריפו.
+- אומת: הטבלה קיימת, RLS פעיל, anon/authenticated ללא select ולא ב־ACL של PUBLIC, service_role כן, שני אילוצי הראיות קיימים, 0 שורות.
+- ללא שינוי: dp_products 9,289, dp_provider_offers 50,287, טביעת אצבע KSP זהה, dp_fit_matches 562, dp_fit_decisions 0.
+- לא נבדק: האתר החי. B לא הופעלה.
