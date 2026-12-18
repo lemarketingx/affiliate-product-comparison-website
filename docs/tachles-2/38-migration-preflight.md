@@ -59,3 +59,21 @@ Free: אין גיבוי אוטומטי. כל שלוש החבילות מוסיפ�
 - ללא שינוי: dp_products 9,289, dp_provider_offers 50,287, טביעת אצבע KSP זהה.
 - לא נבדק: האתר החי. עמלות אמיתיות: אין; לא יובא דבר. Rollback לא היה נדרש (מוכן: `rollbacks/20261214120000_commission_imports.down.sql`, שומר נתונים ב־`dp_archive`).
 - נשארת פתוחה: מיגרציה D (פונקציות אימות FIT) — לא מאושרת.
+
+## Preflight — חבילה D, פונקציות אימות FIT (2026-12-18; לא הופעלה, ממתינה לאישור נפרד)
+קובץ: `20261218100000_fit_verification_functions.sql` · Rollback: `rollbacks/20261218100000_fit_verification_functions.down.sql` (`drop function if exists` של שלוש הפונקציות בלבד).
+
+**נבדק (קריאה בלבד מול `dealpilot`, PG 17.11):**
+- שלוש הפונקציות (`dp_fit_verification_save/list/delete`) לא קיימות; החבילה לא רשומה בהיסטוריה → `create or replace` לא מחליף שום אובייקט קיים.
+- `dp_fit_verifications` קיימת עם 15 העמודות וטיפוסיהן כפי ש־D מניחה (id, model, variant, kind, part_number, source_url, source_name, checked_at date, evidence, limitations, level, listing_id, listing_identity default 'none', listing_evidence, created_at); כל 17 האילוצים קיימים (כולל `dp_fit_verified_needs_evidence` ו־`dp_fit_verified_listing_identity`); 0 שורות; RLS פעיל.
+- הרשאות: service_role — insert/delete כן; anon — ללא select. D נותנת EXECUTE ל־service_role בלבד ומסירה מ־public/anon/authenticated.
+- תלויות: D לא תלויה בשום אובייקט אחר חוץ מהטבלה. אין נגיעה בטבלאות/פונקציות קיימות. dp_products 9,289 / dp_provider_offers 50,287.
+- בדיקות מקומיות (PG16): שמירה, עדכון, מחיקה, דחיית verified בלי ראיות, id לא קיים → P0002, חסימת anon/authenticated, Rollback + יישום מחדש; בדיקת Playwright מקצה לקצה על pglite.
+
+**לא נבדק:**
+- הרצה על PG17 אמיתי: אין PG17 מקומי בסביבה (רק 16). ה־SQL משתמש רק ב־plpgsql/SQL רגיל (`create or replace function`, `jsonb`, `array`), ללא תכונה שהשתנתה בין 16 ל־17. לא נוצר branch של Supabase (עלות).
+- האתר החי; התנהגות הממשק בפרודקשן אחרי ההפעלה.
+
+**סיכונים:** נמוכים. פונקציות חדשות בלבד; בלי אישור D הממשק בייצור מציג "הפונקציות טרם הותקנו" ו־FIT לא משתנה. אחרי ההפעלה, רשומה "מאומת" לרשימה פועלת כאישור (גובר עליה רק החלטת אדמין) — לכן אין להזין רשומות אמת בלי בדיקה ידנית של המקור הרשמי. Rollback מוחק רק פונקציות; רשומות בטבלה נשארות.
+
+**המלצה: GO** להפעלת D, באישור נפרד של הבעלים, בנוהל הרגיל (צעד 0, apply_migration, אימות הרשאות/ספירות, אימות שה־FIT הציבורי זהה לפני ואחרי).
