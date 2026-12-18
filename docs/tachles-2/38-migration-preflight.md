@@ -51,3 +51,11 @@ Free: אין גיבוי אוטומטי. כל שלוש החבילות מוסיפ�
 - אומת: הטבלה קיימת, RLS פעיל, anon/authenticated ללא select ולא ב־ACL של PUBLIC, service_role כן, שני אילוצי הראיות קיימים, 0 שורות.
 - ללא שינוי: dp_products 9,289, dp_provider_offers 50,287, טביעת אצבע KSP זהה, dp_fit_matches 562, dp_fit_decisions 0.
 - לא נבדק: האתר החי. B לא הופעלה.
+
+## תוצאת הרצה — חבילה B, עמלות (2026-12-18, באישור הבעלים)
+- צעד 0: `dealpilot` PG 17.11 בריא; אין טבלאות `dp_commission*`, אין סכמת `dp_archive`, לא רשומה; עמודות `dp_click_events` הנדרשות ללוח המחוונים קיימות (provider, product_id, created_at, page, is_test).
+- הורצה דרך `apply_migration` (`commission_imports`), נרשמה בגרסה `20261218100306`. ה־SQL זהה לקובץ בריפו, ללא `begin/commit` (העטיפה של apply_migration היא הטרנזקציה).
+- אומת: 3 טבלאות עם RLS, anon/authenticated ללא select ולא ב־ACL של PUBLIC, service_role כן; 6 פונקציות EXECUTE ל־service_role בלבד; `dp_commission_dashboard` ו־`dp_commission_history` עובדות ומחזירות ריק; 0 שורות בכל הטבלאות.
+- ללא שינוי: dp_products 9,289, dp_provider_offers 50,287, טביעת אצבע KSP זהה.
+- לא נבדק: האתר החי. עמלות אמיתיות: אין; לא יובא דבר. Rollback לא היה נדרש (מוכן: `rollbacks/20261214120000_commission_imports.down.sql`, שומר נתונים ב־`dp_archive`).
+- נשארת פתוחה: מיגרציה D (פונקציות אימות FIT) — לא מאושרת.
