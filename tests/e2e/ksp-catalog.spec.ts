@@ -138,12 +138,10 @@ test("a KSP image that fails to load (blocked outside Israel, removed, 403) fall
     const box = await cards.first().locator(".bl-card-media").boundingBox();
     expect(box!.height).toBeGreaterThan(100);
     await expect(cards.first().locator(".bl-img-fallback b")).toHaveText("Anker");
-    // The home page "buy in Israel" path card drops failed thumbnails and keeps its placeholder.
+    // The home page no longer renders KSP path cards (search-first home, #76); a failed thumbnail there is not applicable.
+    // The home must still load without console-breaking image errors when KSP images are blocked.
     await page.goto(BASE + "/");
-    const path = page.locator(".tc-path2.is-il .tc-path2-media");
-    await expect(path).toBeVisible();
-    await expect(path.locator(".tc-path2-placeholder")).toBeVisible();
-    expect(await path.locator("img").count()).toBe(0);
+    await expect(page.locator(".rd-hero")).toBeVisible();
     await context.close();
   }
 });

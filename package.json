@@ -6,29 +6,37 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:demo": "DEALPILOT_DEMO_MODE=1 DEALPILOT_DIST_DIR=.next-demo next build",
+    "start:demo": "DEALPILOT_DEMO_MODE=1 DEALPILOT_DIST_DIR=.next-demo next start",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "eslint . --max-warnings 0",
+    "lint:tachles": "eslint app/start app/project app/check app/home app/design app/track-beacon.tsx \"app/admin/(private)/specs\" \"app/admin/(private)/tachles\" app/api/track app/api/admin/specs lib/tachles lib/preflight/product-types-extra.ts tests/e2e/start.spec.ts tests/e2e/project.spec.ts tests/e2e/check.spec.ts tests/e2e/check-store.spec.ts tests/e2e/home.spec.ts tests/e2e/design.spec.ts tests/e2e/admin-tachles.spec.ts"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.5.15",
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.119.0",
     "lucide-react": "1.31.0",
     "next": "16.4.6",
     "next-auth": "4.24.15",
+    "pg": "^8.23.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "server-only": "0.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.15",
     "@playwright/test": "1.65.1",
     "@types/node": "22.19.19",
+    "@types/pg": "^8.23.1",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "axe-core": "4.10.3",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.1",
     "typescript": "5.9.3"
   }
 }

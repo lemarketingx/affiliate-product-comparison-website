@@ -3,7 +3,6 @@ import { DASHCAM_GUIDE_PATH } from "../../../lib/dealpilot/dashcam-guide";
 import { getOfferPage, getOfferFacets } from "../../../lib/providers/server";
 import { kspBrandForSlug } from "../../../lib/dealpilot/brand-directory";
 import { parseOfferQuery, offerQueryHref } from "../../../lib/providers/catalog-query";
-import { tcCategory } from "../../../lib/providers/taxonomy";
 import { BrandCategoryChips } from "../../brand-category-chips";
 import { OfferCard } from "../../offer-card";
 import { notFound } from "next/navigation";

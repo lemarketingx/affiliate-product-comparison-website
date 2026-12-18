@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- admin tester previews provider-hosted images */
 import { useState } from "react";
 import { ExternalLink, LoaderCircle, Search, ShieldCheck } from "lucide-react";
 

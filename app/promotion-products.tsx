@@ -8,6 +8,7 @@ import { freshnessLabel, priceAgeHours, PRICE_WARN_AGE_HOURS } from "../lib/cata
 import { campaignPeriod, campaignZoneLabels, currentCampaignAnnouncement, type CampaignAnnouncement } from "../lib/aliexpress/campaign-announcement";
 import { getStoredCampaignAnnouncement } from "../lib/aliexpress/campaign-announcement-server";
 import ProductImage from "./product-image";
+import { nowMs } from "../lib/tachles/clock";
 
 export const promotionEndDate = new Intl.DateTimeFormat("he-IL", {
   day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jerusalem",
@@ -37,7 +38,7 @@ export function PromotionCards({ products }: { products: PromotionCard[] }) {
 }
 
 export function OfficialPromotionBanner({ banner }: { banner: PublicPromotions["officialBanners"][number] }) {
-  if (!banner.endsAt || !(Date.parse(banner.endsAt) > Date.now())) return null;
+  if (!banner.endsAt || !(Date.parse(banner.endsAt) > nowMs())) return null;
   return <a className="dp-official-promotion" href={`/go/b/${banner.id}`} {...sponsored}>
     {/* The original Portals creative is displayed without cropping or overlays. */}
     {banner.image && <ProductImage src={banner.image} alt="" width={600} height={200} />}

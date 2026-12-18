@@ -1,0 +1,8 @@
+.dsx section { margin-top: 40px; } .dsx h2 { font-size: var(--ds-text-xl); color: var(--t-green-950); margin: 0 0 16px; }
+.dsx-swatches { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.dsx-swatches li { display: grid; gap: 4px; } .dsx-sw { height: 56px; border-radius: 12px; border: 1px solid var(--t-green-200); }
+.dsx-swatches small { color: var(--t-ink-2); }
+.dsx-row { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 16px; align-items: flex-start; } .dsx-grow { flex: 1 1 220px; }
+.dsx-row > .ds-verdict { flex: 1 1 220px; } .dsx-row .ds-verdict p { margin: 6px 0 0; }
+.dsx-t1 { font-size: var(--ds-text-2xl); font-weight: 800; margin: 0; line-height: 1.1; } .dsx-t2 { font-size: var(--ds-text-xl); font-weight: 700; margin: 8px 0; } .dsx-t3 { font-size: var(--ds-text-md); max-width: 70ch; } .dsx-t4 { font-size: var(--ds-text-xs); color: var(--t-muted); }
+.dsx-list { line-height: 2; color: var(--t-ink-2); }

@@ -4,9 +4,9 @@ test("public discovery navigation, filters and explicit unavailable catalog", as
   page,
 }) => {
   await page.goto("/");
-  // The one primary action on the homepage is now searching by vacuum model.
+  // The home leads with one message and a natural-language search.
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מחפשים מוצר? בודקים תכל׳ס.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("מה לקנות, מה מתאים, ואם זה שווה את זה.");
   await expect(
     page.getByRole("link", { name: "מרכז שליטה", exact: true }),
   ).toHaveCount(0);
@@ -175,10 +175,10 @@ for (const width of [304, 320, 375, 412, 768, 1366, 1920]) {
     ).toBe(true);
     expect(await page.locator("html").getAttribute("dir")).toBe("rtl");
     const nav = page.getByRole("navigation", { name: "ניווט ראשי" });
-    await expect(nav.getByRole("link")).toHaveCount(9);
+    await expect(nav.getByRole("link")).toHaveCount(6);
     for (const link of await nav.getByRole("link").all()) await expect(link).toBeInViewport();
     await expect(page.locator(".fit-home-nav summary")).toHaveCount(0);
-    await expect(page.getByRole("combobox", { name: "חיפוש בכל המוצרים" })).toBeInViewport();
+    await expect(page.getByRole("textbox", { name: "מה אתם רוצים לעשות?" })).toBeInViewport();
     await expect(page.locator("main h1")).toHaveCount(1);
   });
 }

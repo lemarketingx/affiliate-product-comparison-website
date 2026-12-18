@@ -1,0 +1,11 @@
+-- READ-ONLY verification queries (safe to run by an admin; they change nothing).
+-- 1. The reader role: login, not superuser, no table privileges.
+select rolname, rolcanlogin, rolsuper, rolcreatedb, rolcreaterole, rolreplication from pg_roles where rolname = 'mona_dealpilot_ro';
+select has_table_privilege('mona_dealpilot_ro','public.dp_click_events','select') as can_select_clicks; -- expect false
+-- 2. EXECUTE only on the two functions; none for anon/authenticated/public.
+select p.proname, r.rolname, has_function_privilege(r.rolname, p.oid, 'execute') as can_execute
+from pg_proc p join pg_namespace n on n.oid=p.pronamespace and n.nspname='mona_private'
+cross join (select rolname from pg_roles where rolname in ('anon','authenticated','mona_dealpilot_ro','service_role')) r order by 1,2;
+-- 3. SECURITY DEFINER with empty search_path, returning counts only.
+select proname, prosecdef, proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='mona_private';
+-- 4. Schema not exposed through the REST API (db "exposed schemas" must not list mona_private).

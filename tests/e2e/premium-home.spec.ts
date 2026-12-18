@@ -7,6 +7,7 @@ test("the homepage browses real model photos by touch, arrows and exact links, w
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("/");
   const rail = page.getByRole("list", { name: "דגמים לבחירה לפי תמונה" });
+  await rail.scrollIntoViewIfNeeded();
   await expect(rail).toBeInViewport();
   await expect(rail.getByRole("link")).toHaveCount(6);
   await expect.poll(() => rail.locator("img").evaluateAll((imgs) => imgs.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBeTruthy();

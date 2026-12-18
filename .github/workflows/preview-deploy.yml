@@ -1,0 +1,107 @@
+# Manual Vercel PREVIEW of the DEMO build, from the GitHub web UI: commit .github/preview-trigger.txt on the branch
+# feature/tachles-2-discovery-mvp (a push trigger is used because workflow_dispatch needs the file on the default branch).
+# Security design (reviewed in docs/tachles-2/33-preview-workflow-security-review.md):
+#   * No third-party actions at all (not even actions/checkout): nothing to pin or to compromise. Runner image pinned to
+#     ubuntu-24.04; Vercel CLI pinned to an exact version. Permissions: contents: read only.
+#   * Two jobs. `verify` has NO secrets. `deploy` receives VERCEL_TOKEN only on the three steps that call Vercel.
+#   * Runs only for refs/heads/feature/tachles-2-discovery-mvp (job `if`, and again inside scripts/preview-guard.mjs).
+#   * scripts/preview-guard.mjs runs BEFORE any upload: token belongs to VERCEL_EXPECTED_SCOPE, the project is ours (env marker),
+#     has no Git link and no other environment variables (no secrets, no production DB), and Vercel Authentication covers previews.
+#   * `vercel deploy --environment=preview` (never --prod); the deployment is read back and refused if its target is production.
+#   * crons deleted from the uploaded copy; only DEALPILOT_DEMO_MODE=1 is passed; `vercel pull` is never used.
+# Needs: secret VERCEL_TOKEN, repository variable VERCEL_EXPECTED_SCOPE (your Vercel username or team slug).
+name: preview-deploy
+on:
+  push:
+    branches: [feature/tachles-2-discovery-mvp]
+    paths: [".github/preview-trigger.txt"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview-deploy
+  cancel-in-progress: true
+env:
+  BRANCH: feature/tachles-2-discovery-mvp
+  VERCEL_CLI: "69.1.0"
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/feature/tachles-2-discovery-mvp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DEALPILOT_DEMO_MODE: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch exactly the triggering commit (no stored credentials)
+        run: |
+          B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0); echo "::add-mask::$B64"
+          git -c http.extraheader="AUTHORIZATION: basic $B64" clone --quiet --no-tags --branch "$BRANCH" "https://github.com/${GITHUB_REPOSITORY}.git" work
+          cd work && git checkout --quiet "$GITHUB_SHA" && test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install, build the demo, smoke test (noindex, /admin 404, cron 404)
+        working-directory: work
+        run: |
+          node --version
+          npm ci --ignore-scripts=false
+          npm run build:demo
+          (DEALPILOT_DEMO_MODE=1 DEALPILOT_DIST_DIR=.next-demo npx next start --port 3199 >/tmp/demo.log 2>&1 &)
+          for i in $(seq 1 40); do curl -fs http://127.0.0.1:3199/api/health >/dev/null && break; sleep 1; done
+          curl -fsI http://127.0.0.1:3199/ | grep -i '^x-robots-tag: noindex' || { echo "::error::noindex header missing"; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3199/admin)" = 404 || { echo "::error::/admin reachable in demo"; exit 1; }
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3199/api/cron/catalog?job=prices')" = 404 || { echo "::error::cron route reachable in demo"; exit 1; }
+          pkill -f "next start" || true
+      - name: Clean up
+        if: always()
+        run: rm -rf work /tmp/demo.log
+
+  deploy:
+    needs: verify
+    if: github.ref == 'refs/heads/feature/tachles-2-discovery-mvp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PROJECT: tachles-preview
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Fetch exactly the triggering commit (no stored credentials, no secrets in this step)
+        run: |
+          B64=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0); echo "::add-mask::$B64"
+          git -c http.extraheader="AUTHORIZATION: basic $B64" clone --quiet --no-tags --branch "$BRANCH" "https://github.com/${GITHUB_REPOSITORY}.git" work
+          cd work && git checkout --quiet "$GITHUB_SHA" && test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          rm -rf .git .vercel .env* 2>/dev/null || true
+          node -e "const f='vercel.json',j=JSON.parse(require('fs').readFileSync(f));delete j.crons;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+          ! grep -q crons vercel.json
+      - name: Install the pinned Vercel CLI (no token yet)
+        run: npm i -g "vercel@${VERCEL_CLI}" && vercel --version
+      - name: GUARD before any upload (account, project ownership, no Git, no env secrets, protection ON)
+        working-directory: work
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_EXPECTED_SCOPE: ${{ vars.VERCEL_EXPECTED_SCOPE }}
+        run: node scripts/preview-guard.mjs run
+      - name: Deploy as Preview (demo flag only)
+        id: deploy
+        working-directory: work
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          URL=$(vercel deploy --yes --environment=preview --build-env DEALPILOT_DEMO_MODE=1 --env DEALPILOT_DEMO_MODE=1 | tail -n1)
+          case "$URL" in https://*.vercel.app) ;; *) echo "::error::unexpected deploy output"; exit 1;; esac
+          echo "url=${URL}" >> "$GITHUB_OUTPUT"
+      - name: Read the deployment back; refuse if it is production
+        working-directory: work
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          DEPLOY_URL: ${{ steps.deploy.outputs.url }}
+        run: node scripts/preview-guard.mjs verify-deployment
+      - name: Anonymous request must NOT get the page (second check, after the guard)
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${{ steps.deploy.outputs.url }}/")
+          echo "anonymous request -> ${code}"
+          if [ "${code}" = 200 ]; then echo "::error::Preview answered an anonymous request. Delete this deployment in Vercel."; exit 1; fi
+      - name: Summary
+        run: |
+          { echo "### Preview ready (demo data, not for indexing)"; echo "URL: ${{ steps.deploy.outputs.url }} (sign in to Vercel to open it)"; echo "Commit: ${GITHUB_SHA}"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Clean up
+        if: always()
+        run: rm -rf work ~/.vercel ~/.config/com.vercel.cli 2>/dev/null || true

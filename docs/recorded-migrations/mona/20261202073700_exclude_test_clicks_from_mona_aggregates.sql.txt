@@ -1,0 +1,9 @@
+-- RECORD ONLY. Already applied in production (version 20261202073700). Do not run.
+CREATE OR REPLACE FUNCTION mona_private.dealpilot_click_summary()
+RETURNS TABLE(tracked_clicks_total integer, tracked_clicks_30d integer, clicked_products_30d integer)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $function$ SELECT count(*)::integer, count(*) FILTER (WHERE created_at >= now()-interval '30 days')::integer, count(DISTINCT product_id) FILTER (WHERE created_at >= now()-interval '30 days')::integer FROM public.dp_click_events WHERE is_test IS FALSE; $function$;
+CREATE OR REPLACE FUNCTION mona_private.dealpilot_click_trends_summary()
+RETURNS TABLE(clicks_last7d integer, clicks_previous30d integer)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO ''
+AS $function$ SELECT count(*) FILTER (WHERE created_at >= now()-interval '7 days')::integer, count(*) FILTER (WHERE created_at >= now()-interval '60 days' AND created_at < now()-interval '30 days')::integer FROM public.dp_click_events WHERE is_test IS FALSE; $function$;

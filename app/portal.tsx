@@ -1,16 +1,18 @@
 "use client";
+import Link from "next/link";
 import CampaignEditor from "./campaign-editor";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import {
   LayoutDashboard, Users, ContactRound, Wallet, Megaphone, Settings2, Search, Bell,
   Plus, ArrowUpLeft, ArrowLeft, ChevronDown, ChevronRight, ChevronLeft, CalendarDays,
-  Download, Link2, Copy, Check, Clock3, CircleHelp, Menu, X, Sparkles, TrendingUp,
-  Phone, Mail, ShieldCheck, ExternalLink, LogOut, SlidersHorizontal, CheckCircle2,
+  Download, Link2, Check, Clock3, CircleHelp, Menu, X, Sparkles,
+  Phone, ShieldCheck, ExternalLink, LogOut, SlidersHorizontal, CheckCircle2,
   CircleDot, LoaderCircle, Eye, Send, UserPlus, FileText, 
 } from "lucide-react";
 import { demoData } from "../lib/demo";
-import { STATUS, PURPOSE, DEFAULT_SETTINGS, normalizePhone, calculateCommission, partnerLead, csvCell, money, shortDate } from "../lib/domain";
+import { STATUS, PURPOSE, normalizePhone, calculateCommission, partnerLead, csvCell, money, shortDate } from "../lib/domain";
 import type { PortalData, Partner, Lead, LeadStatus, Settings, Purpose } from "../lib/domain";
 import { Brand, Avatar, StatusBadge, Empty, Modal, CopyButton, PanelTitle, TextLink, copyText } from "./components";
 
@@ -28,6 +30,7 @@ function age(timestamp: number) {
   return minutes < 60 ? "לפני " + minutes + " דקות" : minutes < 1440 ? "לפני " + Math.floor(minutes / 60) + " שעות" : shortDate(timestamp);
 }
 export default function Portal({ signedIn }: { signedIn: boolean }) {
+  const router = useRouter();
   const [demo, setDemo] = useState<PortalData>(() => demoData());
   const [live, setLive] = useState<PortalData | null>(null);
   const [mode, setMode] = useState<"demo" | "live">("demo");
@@ -57,6 +60,7 @@ export default function Portal({ signedIn }: { signedIn: boolean }) {
   const link = (p?: Partner) => p ? origin + "/r/" + p.code + (mode === "demo" ? "?demo=1&name=" + encodeURIComponent(p.name) : "") : "";
   const notify = (message: string, error = false) => setNotice({ message, error });
   function navigate(next: Page) { setPage(next); setMobileOpen(false); setSearch(""); setStatus("all"); setPartnerFilter("all"); }
+  // eslint-disable-next-line react-hooks/set-state-in-effect, react-hooks/exhaustive-deps -- mount-only hydration of browser-only state (origin, saved mode); loadLive intentionally runs once
   useEffect(() => { setOrigin(window.location.origin); const testRole=new URLSearchParams(window.location.search).get("test"); if(testRole){setMode("demo");setPreviewPartner(testRole==="partner"?demo.partners.find(p=>p.status==="active")?.id||"":"");}else{try { if (signedIn && localStorage.getItem("kesher-mode") === "live") void loadLive(); } catch {}} }, []);
   useEffect(() => { if (notice) { const t = setTimeout(() => setNotice(null), 4500); return () => clearTimeout(t); } }, [notice]);
   async function loadLive() {
@@ -65,7 +69,7 @@ export default function Portal({ signedIn }: { signedIn: boolean }) {
       const response = await fetch("/api/portal", { cache: "no-store" });
       const result = await response.json() as PortalData & { error?: string };
       if (response.status === 401) { setModal("signin"); return; }
-      if (response.status === 428) { window.location.href = "/join"; return; }
+      if (response.status === 428) { router.push("/join"); return; }
       if (!response.ok) throw new Error(result.error || "הפעולה לא הושלמה.");
       setLive(result); setMode("live"); try { localStorage.setItem("kesher-mode", "live"); } catch {} setPreviewPartner(""); setPage("overview");
       notify("סביבת העבודה שלך מוכנה. נתוני ההדגמה נשארים בנפרד.");
@@ -142,7 +146,7 @@ export default function Portal({ signedIn }: { signedIn: boolean }) {
   return <div className="app-shell">
     {mobileOpen && <button className="sidebar-scrim" aria-label="סגירת תפריט" onClick={() => setMobileOpen(false)}/>}
     <aside className={"sidebar " + (mobileOpen ? "sidebar-open" : "")}>
-      <a href="/" className="brand-link" aria-label="קשר, לעמוד הראשי"><Brand light name={source.settings.businessName}/></a>
+      <Link href="/" className="brand-link" aria-label="קשר, לעמוד הראשי"><Brand light name={source.settings.businessName}/></Link>
       <div className="workspace-label"><span className="workspace-dot"/>{admin ? "סביבת ניהול" : "אזור השותפים"}<ChevronDown size={14}/></div>
       <span className="nav-caption">סביבת העבודה</span>
       <nav aria-label="ניווט ראשי">
@@ -257,7 +261,8 @@ function Stat({ title, value, caption, icon, color, spark, action }: { title: st
   return <div className="stat-card"><div className="stat-top"><span>{title}</span><span className={"stat-icon " + color}>{icon}</span></div><div className="stat-value">{value}{spark && <svg className="stat-spark" width="90" height="35" viewBox="0 0 90 35" aria-hidden="true"><path d={spark.map((v, i) => (i ? "L" : "M") + (1 + i * 88 / 6) + " " + (32 - v / Math.max(1, ...spark) * 28)).join(" ")} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/></svg>}</div><div className="stat-caption"><span>{caption}</span>{action && <button aria-label={title} onClick={action}><ArrowUpLeft size={15}/></button>}</div></div>;
 }
 function ActivityChart({ leads, days }: { leads: Lead[]; days: number }) {
-  const now = Date.now(), start = now - days * DAY, width = days * DAY / 6;
+  const [now] = useState(() => Date.now());
+  const start = now - days * DAY, width = days * DAY / 6;
   const bins = Array.from({ length: 6 }, (_, i) => {
     const group = leads.filter(l => l.createdAt >= start + i * width && l.createdAt < start + (i + 1) * width);
     return { label: shortDate(start + (i + .5) * width), count: group.length, converted: group.filter(l => ["signed", "paid"].includes(l.status)).length };

@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element -- logo on a fixed external host; not catalog media */
 import { useEffect, useRef } from "react";
 import { X, Check, Copy, ArrowUpLeft, Link2 } from "lucide-react";
 import type { ReactNode } from "react";
@@ -19,7 +20,7 @@ export function Empty({ title = "כאן יתחילו להיווצר קשרים",
 export function Modal({ title, subtitle, children, onClose, wide = false }: { title: string; subtitle?: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const closeRef = useRef(onClose);
-  closeRef.current = onClose;
+  useEffect(() => { closeRef.current = onClose; });
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();

@@ -6,6 +6,7 @@ import { estimateCharges } from "../lib/preflight/powerbank-calc.ts";
 import { landedCost } from "../lib/preflight/landed-cost.ts";
 import { IMPORT_TAX } from "../lib/preflight/import-tax.ts";
 import { PRODUCT_TYPES } from "../lib/preflight/product-types.ts";
+import { EXTRA_TYPES } from "../lib/preflight/product-types-extra.ts";
 import { TRAITS } from "../lib/preflight/traits.ts";
 import { GLOSSARY } from "../lib/preflight/glossary.ts";
 import { GUIDES } from "../lib/preflight/guides.ts";
@@ -248,8 +249,12 @@ test("approval gate: unapproved keys hidden in production, visible in developmen
 });
 test("owner approval: every destination and guide is published in production", () => {
   const prod = visibleTypes({ NODE_ENV: "production" });
-  assert.equal(prod.length, PRODUCT_TYPES.length);
+  // TACHLES 2.0 templates (EXTRA_TYPES, MORE_TYPES) are public only when they pass the readiness gate and the owner
+  // approval list names them (2026-12-14: the ten that pass). Updated from "all hidden" with the owner's decision;
+  // tests/template-gate.test.mjs enforces that a public template passes the gate.
   assert.ok(prod.every((t) => t.status === "approved"));
+  assert.equal(prod.length, PRODUCT_TYPES.length);
+  for (const t of EXTRA_TYPES) assert.equal(prod.some((v) => v.id === t.id), true, t.id);
   for (const g of GUIDES) assert.equal(visibility("guide:" + g.slug, { NODE_ENV: "production" }).status, "approved");
 });
 test("Israeli prices: none invented; invalid owner entries are ignored", () => {

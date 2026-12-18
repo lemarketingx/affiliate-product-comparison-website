@@ -1,0 +1,29 @@
+# PROPOSAL (not in .github/workflows, so it cannot run). Weekly encrypted logical backup. Needs owner approval + secrets.
+# The repo is PUBLIC and artifacts of a public repo are downloadable by anyone, so the dump is encrypted with an ASYMMETRIC key (age):
+# the public key sits in a repo variable, the private key never leaves the owner (offline). Without it the artifact is noise.
+name: db-backup
+on:
+  schedule: [{ cron: "17 3 * * 0" }]   # Sundays 03:17 UTC; schedules only run from the default branch
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Install client tools (no secrets yet)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17 age
+      - name: Dump an explicit table list as dp_backup_ro, compress, encrypt to the owner's public key
+        env:
+          PGCONN: ${{ secrets.BACKUP_DATABASE_URL }}        # pooler URL of dp_backup_ro (read-only); never echoed
+          AGE_RECIPIENT: ${{ vars.BACKUP_AGE_PUBLIC_KEY }}   # age1... public key
+        run: |
+          set -euo pipefail
+          umask 077
+          pg_dump "$PGCONN" --data-only --no-owner --format=custom --compress=9 \
+            $(for t in dp_provider_offers dp_fit_decisions dp_fit_matches dp_click_events dp_page_views dp_provider_reports dp_offer_log \
+                       dp_campaign_announcements dp_fit_events dp_term_cursors dp_import_runs dp_import_events dp_products dp_price_snapshots; do printf -- '-t public.%s ' "$t"; done) \
+            | age -r "$AGE_RECIPIENT" -o "dealpilot-$(date -u +%Y%m%d).dump.age"
+          ls -l dealpilot-*.dump.age
+      - uses: actions/upload-artifact@v4   # PIN TO A COMMIT SHA BEFORE ENABLING
+        with: { name: db-backup, path: "dealpilot-*.dump.age", retention-days: 28, if-no-files-found: error }

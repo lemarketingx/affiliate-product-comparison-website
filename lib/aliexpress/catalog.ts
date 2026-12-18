@@ -2,7 +2,6 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { after } from "next/server";
 import {
-  AffiliateError,
   configured,
   queryAffiliateProducts,
   queryAffiliateProductsPage,

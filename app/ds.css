@@ -1,0 +1,62 @@
+/* TACHLES design system v1 (code-first: the Figma seat is view-only).
+   Principles: one decision per screen, numbers before decoration, honest states, calm motion.
+   Tokens extend the brand palette in tachles.css; components are prefixed ds-.  */
+:root {
+  --ds-space-1: 4px; --ds-space-2: 8px; --ds-space-3: 12px; --ds-space-4: 16px; --ds-space-5: 24px; --ds-space-6: 32px; --ds-space-7: 48px; --ds-space-8: 72px;
+  --ds-text-xs: .8125rem; --ds-text-sm: .9375rem; --ds-text-md: 1.0625rem; --ds-text-lg: 1.25rem; --ds-text-xl: clamp(1.5rem, 3vw, 2rem); --ds-text-2xl: clamp(2rem, 6vw, 3.6rem);
+  --ds-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ds-dur-fast: 140ms; --ds-dur: 220ms;
+  --ds-good: #0f7a4f; --ds-good-bg: #e3f3ea; --ds-warn: #92400e; --ds-warn-bg: #fef3c7; --ds-bad: #991b1b; --ds-bad-bg: #fee2e2; --ds-none-bg: #f1f2f7;
+  --ds-focus: 0 0 0 3px #fff, 0 0 0 6px var(--t-indigo);
+}
+
+/* Header: five actions, then the catalog as a quiet second line. */
+.bl-header { border-bottom: 1px solid var(--t-green-200); }
+.bl-nav { gap: 6px; }
+.bl-nav a { font-weight: 700; font-size: var(--ds-text-sm); padding: 10px 14px; border-radius: 999px; color: var(--t-green-950); transition: background-color var(--ds-dur-fast) var(--ds-ease), transform var(--ds-dur-fast) var(--ds-ease); white-space: nowrap; }
+.bl-nav a::after { display: none; }
+.bl-nav a[aria-current="page"] { background: var(--t-green-950); color: #fff; }
+.bl-nav a:active { transform: scale(0.97); }
+.bl-nav a:focus-visible, .bl-menu a:focus-visible, .ds-subnav a:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+@media (hover: hover) and (pointer: fine) { .bl-nav a:not([aria-current="page"]):hover { background: var(--t-green-100); } }
+.ds-subnav { background: var(--t-surface); border-top: 1px solid var(--t-green-100); }
+.ds-subnav nav { display: flex; gap: 4px 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding-block: 2px; font-size: var(--ds-text-xs); color: var(--t-muted); }
+.ds-subnav nav::-webkit-scrollbar { display: none; }
+.ds-subnav a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--t-ink-2); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .ds-subnav a:hover { background: var(--t-green-100); color: var(--t-green-950); } }
+.bl-menu nav a[aria-current="page"] { background: var(--t-green-950); color: #fff; box-shadow: none; }
+.bl-menu .ds-nav-sub { font-size: var(--ds-text-sm); color: var(--t-ink-2); font-weight: 500; }
+@media (max-width: 900px) { .ds-subnav { display: none; } }
+/* Fit-home header keeps its own bar: same links, same weight. */
+.fit-home-nav a[aria-current="page"] { background: var(--t-green-950); color: #fff; }
+
+/* Components */
+.ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border: 1.5px solid transparent; border-radius: 12px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; transition: transform var(--ds-dur-fast) var(--ds-ease), background-color var(--ds-dur-fast) var(--ds-ease), border-color var(--ds-dur-fast) var(--ds-ease); }
+.ds-btn:active { transform: scale(0.97); }
+.ds-btn:focus-visible { outline: none; box-shadow: var(--ds-focus); }
+.ds-btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+.ds-btn--primary { background: var(--t-green-950); color: #fff; }
+.ds-btn--secondary { background: #fff; color: var(--t-green-950); border-color: var(--t-green-200); }
+.ds-btn--ghost { background: transparent; color: var(--t-green-800); }
+button.ds-btn--primary, a.ds-btn--primary, a.ds-btn--primary:visited { color: #fff; }
+@media (hover: hover) and (pointer: fine) { .ds-btn--primary:hover { background: var(--t-green-800); } .ds-btn--secondary:hover { border-color: var(--t-indigo); } .ds-btn--ghost:hover { background: var(--t-green-100); } }
+.ds-field { display: grid; gap: var(--ds-space-1); font-size: var(--ds-text-sm); color: var(--t-ink-2); }
+.ds-field input, .ds-field select { min-height: 48px; padding: 0 14px; border: 1.5px solid var(--t-green-200); border-radius: 12px; background: #fff; font: inherit; color: var(--t-ink); transition: border-color var(--ds-dur-fast) var(--ds-ease); }
+.ds-field input:focus-visible, .ds-field select:focus-visible { outline: none; border-color: var(--t-indigo); box-shadow: 0 0 0 4px rgba(67,56,202,.16); }
+.ds-field input[aria-invalid="true"] { border-color: var(--ds-bad); }
+.ds-card { padding: clamp(16px, 3vw, 28px); border-radius: 20px; background: #fff; border: 1px solid var(--t-green-200); }
+.ds-card--soft { background: var(--t-ice); border-color: transparent; }
+.ds-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 0 12px; border-radius: 999px; font-size: var(--ds-text-xs); font-weight: 700; background: var(--ds-none-bg); color: var(--t-ink-2); }
+.ds-chip--good { background: var(--ds-good-bg); color: var(--ds-good); } .ds-chip--warn { background: var(--ds-warn-bg); color: var(--ds-warn); } .ds-chip--bad { background: var(--ds-bad-bg); color: var(--ds-bad); }
+.ds-price { display: grid; gap: 2px; }
+.ds-price strong { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; color: var(--t-green-950); letter-spacing: -.01em; }
+.ds-price small { color: var(--t-ink-2); font-size: var(--ds-text-xs); }
+.ds-price--none strong { font-size: var(--ds-text-lg); color: var(--t-muted); }
+.ds-verdict { padding: var(--ds-space-5); border-radius: 20px; border: 2px solid var(--t-green-200); background: #fff; }
+.ds-verdict--good { background: var(--ds-good-bg); border-color: var(--ds-good); } .ds-verdict--warn { background: var(--ds-warn-bg); border-color: var(--ds-warn); } .ds-verdict--none { background: var(--ds-none-bg); border-style: dashed; }
+.ds-skeleton { border-radius: 10px; background: linear-gradient(90deg, var(--t-green-100) 25%, var(--t-green-50) 50%, var(--t-green-100) 75%); background-size: 200% 100%; animation: ds-shimmer 1.4s linear infinite; min-height: 1em; }
+@keyframes ds-shimmer { to { background-position: -200% 0; } }
+.ds-state { padding: var(--ds-space-6); border-radius: 20px; text-align: center; background: var(--t-surface); border: 1px dashed var(--t-green-200); display: grid; gap: var(--ds-space-2); justify-items: center; }
+.ds-state--error { background: var(--ds-bad-bg); border-color: var(--ds-bad); border-style: solid; }
+.ds-illus { width: 96px; height: 96px; }
+@media (prefers-reduced-motion: reduce) { .ds-skeleton { animation: none; } .ds-btn, .bl-nav a { transition: none; } }

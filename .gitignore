@@ -46,3 +46,4 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+.next-demo
