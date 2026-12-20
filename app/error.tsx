@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 export default function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <main className="bl-state" role="alert">
@@ -10,9 +11,9 @@ export default function ErrorPage({ reset }: { reset: () => void }) {
           <button className="bl-cta" onClick={reset} type="button">
             ניסיון נוסף
           </button>
-          <a className="bl-cta is-ghost" href="/">
+          <Link className="bl-cta is-ghost" href="/">
             חזרה לדף הבית
-          </a>
+          </Link>
         </div>
       </div>
     </main>

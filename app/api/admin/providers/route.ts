@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   if (!(await adminSession())) return fail("UNAUTHORIZED", 401);
   if (!sameRequestOrigin(request)) return fail("INVALID_ORIGIN", 403);
   if (Number(request.headers.get("content-length") ?? 0) > KSP_MAX_INPUT_BYTES + 50_000) return fail("TOO_LARGE", 413);
-  if (!allowRequest("admin-providers", 30)) return fail("RATE_LIMITED", 429);
+  if (!allowRequest("admin-providers", 240)) return fail("RATE_LIMITED", 429);
   let body: { action?: unknown; text?: unknown; format?: unknown; verifiedNow?: unknown; ids?: unknown; status?: unknown };
   try {
     body = await request.json();

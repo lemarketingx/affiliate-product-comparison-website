@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpLeft, CalendarDays, ShieldCheck } from "lucide-react";
 import type { CampaignRecord, Banner } from "../lib/aliexpress/banners";
+import { nowMs } from "../lib/tachles/clock";
 
 const ELEVEN_START = Date.parse("2026-11-01T00:00:00+02:00");
 const ELEVEN_END = Date.parse("2026-11-19T00:00:00+02:00");
@@ -9,7 +10,7 @@ const date = (iso: string) => new Intl.DateTimeFormat("he-IL", {
   day: "numeric", month: "long", timeZone: "Asia/Jerusalem",
 }).format(new Date(iso));
 
-export default function CampaignShowcase({ campaigns, banners, now = Date.now() }: {
+export default function CampaignShowcase({ campaigns, banners, now = nowMs() }: {
   campaigns: CampaignRecord[]; banners: Banner[]; now?: number;
 }) {
   const elevenActive = now >= ELEVEN_START && now < ELEVEN_END;

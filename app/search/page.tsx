@@ -5,6 +5,7 @@ import { BRANDS } from "../../lib/dealpilot/brands";
 import { parseViewParams } from "../../lib/aliexpress/catalog-view";
 import { PublicShell } from "../public-shell";
 import { MarketListing } from "../market-listing";
+import { SearchAssist } from "../search-assist";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "חיפוש | תכל׳ס", robots: { index: false, follow: true } };
 export default async function Search({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -18,6 +19,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<R
       <main id="main">
         <MarketListing base="/search" params={params} raw={raw} catalog={catalog} usdRate={usdRate}
           title={params.q ? `תוצאות עבור "${params.q}"` : "חיפוש בקטלוג"} />
+        <SearchAssist q={params.q ?? ""} resultCount={null} />
       </main>
     </PublicShell>
   );

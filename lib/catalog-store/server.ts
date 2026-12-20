@@ -12,10 +12,13 @@ import { cleanListingTitle, resolveCategory } from "../dealpilot/listing-rules";
 import { queryAffiliateProductsPage, queryProductDetails } from "../aliexpress/affiliate";
 import { newProfileState, rejectedProfiles } from "../aliexpress/detail-profiles";
 import { runDiscovery, runLinkCheck, runPriceRefresh, type Rpc, type Trigger } from "./pipeline";
+import { isCatalogPreview, isDemo, previewDatabaseUrl, PreviewReadOnlyError, READ_ONLY_RPCS } from "../preview-mode";
+import { DEMO_MARK } from "../demo/seed";
 import { checkAffiliateLink } from "../aliexpress/link-check";
 import { createPacer } from "../aliexpress/pacer";
 import { displayPrice, PRICE_MAX_AGE_HOURS } from "./price-view";
 import type { CatalogItem, CatalogSnapshot } from "../aliexpress/catalog";
+import { previewRpc } from "./preview-db";
 
 // Dedicated DealPilot database (never the mortgage projects). Server-only
 // service role; never exposed with a NEXT_PUBLIC_ prefix.
@@ -23,6 +26,9 @@ const url = () => process.env.DEALPILOT_SUPABASE_URL?.trim();
 const key = () => process.env.DEALPILOT_SUPABASE_SERVICE_ROLE_KEY?.trim();
 
 export function storeConfigured() {
+  if (isDemo()) return true; // synthetic in-process data, no external service
+  // Catalog preview reads through the read-only role only; a service-role key in that environment is a mistake: fail closed.
+  if (isCatalogPreview()) return Boolean(previewDatabaseUrl()) && !key();
   const u = url();
   return Boolean(u && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u) && key());
 }
@@ -37,6 +43,15 @@ function db() {
 /** One dp_* SQL function, one jsonb argument (same contract as the pglite tests). */
 export const rpc: Rpc = async (fn, args) => {
   if (!/^dp_[a-z_]+$/.test(fn)) throw new Error("INVALID_RPC");
+  if (isDemo()) {
+    const { demoRpc } = await import("../demo/runtime");
+    return demoRpc(fn, args);
+  }
+  if (isCatalogPreview()) {
+    if (!READ_ONLY_RPCS.has(fn)) throw new PreviewReadOnlyError();
+    if (!storeConfigured()) throw new Error("STORE_NOT_CONFIGURED");
+    return previewRpc(fn, args);
+  }
   const { data, error } = await db().rpc(fn, { p: args });
   // Never forward database messages to callers; keep a short, safe code.
   if (error) {
@@ -117,7 +132,7 @@ export const getStoredSnapshot = cache(async (): Promise<CatalogSnapshot> => {
   const rows = decodeCatalogCache<Row[]>(await cachedRows());
   // Rules tightened after a row was published still apply: a row whose brand
   // no longer verifies (e.g. a multi-brand parts store) is not listed.
-  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null || isReviewedCompatibleListing(i.id, i.title, i.priceFields?.skuId));
+  const items = rows.map((r) => rowToItem(r)).filter((i) => identifyListedBrand(i) !== null || (isDemo() && i.title.startsWith(DEMO_MARK)) || isReviewedCompatibleListing(i.id, i.title, i.priceFields?.skuId));
   const seen = rows.map((r) => r.last_seen_at).sort();
   // Reaching the cap means some published products were not returned: say so instead of hiding them.
   const truncated = rows.length >= STORE_CATALOG_LIMIT;
@@ -267,7 +282,7 @@ export async function setUnpublished(productId: string, unpublished: boolean) {
 export async function purchasePlacementClicks() {
   if (!storeConfigured()) return null;
   const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-  return Promise.all(["plan", "mission", "chargers", "watch", "70mai-guide"].map(async (placement) => {
+  return Promise.all(["plan", "mission", "chargers", "watch", "70mai-guide", "check", "promotions"].map(async (placement) => {
     const { count, error } = await db().from("dp_click_events")
       .select("id", { count: "exact", head: true })
       .eq("page", "/go/" + placement).eq("is_test", false).gte("created_at", since);

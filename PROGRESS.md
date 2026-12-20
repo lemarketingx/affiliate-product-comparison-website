@@ -623,3 +623,68 @@ Rule: on browse views (no search words, no category chosen, no price sort) techn
 - Admin `/admin/fit`: review queue, corrections, unmatched accessories, stats, clicks by model and kind.
 - Tests: `tests/fit-match.test.mjs` (12), `tests/fit-db.test.mjs` (5), `tests/e2e/fit.spec.ts` (6). Full unit suite 257/257, build OK.
 - Matcher dry run on 283 real production candidate titles: 260 accessories, 187 with a model, 62 models, 0 verified (no part numbers in titles).
+
+## 2026-12-13 · TACHLES 2.0 discovery (branch feature/tachles-2-discovery-mvp)
+- Docs only: `docs/tachles-2/01..13`. No code, DB or deploy changes; no merge.
+- Evidence: read-only queries on the `dealpilot` Supabase project, repo audit, US-only web search. Search volumes, live site, analytics: NOT MEASURED/NOT TESTED.
+- Finding: 27 real clicks since 2026-11-16, 0 provider reports; `dp_page_views` counts list impressions for CTR, not visitors; price-refresh workflow runs every 8–16 h, not 4.
+- Recommendation: limited GO (experiment on existing mission templates), not a full build. Home prototype deferred.
+
+## 2026-12-13 (2) · TACHLES 2.0: owner decision FULL GO
+- Owner overrides the analyst's limited GO. Discovery findings (docs/tachles-2/01–13) stay as the record; roadmap and rules in `docs/tachles-2/14`.
+- Baseline on the branch before changes: typecheck clean, 281/281 tests, build OK.
+- Slice 1 done: `lib/tachles/intent.ts` unified intent router (pure, no AI), 8 tests. Engines not built (CHECK, HOME) degrade to catalog search and say so.
+- Slice 2 (partial): `/start` unified entry (server page, noindex, no client JS) over the intent router; engines shown with honest availability. Playwright 8/8 at 320–1920, no console errors; found and fixed an unreadable CTA (inherited link colour) from the screenshots. Full design system and site redesign NOT done.
+- Slice 3/6 (core only): `lib/tachles/basket.ts` (ILS+fresh price policy, budget, trim suggestion, URL share state) and `readiness.ts`; 14 tests. No UI, not wired to catalog data.
+- Suite: typecheck clean, 295/295 unit tests, build OK.
+
+## 2026-12-13 — TACHLES PROJECT slice
+- נוסף `/project/[id]` (שאלון, כמויות, "יש לי כבר", תקציב, שיתוף ב-URL, מצב מוכנות), הנתב מפנה אליו. הצעות רכישה מוצגות רק עם מחיר ILS טרי; אחרת "אין הצעת רכישה מאומתת".
+- אומת: typecheck, 312/312 יחידה, build, Playwright 16/16 (320–1920px). לא אומת: פרודקשן, lint.
+- פתוח: ראו `docs/tachles-2/15-capability-matrix.md`.
+
+## 2026-12-13 (3) · TACHLES 2.0 FULL GO execution round
+- נבנו: CHECK (`/check`, גרף היסטוריית מחיר, "אין מספיק נתונים" כשחסר), HOME (`/home`, מקומי בדפדפן, ייצוא/ייבוא/מחיקה), הרחבות FIT (מחיר ליחידה, מק"ט, וריאנטים דומים, קישור ל-CHECK), שכבת specs + אדמין `/admin/specs`, מרכז `/admin/tachles`, מעקב אירועים אנונימי `/api/track`, מערכת עיצוב v1 (`app/ds.css`, `/design`) וניווט צרכני אחד, 3 תבניות PROJECT בטיוטה, טקסט חופשי ושילוח+מס ב-PROJECT.
+- אומת: typecheck, lint:tachles (0/0), 327/327 יחידה, build, Playwright תרחישים 20/20, בדיקת מיגרציה על PostgreSQL 16 אמיתי (RLS, הרשאות, אינדקס, rollback).
+- Lint מלא (`npm run lint`): בסיס קיים 37 שגיאות/119 אזהרות בקבצים ישנים; לא שונו.
+- לא נבדק/חסום: פרודקשן, Search Console (ראו 16), Supabase אמיתי/branch (עולה כסף), הכנסות מאומתות (לא ידוע, לא אפס), Figma (קריאה בלבד).
+- לא בוצע: merge, deploy, מיגרציה בפרודקשן.
+
+## 2026-12-14 — Redesign (home, search/deals, category, product, PROJECT, FIT)
+- `app/redesign.css` (loaded last) replaces the hard-shadow "price tag" look of `atelier.css` with the calm design-system look: hairline borders, soft elevation, 18–22px radii, one dark primary button, responsive `auto-fill` listing grid, gated hover lift, press `scale(.97)`, reduced-motion safe.
+- Home: search hero → model browser → four engine cards (`app/home-engines.tsx`: plan / check / FIT / home) → principles strip (price from provider with update time, verified match with source, clicks ≠ purchases, link to /disclosure). No numbers or claims added.
+- Contrast fixes: PROJECT "הבינו אותי" and FIT "בואו נראה מה מתאים" were dark/low-contrast because `.fp button { color: inherit }` out-ranked single-class button rules; restated with higher specificity.
+- Verified: typecheck, lint 0/0, unit 327/327, build, full Playwright 146/146; screenshots 320/390/768/1440/1920 with no horizontal overflow (only console errors: provider image hosts blocked by sandbox proxy).
+
+## 2026-12-14 · TACHLES 2.0: final gate on commit 5da54d8 (branch feature/tachles-2-discovery-mvp)
+Gate results (one commit, all rerun after the last code change):
+- typecheck clean; `npm run lint` 0 warnings; unit 367/367; production build and demo build (`build:demo`) OK.
+- Playwright full suite 178/178 (includes demo-preview 7, hand-off 4, admin-commissions 3, axe 18, mobile/RTL 320-1920 checks).
+- Real PostgreSQL 16: all migrations, RLS/permission tests, rollback + re-apply for specs/events and commission imports: ALL CHECKS PASSED.
+- axe-core (WCAG 2.0/2.1 A+AA): no serious/critical on 9 pages x 2 widths after fixes (in-text link underline, discount badge and card button contrast).
+
+Delivered this round: MONA record-only docs; demo/catalog preview modes; engine hand-off; ten templates behind a readiness gate; commission import (test env only); per-result search relevance; 20-scenario report (not commercially verified); intent routing fixes.
+
+Backlog / open (owner or access needed):
+- Vercel Preview project creation (blocked 403) - doc 22 steps.
+- May Financial repo creation (blocked 403) - export bundle + SEPARATION.md on `feature/tachles-repository-isolation`.
+- Apply commission migration `20261214120000` to production: needs approval.
+- Dedicated read-only DB role for CATALOG PREVIEW: needs approval.
+- Real prices/images/links and commercial scenario verification: no provider access here.
+- Original illustration system; visual redesign of admin, watchlist, compare pages; manual screen-reader test; pglite demo on Vercel serverless untested.
+- Search Console token verification (doc 16/19).
+
+## 2026-12-14 · BLOCKER RESOLUTION (base commit b6f1aee + docs commit)
+- Browser-only preview: .github/preview-deploy.yml (push trigger on .github/preview-trigger.txt + dispatch; one secret VERCEL_TOKEN), .devcontainer for Codespaces. Not run for real (no token). Smoke checks (noindex, /admin 404, cron 404) verified locally. docs/tachles-2/30.
+- dp_preview_ro revision 2: no table/column access; 7 STABLE SECURITY DEFINER wrappers in dp_preview strip commission/fields/internal keys; app uses begin read only. PG16: role, permissions, PUBLIC/inherited, definer inventory, app-path login, rollback, re-apply: PASS. Not tested on a real Supabase (PG17) project.
+- Commission rollback is non-destructive (moves to dp_archive) + restore script: PG16 PASS (data preserved, restore twice, archive not reachable by anon). Migration NOT applied.
+- Real catalog read-only audit (docs 29, 31): KSP offers all stale from 2026-12-02, will leave storefront 2026-12-16; FIT 0 verified; home/garden coverage ~0 on AliExpress.
+- Gate on one commit: typecheck, lint 0 warnings, unit 371/371, prod+demo builds, Playwright 195/195 (incl. axe 18, keyboard, readiness, commissions), PG16 migration+role checks, npm audit prod 0 vulnerabilities, secret grep clean. NOT run: real Vercel deploy, real Supabase role test, manual screen reader, scenario validation on real catalog in a browser.
+
+## 2026-12-14 · Approvals & execution round
+- Role dp_preview_ro v3 (explicit top-level/nested output allowlist + input allowlist, future-key tests), not applied.
+- Preview workflow: flag fixed to `--environment=preview` (verified against vercel@69.1.0), docs verified.
+- KSP import: 5,000-row files via chunking/progress/resume; 50k design (doc 37).
+- PROJECT↔KSP lines (25 components, name rules tested on real names), gap list by rule coverage (doc 39), FIT listing-identity distinction.
+- KSP FIT migration NOT applied: no backup available (Supabase Free). See doc 38.
+- Gate on this commit: typecheck, lint 0, unit 397/397, prod+demo build, Playwright 195/195, PG16 migration + role checks.

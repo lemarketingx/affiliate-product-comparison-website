@@ -95,4 +95,8 @@ export type ProductType = {
   buyLocal: string;
   /** Extra Israel-fit claims specific to this type. */
   israel?: Claim[];
+  /** What the buyer must measure or find out before any quantity can be known. Quantities are never guessed. */
+  measure?: { label: string; why: string }[];
+  /** Safety limits: when the job is not a do-it-yourself purchase. */
+  professional?: { when: string; note: string };
 };

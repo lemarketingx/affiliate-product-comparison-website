@@ -27,9 +27,9 @@ Until both are in place, manual CSV import stays the source of truth. The system
 - Cost: a VPS in Israel is about $5–10 a month. **Not purchased; requires the owner's approval.**
 
 ## Protections already in place
-- A price that hasn't been updated for 14 days (`DEALPILOT_OFFER_PAUSE_DAYS`) is hidden from the storefront. The row, price and status are kept, and the product comes back automatically with a fresh price (tested in `tests/ksp-quality-db.test.mjs`).
+- SUPERSEDED (2026-12-04 listing, 2026-12-15 FIT): KSP offers are no longer hidden by price age. The stored price stays visible with its update time and the "may have changed" label; only a real import changes it. Age is reported by `/api/cron/catalog?job=freshness` and the `provider-freshness.yml` alert.
 - The admin is alerted after 7 days.
-- Current prices are dated 2.12.2026, so the catalog will be hidden around 16.12 unless a new import arrives.
+- Current prices are dated 2.12.2026; nothing is hidden on 16.12 any more, but the alert fires (warn from 9.12, critical from 16.12) until a new import arrives.
 
 ## Official options for automatic updates (checked 2026-12-03)
 | Option | Status | Notes |

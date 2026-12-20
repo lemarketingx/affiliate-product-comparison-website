@@ -701,8 +701,18 @@ button.bl-cta { color: #fff; } /* globals.css sets button { color: inherit }, wh
 .dp-consent-panel .dp-consent-actions button { min-height: 46px; min-width: 0; padding: 8px 5px; border: 1px solid #111111; border-radius: 6px; background: #111111; color: #fff; font-size: 13px; line-height: 1.4; }
 .dp-consent-panel .dp-consent-actions button:hover { background: #176047; }
 .dp-consent-panel :is(summary, input, a):focus-visible { outline: 2px solid #176047; outline-offset: 3px; }
+/* Non-blocking: a compact strip, never more than ~30% of the viewport; the advanced settings scroll inside it. */
+.dp-consent.dp-consent-panel { max-height: min(340px, 45dvh); padding: 16px 18px; gap: 10px; }
+/* The three choices stay visible; only the optional details scroll. */
+.dp-consent-panel .dp-consent-actions { position: sticky; bottom: -1px; background: #fff; padding-top: 6px; order: 9; }
+.dp-consent-panel .dp-consent-heading { display: none; }
+.dp-consent-panel h2 { font-size: 16px; }
+.dp-consent-panel p { margin: 0; font-size: 13px; line-height: 1.5; }
+.dp-consent-details { padding-block: 4px; }
 @media (max-width: 719px) {
-  .dp-consent.dp-consent-panel { padding: 16px; gap: 11px; max-width: min(420px, calc(100vw - 16px)); }
-  body:has(.bl-buybar:not([hidden])) .dp-consent.dp-consent-panel { max-height: calc(100dvh - 120px - env(safe-area-inset-bottom)); }
+  .dp-consent.dp-consent-panel { padding: 12px; gap: 6px; max-width: min(420px, calc(100vw - 16px)); max-height: 46dvh; }
+  .dp-consent-panel .dp-consent-more { font-size: 12px; }
+  .dp-consent-panel .dp-consent-actions button { min-height: 44px; }
+  body:has(.bl-buybar:not([hidden])) .dp-consent.dp-consent-panel { max-height: min(46dvh, calc(100dvh - 130px - env(safe-area-inset-bottom))); }
 }
 .fp-directory-logo.is-monogram { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--dp-brand-tint, #edf2f7); color: var(--dp-brand-accent, #111111); font: 800 17px/1 var(--font-sans, inherit); }

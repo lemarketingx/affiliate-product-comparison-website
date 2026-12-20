@@ -1,0 +1,11 @@
+-- RECORD ONLY. Already applied in production (version 20261119103847). Do not run.
+create or replace function mona_private.dealpilot_click_trends_summary()
+returns table(clicks_last7d integer,clicks_previous30d integer)
+language sql stable security definer set search_path = ''
+as $fn$
+select count(*) filter (where created_at >= now()-interval '7 days')::integer,
+count(*) filter (where created_at >= now()-interval '60 days' and created_at < now()-interval '30 days')::integer
+from public.dp_click_events;
+$fn$;
+revoke all on function mona_private.dealpilot_click_trends_summary() from public,anon,authenticated;
+grant execute on function mona_private.dealpilot_click_trends_summary() to mona_dealpilot_ro;

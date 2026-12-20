@@ -265,6 +265,7 @@ export default function BrandLogo({ slug, name, compact = false, directory = fal
 
   if (directory) {
     if (!logo) return <span className="fp-directory-logo is-monogram" aria-hidden="true" style={style}>{name.trim().slice(0, 1).toUpperCase()}</span>;
+    // eslint-disable-next-line @next/next/no-img-element -- static local brand logo files with a broken-image fallback
     return <img src={logo.file} alt="" className={"fp-directory-logo is-" + logo.kind} decoding="async" onError={() => setBroken(true)} />;
   }
 

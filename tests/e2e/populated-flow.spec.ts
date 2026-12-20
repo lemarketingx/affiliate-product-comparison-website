@@ -91,11 +91,9 @@ test("mobile purchase button is clickable while analytics preferences are open",
     return page.locator("#product-purchase-link").count();
   }, { timeout: 110000, intervals: [1000, 2000, 5000] }).toBe(1);
 
-  const preferences = page.getByRole("region", { name: "העדפות מדידה" });
+  const preferences = page.getByRole("region", { name: "הגדרות פרטיות ועוגיות" });
   const buyLink = page.locator(".bl-buybar a");
-  // No unsolicited consent prompt (owner decision, f1c9848): preferences open only on request.
-  await expect(preferences).toHaveCount(0);
-  await page.getByRole("button", { name: "העדפות מדידה", exact: true }).click();
+  // Owner decision #65 (after f1c9848): a first-time visitor gets the explicit prompt; it must not block the purchase actions.
   await expect(preferences).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   const initialAction = page.getByRole("region", { name: "מחיר וקנייה" }).getByRole("link", { name: /בדיקת מחיר ב־AliExpress/ });
@@ -110,7 +108,7 @@ test("mobile purchase button is clickable while analytics preferences are open",
   await page.setViewportSize({ width: 390, height: 844 });
   await buyLink.click({ trial: true });
   await page.screenshot({ path: test.info().outputPath("product-mobile-buy-bar.png") });
-  await preferences.getByRole("button", { name: "ללא מדידה" }).click();
+  await preferences.getByRole("button", { name: "דחה הכל" }).click();
   await buyLink.click({ trial: true });
 
   await page.getByRole("button", { name: "העדפות מדידה", exact: true }).click();

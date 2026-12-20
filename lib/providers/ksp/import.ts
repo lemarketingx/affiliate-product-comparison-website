@@ -5,7 +5,10 @@ import { hebrewGershayim, looksTruncated } from "../text.ts";
 // fetches anything: no scraping, no undocumented endpoints, no image URLs built from file names.
 
 export const KSP_AFFILIATE_ID = "22461";
-export const KSP_MAX_ROWS = 500;
+export const KSP_MAX_ROWS = 500; // rows per request (server-side limit, unchanged)
+export const KSP_MAX_FILE_ROWS = 5000; // rows per file: the admin screen splits it into requests of up to KSP_MAX_ROWS
+export const KSP_MAX_FILE_BYTES = 8_000_000;
+export const KSP_CHUNK_BYTES = 900_000;
 export const KSP_MAX_INPUT_BYTES = 1_000_000;
 
 export type KspOfferInput = {
@@ -185,7 +188,7 @@ function toRecords(text: string): { records: Record<string, unknown>[]; error?: 
   return { records: rows.slice(1).map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ""]))) };
 }
 
-export function parseKspImport(text: string, options: { now?: Date; verifiedNow?: boolean; affiliateId?: string } = {}): ImportResult {
+export function parseKspImport(text: string, options: { now?: Date; verifiedNow?: boolean; affiliateId?: string} = {}): ImportResult {
   const out: ImportResult = { items: [], errors: [], warnings: [], duplicates: [], rowsRead: 0 };
   if (new TextEncoder().encode(text).length > KSP_MAX_INPUT_BYTES) {
     out.errors.push({ row: 0, field: "file", message: "הקובץ גדול מ־1MB. פצלו לכמה ייבואים." });
@@ -203,7 +206,7 @@ export function parseKspImport(text: string, options: { now?: Date; verifiedNow?
   const now = (options.now ?? new Date()).toISOString();
   const seen = new Set<string>();
   records.forEach((rec, index) => {
-    const rowNo = index + 2;
+    const rowNo = typeof rec.__row === "number" ? rec.__row : index + 2;
     out.rowsRead++;
     const v: Partial<Record<Field, unknown>> = {};
     for (const [k, val] of Object.entries(rec)) {
@@ -236,7 +239,7 @@ export function parseKspImport(text: string, options: { now?: Date; verifiedNow?
     const sale = parsePrice(v.sale_price);
     if (v.regular_price && regular === null) warn("price", "מחיר רגיל לא מזוהה; לא נשמר.");
     if (v.sale_price && sale === null) warn("sale_price", "מחיר מבצע לא מזוהה; לא נשמר.");
-    let price = sale ?? regular;
+    const price = sale ?? regular;
     let listPrice = sale !== null && regular !== null && regular > sale ? regular : null;
     if (sale !== null && regular !== null && regular < sale) {
       warn("sale_price", "מחיר המבצע גבוה מהמחיר הרגיל; לא תוצג הנחה.");
@@ -315,7 +318,7 @@ export function parseKspPriceUpdate(text: string, options: { now?: Date; verifie
   const now = (options.now ?? new Date()).toISOString();
   const seen = new Set<string>();
   records.forEach((rec, i) => {
-    const row = i + 2; out.rowsRead++;
+    const row = typeof rec.__row === "number" ? rec.__row : i + 2; out.rowsRead++;
     const v = pick(rec);
     const link = validateAffiliateUrl(v.affiliate_url);
     const uin = v.uin !== undefined && v.uin !== "" ? String(v.uin).trim() : link?.uin ?? "";
@@ -378,4 +381,53 @@ export function parseKspReport(text: string) {
       tracking_param: cleanText(v.tracking_param, 120).value, item_name: cleanText(v.item_name, 200).value });
   });
   return out;
+}
+
+
+export type ImportPlan = {
+  chunks: string[]; // JSON arrays of raw records, each within the per-request row and byte limits
+  rowsRead: number; rowsPlanned: number;
+  duplicates: string[]; // UINs repeated across the whole file (first row wins, as in a single import)
+  offsets: number[]; // file row offset of each chunk (for error row numbers)
+  error?: string;
+};
+
+/** Splits a large file (up to KSP_MAX_FILE_ROWS rows) into per-request chunks. Pure: nothing is validated beyond the file shape and
+ *  the UIN used for whole-file duplicate detection; every chunk is then validated by parseKspImport exactly as a normal import,
+ *  so no catalog quality rule is relaxed. */
+export function planKspImport(text: string, options: { affiliateId?: string; maxRows?: number; chunkRows?: number } = {}): ImportPlan {
+  const plan: ImportPlan = { chunks: [], rowsRead: 0, rowsPlanned: 0, duplicates: [], offsets: [] };
+  const maxRows = options.maxRows ?? KSP_MAX_FILE_ROWS;
+  const chunkRows = Math.min(options.chunkRows ?? KSP_MAX_ROWS, KSP_MAX_ROWS);
+  if (new TextEncoder().encode(text).length > KSP_MAX_FILE_BYTES) return { ...plan, error: "הקובץ גדול מדי (מעל 8MB). פצלו אותו." };
+  const { records, error } = toRecords(text);
+  if (error) return { ...plan, error };
+  if (records.length > maxRows) return { ...plan, rowsRead: records.length, error: `עד ${maxRows} שורות בקובץ אחד.` };
+  plan.rowsRead = records.length;
+  const seen = new Set<string>();
+  const kept: { rec: Record<string, unknown>; row: number }[] = [];
+  records.forEach((rec, index) => {
+    let uin = "";
+    let link: string | undefined;
+    for (const [k, val] of Object.entries(rec)) {
+      const f = ALIASES[headerKey(k)];
+      if (f === "uin" && uin === "" && val !== undefined && val !== "") uin = String(val).trim();
+      if (f === "affiliate_url" && link === undefined) link = String(val ?? "");
+    }
+    if (!uin) uin = validateAffiliateUrl(link, options.affiliateId)?.uin ?? "";
+    if (uin && seen.has(uin)) { plan.duplicates.push(uin); return; }
+    if (uin) seen.add(uin);
+    kept.push({ rec: { ...rec, __row: index + 2 }, row: index });
+  });
+  plan.rowsPlanned = kept.length;
+  let current: { rec: Record<string, unknown>; row: number }[] = [];
+  let bytes = 2;
+  const flush = () => { if (current.length) { plan.chunks.push(JSON.stringify(current.map((c) => c.rec))); plan.offsets.push(current[0].row); current = []; bytes = 2; } };
+  for (const item of kept) {
+    const size = new TextEncoder().encode(JSON.stringify(item.rec)).length + 1;
+    if (current.length >= chunkRows || (current.length && bytes + size > KSP_CHUNK_BYTES)) flush();
+    current.push(item); bytes += size;
+  }
+  flush();
+  return plan;
 }

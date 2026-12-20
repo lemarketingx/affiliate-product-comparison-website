@@ -5,6 +5,7 @@ import { categories, liveCategorySlugs } from "../lib/dealpilot/categories";
 import { CATALOG_POLICY } from "../lib/aliexpress/catalog-build";
 import { filterCatalog, pageWindow, SORTS, viewHref, type ViewParams } from "../lib/aliexpress/catalog-view";
 import { ProductCard } from "./product-card";
+import { Illustration } from "./illustrations";
 import SortSelect from "./sort-select";
 import { IMPORT_TAX } from "../lib/preflight/import-tax";
 import { estimateImportTax, type UsdRate } from "../lib/preflight/tax-estimate";
@@ -55,7 +56,6 @@ export default function CatalogBrowser({
     : branded;
   const view = filterCatalog(pool, { ...params, cat: lockedCategory ?? params.cat });
   const published = branded.length;
-  const report = snapshot.report;
   const href = (p: Partial<ViewParams>) => viewHref(base, { ...params, ...p }, Boolean(lockedCategory));
   const activeCat = lockedCategory ?? params.cat;
   const filtered = Boolean(params.q || activeCat || exemptOnly || (params.brand && !lockedBrand) || params.min !== undefined || params.max !== undefined);
@@ -171,12 +171,12 @@ export default function CatalogBrowser({
       ) : view.items.length ? (
         <div className="fp-grid">
           {view.items.map((item, i) => (
-            <ProductCard item={item} key={item.id} eager={i < 4} usdRate={usdRate} />
+            <ProductCard item={item} key={item.id} eager={i < 4} usdRate={usdRate} query={params.q ?? ""} />
           ))}
         </div>
       ) : (
         <div className="fp-empty">
-          <span><PackageSearch size={34} /></span>
+          <Illustration name="nomatch" />
           <h3>
             {!snapshot.available
               ? "קצת סבלנות, הגילוי בדרך."

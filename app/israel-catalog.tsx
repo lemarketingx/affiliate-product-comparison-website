@@ -1,3 +1,4 @@
+import { Illustration } from "./illustrations";
 import Link from "next/link";
 import { getOfferFacets, getOfferPage } from "../lib/providers/server";
 import { OFFER_PAGE_SIZE, OFFER_SORTS, offerQueryHref, pageWindow, type OfferQuery } from "../lib/providers/catalog-query";
@@ -90,6 +91,7 @@ export async function IsraelCatalog({ base, query, extra = {}, heading }: { base
         <><div className="bl-grid tc-offer-grid">{page.items.map((o, i) => <OfferCard key={o.external_id} offer={o} placement="israel" eager={i < 4} />)}</div><ViewBeacon page="/go/ksp/israel" /></>
       ) : (
         <div className="tc-empty">
+          <Illustration name="nomatch" />
           <h2>{filtered ? "לא מצאנו מוצרים בישראל שמתאימים לחיפוש הזה" : "עוד אין כאן מוצרים מחנויות בישראל"}</h2>
           <p>{filtered ? "נסו מילה אחרת, טווח מחירים רחב יותר או קטגוריה אחרת." : "אפשר לחפש את אותו מוצר מחו״ל ולראות הערכת מסי יבוא."}</p>
           <div className="tc-empty-actions">

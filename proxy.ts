@@ -3,6 +3,7 @@ import { getToken } from "next-auth/jwt";
 import { allowedAdminId, authConfigured } from "./lib/dealpilot/auth-policy";
 import { allowRequest } from "./lib/dealpilot/rate-limit";
 import { fitRoute } from "./lib/fit/route";
+import { previewMode } from "./lib/preview-mode";
 const legacy = [
   "/join",
   "/setup",
@@ -19,6 +20,14 @@ const legacy = [
 ];
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
+  // Preview environments (demo / read-only catalog): no admin, no cron, no writes, never indexed.
+  if (previewMode()) {
+    const noindex = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow, noarchive" };
+    if (path === "/admin" || path.startsWith("/admin/") || path.startsWith("/api/admin") || path.startsWith("/api/dealpilot") || path.startsWith("/api/cron"))
+      return new NextResponse("Not available in preview", { status: 404, headers: noindex });
+    if (request.method !== "GET" && request.method !== "HEAD")
+      return NextResponse.json({ preview: true, recorded: false }, { status: 202, headers: noindex });
+  }
   if (legacy.some((p) => path === p || path.startsWith(p + "/")))
     return new NextResponse("Not available in DealPilot", { status: 404 });
   // TACHLES FIT: the finder's GET form becomes a real redirect to the model page, and paths for
@@ -59,6 +68,7 @@ export async function proxy(request: NextRequest) {
       headers: { "Retry-After": "60" },
     });
   const response = NextResponse.next();
+  if (previewMode()) response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
   if (path === "/admin" || path.startsWith("/admin/") || path === "/api" || path.startsWith("/api/") || path === "/go" || path.startsWith("/go/")) {
     response.headers.set("Cache-Control", "private, no-store");
     response.headers.set("X-Robots-Tag", "noindex, nofollow");

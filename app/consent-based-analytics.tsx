@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
 
@@ -15,24 +15,42 @@ type AnalyticsWindow = Window & {
   gtag?: (...args: unknown[]) => void;
 };
 
+type Choice = "yes" | "no" | null;
+const CHOICE_KEY = "dealpilot_analytics_choice_v2";
+const CHOICE_EVENT = "dealpilot:consent-changed";
+// Kept in memory too, so a browser that blocks localStorage still honours the choice for this visit.
+let memoryChoice: Choice = null;
+function readChoice(): Choice {
+  try { const v = localStorage.getItem(CHOICE_KEY); if (v === "yes" || v === "no") return v; } catch {}
+  return memoryChoice;
+}
+function subscribeChoice(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener(CHOICE_EVENT, notify);
+  return () => { window.removeEventListener("storage", notify); window.removeEventListener(CHOICE_EVENT, notify); };
+}
+function storeChoice(v: "yes" | "no") {
+  memoryChoice = v;
+  try { localStorage.setItem(CHOICE_KEY, v); } catch {
+    try { localStorage.removeItem(CHOICE_KEY); } catch {}
+  }
+  window.dispatchEvent(new Event(CHOICE_EVENT));
+}
+
 export function ConsentBasedAnalytics() {
   const pathname = usePathname();
   const isAdmin = pathname === "/admin" || pathname?.startsWith("/admin/");
   const [configured, setConfigured] = useState(false);
-  const [choice, setChoice] = useState<"yes" | "no" | null>(null);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    try { const v = localStorage.getItem("dealpilot_analytics_choice_v2"); if (v === "yes" || v === "no") setChoice(v); } catch {}
-    setReady(true);
-  }, []);
+  // "pending" on the server and during hydration: the banner is never rendered before the stored choice is known.
+  const stored = useSyncExternalStore<Choice | "pending">(subscribeChoice, readChoice, () => "pending");
+  const ready = stored !== "pending";
+  const choice: Choice = stored === "pending" ? null : stored;
 
 
   function choose(v: "yes" | "no") {
     const w = window as AnalyticsWindow;
     w["ga-disable-G-0X26MGR3RJ"] = v === "no";
-    try { localStorage.setItem("dealpilot_analytics_choice_v2", v); } catch {
-      try { localStorage.removeItem("dealpilot_analytics_choice_v2"); } catch {}
-    }
+    storeChoice(v);
     if (v === "no") {
       w.gtag?.("consent", "update", { analytics_storage: "denied" });
       for (const cookie of document.cookie.split(";")) {
@@ -46,7 +64,6 @@ export function ConsentBasedAnalytics() {
       w.gtag?.("consent", "update", { analytics_storage: "granted" });
       lastPageView.current = null;
     }
-    setChoice(v);
   }
   const [scriptLoaded, setScriptLoaded] = useState(false);
   const initialized = useRef(false);
@@ -121,7 +138,7 @@ export function ConsentBasedAnalytics() {
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
       </div>
       <h2 id="dp-privacy-title">הגדרות פרטיות ועוגיות</h2>
-      <p>אנחנו משתמשים בעוגיות מדידה של Google Analytics, רק באישורך, כדי להבין כיצד משתמשים באתר ולשפר את חוויית הגלישה. אפשר לשנות את הבחירה בכל עת.</p>
+      <p>עוגיות מדידה של Google Analytics רק באישורך, כדי לשפר את האתר. אפשר לשנות בכל עת.</p>
       <details className="dp-consent-details">
         <summary>הגדרות מתקדמות</summary>
         <div className="dp-consent-option"><div><strong>עוגיות חיוניות</strong><small>נדרשות לתפעול האתר ושמירת ההעדפות.</small></div><span>פעיל תמיד</span></div>

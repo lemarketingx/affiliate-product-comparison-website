@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 export type ChargerRow = {
   id: string;
@@ -13,23 +13,30 @@ export type ChargerRow = {
 
 const savedKey = "dealpilot-saved-chargers-65w";
 
-export function ComparisonTable({ rows }: { rows: ChargerRow[] }) {
-  const [saved, setSaved] = useState<string[]>([]);
-  const [onlySaved, setOnlySaved] = useState(false);
+const savedEvent = "dealpilot:saved-chargers-changed";
+function subscribeSaved(notify: () => void) {
+  window.addEventListener("storage", notify);
+  window.addEventListener(savedEvent, notify);
+  return () => { window.removeEventListener("storage", notify); window.removeEventListener(savedEvent, notify); };
+}
+// The raw string is the snapshot (a stable primitive); it is parsed and validated once per change.
+const readSaved = () => { try { return localStorage.getItem(savedKey) ?? "[]"; } catch { return "[]"; } };
+function parseSaved(raw: string): string[] {
+  try {
+    const stored: unknown = JSON.parse(raw);
+    return Array.isArray(stored) ? stored.filter((id): id is string => typeof id === "string" && /^\d{4,24}$/.test(id)).slice(0, 50) : [];
+  } catch { return []; }
+}
 
-  useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(savedKey) ?? "[]");
-      if (Array.isArray(stored)) {
-        setSaved(stored.filter((id): id is string => typeof id === "string" && /^\d{4,24}$/.test(id)).slice(0, 50));
-      }
-    } catch {}
-  }, []);
+export function ComparisonTable({ rows }: { rows: ChargerRow[] }) {
+  const raw = useSyncExternalStore(subscribeSaved, readSaved, () => "[]");
+  const saved = useMemo(() => parseSaved(raw), [raw]);
+  const [onlySaved, setOnlySaved] = useState(false);
 
   function toggleSaved(id: string) {
     const next = saved.includes(id) ? saved.filter((item) => item !== id) : [...saved, id];
-    setSaved(next);
     try { localStorage.setItem(savedKey, JSON.stringify(next)); } catch {}
+    window.dispatchEvent(new Event(savedEvent));
   }
 
   const visible = onlySaved ? rows.filter((row) => saved.includes(row.id)) : rows;

@@ -6,7 +6,7 @@ Kinds: filters, main brushes, side brushes, mops, dust bags, maintenance kits, s
 ## Data flow
 1. **Candidates** (`dp_fit_candidates`): AliExpress rows that are published, or rejected only for `brand`/`sales`,
    with >= 100 orders (owner decision 2026-12-06), an affiliate link and an ILS price, matching a brand + accessory
-   prefilter; plus KSP offers refreshed within `DEALPILOT_OFFER_PAUSE_DAYS`.
+   prefilter; plus published KSP offers with a price (no age cut-off since 20261215100000; their update time is shown).
 2. **Classification** (`lib/fit/match.ts`, pure): accessory kind, exact models, origin. Longest model name wins and a
    following variant word/number rejects the match (S7 ≠ S7 MaxV, Q Revo ≠ Qrevo 5AE). Models belong to the brand named
    before them. Devices, liquids, batteries and non-vacuum items are excluded.

@@ -5,6 +5,8 @@ import { priceMaxAgeHours, rpc, STORE_TAG, storeConfigured } from "../catalog-st
 import type { Decision } from "./match";
 import { classifyListings, FIT_MIN_ORDERS, priceListings, syncRows, type CandidateOffer, type CandidateProduct, type ClassifiedListing, type FitListing } from "./listing";
 import { isKind, modelByKey } from "./reference";
+import { decisionsFromRecords, recordToArgs, type VerificationRow } from "./verification-store";
+import { validateRecord, type VerificationRecord } from "./verification-record";
 
 const NS = process.env.DEALPILOT_CACHE_NAMESPACE ?? "default";
 export const FIT_TAG = "dealpilot-fit";
@@ -23,7 +25,10 @@ async function loadSnapshot(): Promise<Snapshot> {
     rpc("dp_fit_decisions_list", {}) as Promise<Decision[]>,
   ]);
   const products = cand.products ?? [], offers = cand.offers ?? [];
-  return { items: classifyListings(products, offers, decisions ?? []), candidates: products.length + offers.length, decisions: decisions ?? [], at: new Date().toISOString() };
+  // Verified listing records (dp_fit_verifications) act as approvals. If the table or its functions are absent, FIT is unchanged.
+  const records = await listVerifications().catch(() => [] as VerificationRow[]);
+  const all = [...(decisions ?? []), ...decisionsFromRecords(records, decisions ?? [])];
+  return { items: classifyListings(products, offers, all), candidates: products.length + offers.length, decisions: decisions ?? [], at: new Date().toISOString() };
 }
 const cachedSnapshot = unstable_cache(loadSnapshot, ["dp-fit-snapshot-v5", NS], { revalidate: 600, tags: [STORE_TAG, FIT_TAG] });
 
@@ -94,5 +99,19 @@ export const fitStats = (days = 30) => rpc("dp_fit_stats", { days }) as Promise<
 
 export async function decideFit(d: { product_id: string; model: string; decision: "approve" | "reject" | "clear"; kinds?: string[]; origin?: string | null; note?: string | null }) {
   await rpc("dp_fit_decide", d);
+  return syncFitMatches();
+}
+
+/** Verification records for the admin page and the FIT snapshot. Rejects when the functions are not installed (callers catch). */
+export const listVerifications = (model?: string) => rpc("dp_fit_verification_list", model ? { model, limit: 1000 } : { limit: 1000 }) as Promise<VerificationRow[]>;
+
+export async function saveVerification(rec: VerificationRecord, id?: number) {
+  const errors = validateRecord(rec);
+  if (errors.length) throw new Error("INVALID_RECORD:" + errors.join(","));
+  await rpc("dp_fit_verification_save", recordToArgs(rec, id));
+  return syncFitMatches();
+}
+export async function deleteVerification(id: number) {
+  await rpc("dp_fit_verification_delete", { id: String(id) });
   return syncFitMatches();
 }

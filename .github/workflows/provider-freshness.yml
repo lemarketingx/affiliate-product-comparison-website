@@ -1,0 +1,39 @@
+name: Provider catalog freshness alert
+# Daily read-only check of how old the newest KSP price update is. The job FAILS (so GitHub emails the repository owner) at
+# 7 days (warn) and 14 days (critical) without a price import. It changes no data and calls no provider. Needs the same repo
+# secret as price-refresh: DEALPILOT_CRON_SECRET. Scheduled workflows run from the default branch only.
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: provider-freshness
+  cancel-in-progress: false
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SITE: ${{ vars.DEALPILOT_SITE_URL || 'https://affiliate-product-comparison-websit.vercel.app' }}
+      CRON_SECRET: ${{ secrets.DEALPILOT_CRON_SECRET }}
+    steps:
+      - name: Skip when the secret is not configured
+        if: ${{ env.CRON_SECRET == '' }}
+        run: echo "::warning::DEALPILOT_CRON_SECRET is not set; the freshness alert is NOT active."
+      - name: Check provider freshness
+        if: ${{ env.CRON_SECRET != '' }}
+        run: |
+          code=$(curl -sS -o out.json -w '%{http_code}' --max-time 60 -H "Authorization: Bearer $CRON_SECRET" "$SITE/api/cron/catalog?job=freshness")
+          echo "HTTP $code"; cat out.json; echo
+          [ "$code" = 200 ] || { echo "::error::freshness endpoint answered $code"; exit 1; }
+          worst=$(node -p "JSON.parse(require('fs').readFileSync('out.json')).worst")
+          msg=$(node -p "JSON.parse(require('fs').readFileSync('out.json')).providers.map(p=>p.message).join(' | ')")
+          case "$worst" in
+            ok) echo "Catalog freshness OK: $msg";;
+            unknown) echo "::warning::$msg";;
+            warn) echo "::error::KSP catalog is going stale. $msg"; exit 1;;
+            critical) echo "::error::KSP catalog is STALE. $msg"; exit 1;;
+            *) echo "::error::unexpected result"; exit 1;;
+          esac

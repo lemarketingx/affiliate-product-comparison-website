@@ -3,6 +3,7 @@ import { brandBySlug, findModel, isKind, modelByKey } from "./reference.ts";
 import { modelPath } from "./content.ts";
 import { fitSearchOptions } from "./model-search.ts";
 import { resolveFitModel } from "./model-query.ts";
+import { partNumberLookup } from "./extras.ts";
 
 export function fitRoute(path: string, params: URLSearchParams): { redirect?: string; notFound?: boolean } {
   const parts = path.split("/").filter(Boolean); // ["fit", ...]
@@ -10,6 +11,12 @@ export function fitRoute(path: string, params: URLSearchParams): { redirect?: st
     const m = params.get("model");
     const search = params.get("q");
     const key = m || (search ? resolveFitModel(fitSearchOptions, search)?.key : null);
+    if (!key && search) {
+      // A manufacturer part number opens the first model it is documented for, filtered to that part kind.
+      const rel = partNumberLookup(search)[0];
+      const target = rel && rel.models.length ? findModel(rel.brand, rel.models[0]) : null;
+      if (target) return { redirect: modelPath(target) + "?kind=" + rel.kind };
+    }
     if (!key) return {};
     const model = modelByKey(key);
     if (!model) return {};
