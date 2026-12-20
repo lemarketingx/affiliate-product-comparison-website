@@ -10,7 +10,7 @@ test("entry routes the owner's examples to the right engine and explains why", a
   await page.goto(BASE + "/start");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("מה אתם רוצים לעשות היום?");
   await page.getByLabel("תארו מה אתם רוצים להשיג").fill("אני רוצה להתקין מצלמה בחצר בלי חשמל");
-  await page.getByRole("button", { name: /תכל׳ס, מה צריך/ }).click();
+  await page.getByRole("button", { name: /מה צריך/ }).click();
   await expect(page).toHaveURL(/\/start\?q=/);
   await expect(page.getByRole("heading", { name: "תכנון פרויקט" })).toBeVisible();
   const cta = page.getByRole("link", { name: /לבנות תוכנית קנייה/ });

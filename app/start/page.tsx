@@ -11,8 +11,8 @@ import "./start.css";
 export const dynamic = "force-dynamic";
 // A working prototype on a feature branch: not for search engines until the owner adopts it as the entry.
 export const metadata: Metadata = {
-  title: "מה אתם רוצים לעשות היום? | תכל׳ס",
-  description: "ספרו מה אתם צריכים. תכל׳ס יעזור להבין מה לקנות, מה מתאים ומה מיותר.",
+  title: "מה אתם רוצים לעשות היום? | מה שווה",
+  description: "ספרו מה אתם צריכים. נעזור לכם להבין מה לקנות, מה מתאים ומה מיותר.",
   alternates: { canonical: "/start" },
   robots: { index: false, follow: true },
 };
@@ -31,11 +31,11 @@ export default async function Start({ searchParams }: { searchParams: Promise<SP
         <HandoffBar sp={sp} />
         <section className="st-hero" aria-labelledby="st-h1">
           <h1 id="st-h1">מה אתם רוצים לעשות היום?</h1>
-          <p className="st-lead">ספרו לנו מה אתם צריכים. תכל׳ס יעזור לכם להבין מה לקנות, מה מתאים לכם ומה מיותר.</p>
+          <p className="st-lead">ספרו לנו מה אתם צריכים. נעזור לכם להבין מה לקנות, מה מתאים לכם ומה מיותר.</p>
           <form className="st-form" action="/start" method="get" role="search">
             <label className="st-sr" htmlFor="st-q">תארו מה אתם רוצים להשיג</label>
             <input id="st-q" name="q" defaultValue={q} maxLength={200} autoComplete="off" placeholder="למשל: אני רוצה להתקין מצלמה בחצר בלי חשמל" />
-            <button type="submit"><Search size={18} aria-hidden="true" /> תכל׳ס, מה צריך?</button>
+            <button type="submit"><Search size={18} aria-hidden="true" /> מה צריך?</button>
           </form>
           <ul className="st-examples" aria-label="דוגמאות">
             {START_EXAMPLES.map((e) => (

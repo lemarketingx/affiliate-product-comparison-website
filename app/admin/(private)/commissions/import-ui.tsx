@@ -18,7 +18,7 @@ type Preview = {
   changes: { order_id: string; from: string; to: string }[];
 };
 const FIELDS: [string, string, boolean][] = [["order_id", "מזהה הזמנה", true], ["status", "סטטוס", true], ["commission", "עמלה", false], ["order_amount", "סכום הזמנה", false], ["currency", "מטבע", false], ["ordered_at", "תאריך הזמנה", false], ["product_id", "מזהה מוצר", false], ["tracking_param", "פרמטר מעקב", false], ["item_name", "שם פריט", false]];
-const ENGINE: Record<string, string> = { fit: "TACHLES FIT", check: "CHECK", project: "פרויקט", catalog: "קטלוג", unlinked: "לא משויך" };
+const ENGINE: Record<string, string> = { fit: "MASHAVE FIT", check: "CHECK", project: "פרויקט", catalog: "קטלוג", unlinked: "לא משויך" };
 const STATUS: Record<string, string> = { paid: "שולם", pending: "ממתין", canceled: "בוטל" };
 const money = (n: number, c: string) => new Intl.NumberFormat("he-IL", { style: "currency", currency: c }).format(n);
 const day = (iso: string) => new Intl.DateTimeFormat("he-IL", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Jerusalem" }).format(new Date(iso));

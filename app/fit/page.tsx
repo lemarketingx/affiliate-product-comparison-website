@@ -55,7 +55,7 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
       <section className="fit-hero" aria-labelledby="fit-title">
         <div className="fit-hero-copy">
           <h1 id="fit-title">{FIT_TITLE}</h1>
-          <p className="fit-slogan"><span className="fit-name" lang="en" dir="ltr">TACHLES <b>FIT</b></span>{FIT_SLOGAN}</p>
+          <p className="fit-slogan"><span className="fit-name" lang="en" dir="ltr">MASHAVE <b>FIT</b></span>{FIT_SLOGAN}</p>
           <p className="fit-lead">בוחרים את הדגם המדויק של השואב הרובוטי, ורואים פילטרים, מברשות, מטליות ושקיות שמתאימים לו. ליד כל מוצר כתוב על מה מבוססת ההתאמה.</p>
           {products > 0 && <p className="fit-count">{products.toLocaleString("he-IL")} מוצרים משויכים ל־{[...cov.values()].filter((c) => c.total > 0).length} דגמים של Roborock, Dreame ו־Xiaomi</p>}
         </div>

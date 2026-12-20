@@ -26,11 +26,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const facets = await getOfferFacets({});
   const kspName = kspBrandForSlug(slug, facets.brand);
   const name = b?.name ?? kspName;
-  if (!name) return { title: "מותגים | תכל׳ס", robots: { index: false } };
+  if (!name) return { title: "מותגים | מה שווה", robots: { index: false } };
   const count = facets.brand.find(([n]) => n.toLowerCase() === name.toLowerCase())?.[1] ?? 0;
   // A KSP-only brand page is indexed only with 3 or more products (thin pages stay reachable, not indexed).
   const thin = !b && count < 3;
-  return { title: name + " בישראל ומחו״ל | תכל׳ס", alternates: { canonical: "/brands/" + slug }, robots: thin ? { index: false, follow: true } : undefined,
+  return { title: name + " בישראל ומחו״ל | מה שווה", alternates: { canonical: "/brands/" + slug }, robots: thin ? { index: false, follow: true } : undefined,
     description: `מוצרי ${name} בחנויות בישראל ומחו״ל: מחיר מהחנות עם מועד העדכון. המחיר הסופי נקבע בקופה.` };
 }
 export default async function BrandPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {

@@ -10,7 +10,7 @@ import { BrandCategoryChips } from "../brand-category-chips";
 import { ShieldAlert, ArrowUpLeft } from "lucide-react";
 import { LinkPending } from "../link-pending";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "מותגים מוכרים בישראל ומחו״ל | תכל׳ס", alternates: { canonical: "/brands" }, description: "מוצרים של מותגים מזוהים בחנויות בישראל (KSP) ומחו״ל (AliExpress). בוחרים מותג ורואים את כל המוצרים שלו, לפי קטגוריה." };
+export const metadata = { title: "מותגים מוכרים בישראל ומחו״ל | מה שווה", alternates: { canonical: "/brands" }, description: "מוצרים של מותגים מזוהים בחנויות בישראל (KSP) ומחו״ל (AliExpress). בוחרים מותג ורואים את כל המוצרים שלו, לפי קטגוריה." };
 
 export default async function BrandsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
@@ -31,7 +31,7 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
   }
   const activeLabel = tc ? tcCategory(tc)?.label : null;
   return <PublicShell><main id="main" className="fp-wrap fp-section fp-brands-page">
-    <span className="fp-kicker">מותגים ב־תכל׳ס</span>
+    <span className="fp-kicker">מותגים ב״מה שווה״</span>
     <h1 className="fp-catalog-title">קיר המותגים{activeLabel ? <>: {activeLabel}</> : null}</h1>
     <p className="fp-lead">מותגים עם מוצרים בחנויות בישראל (KSP) ובחו״ל (AliExpress). לוחצים על מותג כדי לראות את כל המוצרים שלו, ומסננים לפי קטגוריה כדי לדעת מה כל מותג מוכר.</p>
     <p className="fp-notice is-wait"><ShieldAlert size={18} aria-hidden="true"/> שם מותג או חנות בשם “Official” אינם אישור רשמי. בדקו את זהות המוכר לפני התשלום. הלוגואים משמשים לזיהוי בלבד ואינם מעידים על קשר עם המותג.</p>

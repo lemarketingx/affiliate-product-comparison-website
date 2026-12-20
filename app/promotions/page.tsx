@@ -11,7 +11,7 @@ import { PublicShell } from "../public-shell";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "מבצעי AliExpress לישראל | תכל׳ס",
+  title: "מבצעי AliExpress לישראל | מה שווה",
   description: "קמפיינים ומבחר מוצרים של AliExpress לקונים בישראל. בדקו אילו מבצעים בתוקף, מה המחיר המדווח ובאיזה מטבע.",
   alternates: { canonical: "/promotions" },
 };

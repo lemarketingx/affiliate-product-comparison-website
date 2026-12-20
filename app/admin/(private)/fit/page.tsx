@@ -63,7 +63,7 @@ export default async function FitAdminPage() {
     <>
       <header className="dp-page-title">
         <div>
-          <h1>TACHLES FIT: התאמת אביזרים</h1>
+          <h1>MASHAVE FIT: התאמת אביזרים</h1>
           <p className="dp-muted">
             מנוע התאמה דטרמיניסטי: &quot;תואם לפי הצהרת המוכר&quot; כשהמוכר מציין את הדגם, מאומתת רק עם מספר חלק של היצרן או אישור ידני כאן. סף הזמנות ל־FIT: {FIT_MIN_ORDERS}.
             קליק אינו רכישה; הכנסה מוצגת רק מדוח עמלות מאומת.

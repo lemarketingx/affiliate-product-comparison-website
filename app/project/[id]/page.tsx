@@ -24,7 +24,7 @@ type SP = Record<string, string | string[] | undefined>;
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const type = findVisibleType((await params).id);
   return {
-    title: type ? `תכנון פרויקט: ${type.name} | תכל׳ס` : "פרויקט | תכל׳ס",
+    title: type ? `תכנון פרויקט: ${type.name} | מה שווה` : "פרויקט | מה שווה",
     alternates: { canonical: type ? "/project/" + type.id : "/project" },
     // Prototype on a feature branch: indexable only after the owner adopts it.
     robots: { index: false, follow: true },

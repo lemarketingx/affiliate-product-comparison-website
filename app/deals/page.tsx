@@ -7,7 +7,7 @@ import { parseViewParams } from "../../lib/aliexpress/catalog-view";
 import { PublicShell } from "../public-shell";
 import { MarketListing } from "../market-listing";
 const BASE_META: Metadata = {
-  title: "מוצרי מותגים בישראל ומחו״ל | תכל׳ס",
+  title: "מוצרי מותגים בישראל ומחו״ל | מה שווה",
   description: "מוצרים מחנויות בישראל (KSP) ומ־AliExpress: מחיר מהחנות, מועד העדכון, והערכת מסי יבוא כשקונים מחו״ל.",
 };
 /* Only the unfiltered lists are indexed. Filtered, sorted and paged views stay crawlable (follow) but out
@@ -16,7 +16,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const raw = await searchParams;
   const market = typeof raw.market === "string" ? raw.market : "";
   const extra = Object.keys(raw).filter((k) => k !== "market");
-  if (market === "il") return { ...BASE_META, title: "קונים בישראל: מוצרים מ־KSP | תכל׳ס", alternates: { canonical: "/deals?market=il" }, ...(extra.length ? { robots: { index: false, follow: true } } : {}) };
+  if (market === "il") return { ...BASE_META, title: "קונים בישראל: מוצרים מ־KSP | מה שווה", alternates: { canonical: "/deals?market=il" }, ...(extra.length ? { robots: { index: false, follow: true } } : {}) };
   return { ...BASE_META, alternates: { canonical: "/deals" }, ...(extra.length || market === "abroad" ? { robots: { index: false, follow: true } } : {}) };
 }
 export const dynamic = "force-dynamic";

@@ -15,7 +15,7 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": origin + "/#website",
-    name: "תכל׳ס",
+    name: "מה שווה",
     url: origin + "/",
     inLanguage: "he-IL",
     description: "מוצרים מחנויות בישראל ומחו״ל, עם מחיר ומועד עדכון, לקונים בישראל.",

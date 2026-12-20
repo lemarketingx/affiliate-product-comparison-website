@@ -16,16 +16,16 @@ import { DemoBanner } from "./demo-banner";
 import { previewMode } from "../lib/preview-mode";
 
 const metadataBase: Metadata = {
-  title: "תכל׳ס | קונים בישראל או מחו״ל, בודקים מחיר לפני שקונים",
+  title: "מה שווה | קונים בישראל או מחו״ל, בודקים מחיר לפני שקונים",
   description:
     "מוצרים מחנויות בישראל (KSP) ומחו״ל (AliExpress) במקום אחד: מחיר מהחנות עם מועד העדכון, והערכת מסי יבוא כשקונים מחו״ל. המחיר הסופי נקבע בקופה.",
   metadataBase: new URL(siteOrigin()),
   openGraph: {
-    title: "תכל׳ס | בודקים מחיר לפני שקונים",
+    title: "מה שווה | בודקים מחיר לפני שקונים",
     description: "מוצרים מחנויות בישראל ומחו״ל, מחיר עם מועד העדכון והערכת מסי יבוא. בדקו את הפרטים לפני קנייה.",
     locale: "he_IL",
     type: "website",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "תכל׳ס: פחות לחפש. יותר לחסוך." }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "מה שווה: פחות לחפש. יותר לחסוך." }],
   },
   twitter: { card: "summary_large_image", images: ["/og.png"] },
   robots: { index: true, follow: true },

@@ -42,7 +42,7 @@ export default async function TachlesHub() {
   needsAttention.push("הכנסה מאומתת: לא ידוע. אין דוחות עמלות מיובאים, ולכן לא מוצג שום סכום (לא אפס).");
   return (
     <>
-      <header className="dp-page-title"><div><h1>מרכז הניהול של תכל׳ס</h1>
+      <header className="dp-page-title"><div><h1>מרכז הניהול של ״מה שווה״</h1>
         <p className="dp-muted">מה דורש טיפול, מה עובד אוטומטית ומה עדיין לא מוכן. מספרים חסרים מוצגים כ״לא ידוע״ ולא כאפס.</p></div></header>
 
       <section className="dp-panel" aria-labelledby="h-attn"><h2 id="h-attn">דורש טיפול</h2><ul>{needsAttention.map((x) => <li key={x}>{x}</li>)}</ul></section>

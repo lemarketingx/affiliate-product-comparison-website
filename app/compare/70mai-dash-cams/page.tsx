@@ -11,7 +11,7 @@ import "./guide.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "מצלמות דרך 70mai: השוואת M310 Plus, A410 Neo ו־A810S | תכל׳ס",
+  title: "מצלמות דרך 70mai: השוואת M310 Plus, A410 Neo ו־A810S | מה שווה",
   description: "שלוש מצלמות דרך של 70mai לפי הצורך: קדמית 2K, תמיכה בצילום אחורי או 4K. מה כלול, מה לבדוק ומחירי AliExpress מהקטלוג.",
   alternates: { canonical: DASHCAM_GUIDE_PATH },
 };

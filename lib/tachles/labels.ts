@@ -12,11 +12,11 @@ export const INTENT_LABEL: Record<Intent, string> = {
 };
 
 export const ENGINE_INFO: Record<Engine, { name: string; line: string; href: string | null }> = {
-  project: { name: "TACHLES PROJECT", line: "תכנון רכישה לפי מטרה: מה צריך, מה כבר בקופסה ומה חסר.", href: "/missions" },
-  fit: { name: "TACHLES FIT", line: "אביזרים וחלקי חילוף לפי דגם מדויק, עם רמת ביטחון.", href: "/fit" },
+  project: { name: "MASHAVE PROJECT", line: "תכנון רכישה לפי מטרה: מה צריך, מה כבר בקופסה ומה חסר.", href: "/missions" },
+  fit: { name: "MASHAVE FIT", line: "אביזרים וחלקי חילוף לפי דגם מדויק, עם רמת ביטחון.", href: "/fit" },
   catalog: { name: "קטלוג", line: "מוצרים עם מחיר שהספק החזיר, מקור ושעת בדיקה.", href: "/deals" },
-  check: { name: "TACHLES CHECK", line: "בדיקת כדאיות לפי היסטוריית מחירים שמדדנו, עלויות נוספות וחלופות.", href: "/check" },
-  home: { name: "TACHLES HOME", line: "ציוד אישי, אחריות, תחזוקה ורכישות חוזרות. נשמר בדפדפן שלכם בלבד.", href: "/home" },
+  check: { name: "MASHAVE CHECK", line: "בדיקת כדאיות לפי היסטוריית מחירים שמדדנו, עלויות נוספות וחלופות.", href: "/check" },
+  home: { name: "MASHAVE HOME", line: "ציוד אישי, אחריות, תחזוקה ורכישות חוזרות. נשמר בדפדפן שלכם בלבד.", href: "/home" },
 };
 
 export const START_EXAMPLES = [

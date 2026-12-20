@@ -7,7 +7,7 @@ import { PublicShell } from "../public-shell";
 import { MarketListing } from "../market-listing";
 import { SearchAssist } from "../search-assist";
 export const dynamic = "force-dynamic";
-export const metadata = { title: "חיפוש | תכל׳ס", robots: { index: false, follow: true } };
+export const metadata = { title: "חיפוש | מה שווה", robots: { index: false, follow: true } };
 export default async function Search({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const raw = await searchParams;
   const [catalog, usdRate] = raw.market === "il"

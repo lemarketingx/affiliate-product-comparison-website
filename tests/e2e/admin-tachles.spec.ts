@@ -12,7 +12,7 @@ test("anonymous visitors cannot reach the admin APIs or pages", async ({ request
   const r = await request.post(BASE + "/api/admin/specs", { data: { action: "save" }, headers: { origin: BASE } });
   expect([401, 403]).toContain(r.status());
   await page.goto(BASE + "/admin/tachles");
-  await expect(page.getByRole("heading", { name: "מרכז הניהול של תכל׳ס" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "מרכז הניהול של ״מה שווה״" })).toHaveCount(0);
 });
 
 test("anonymous counters: allow-listed events only, then visible in the hub", async ({ request, context, page }) => {
@@ -22,7 +22,7 @@ test("anonymous counters: allow-listed events only, then visible in the hub", as
   expect((await request.post(BASE + "/api/track", { data: JSON.stringify({ engine: "check", event: "check_started" }), headers: { "content-type": "text/plain" } })).status()).toBe(204); // cross-site: ignored
   await asAdmin(context);
   await page.goto(BASE + "/admin/tachles");
-  await expect(page.getByRole("heading", { name: "מרכז הניהול של תכל׳ס" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "מרכז הניהול של ״מה שווה״" })).toBeVisible();
   await expect(page.getByText("התחלת בדיקה: 1")).toBeVisible();
   await expect(page.getByText("התחלת פרויקט: 1")).toBeVisible();
   await expect(page.getByText("DROP TABLE")).toHaveCount(0);

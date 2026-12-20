@@ -9,7 +9,7 @@ import { CATALOG_LINKS, PUBLIC_NAV_LINKS } from "../lib/dealpilot/public-navigat
 import BrandLogo from "./brand-logo";
 import { productsCount } from "../lib/dealpilot/copy";
 
-/** The app icon from the approved brand kit (public/brand/icon.svg): the lime geresh on deep green. */
+/** The app icon from the approved brand kit (public/brand/icon.svg): navy tile, white shin and the coral bottom-line bar. */
 export function BrandSymbol({ size = 34 }: { size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element -- a static SVG: next/image adds nothing here.
   return <img src="/brand/icon.svg" width={size} height={size} alt="" aria-hidden="true" decoding="async" />;
@@ -29,7 +29,7 @@ export function Brand({ light = false }: { light?: boolean }) {
   return (
     <Link className={"bl-brand" + (light ? " is-light" : "")} href="/" aria-label={BRAND.name + ": לדף הבית"}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a static SVG with fixed dimensions: no layout shift. */}
-      <img className="t-logo" src={light ? "/brand/logo-hebrew-reverse.svg" : "/brand/logo-hebrew.svg"} width={430} height={124} alt={BRAND.name} />
+      <img className="t-logo" src={light ? "/brand/logo-hebrew-reverse.svg" : "/brand/logo-hebrew.svg"} width={387} height={109} alt={BRAND.name} />
     </Link>
   );
 }
@@ -87,7 +87,7 @@ export function PublicShell({ children, homeSearch = false }: { children: React.
       </header></>}
       {children}
       {homeSearch ? <footer className="fit-home-footer">
-        <span>תכל׳ס · אתר השוואה עצמאי</span>
+        <span>מה שווה · אתר השוואה עצמאי</span>
         <nav aria-label="מידע ושקיפות">
           <Link href="/disclosure">גילוי נאות</Link>
           <Link href="/privacy">פרטיות</Link>

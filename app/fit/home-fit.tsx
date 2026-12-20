@@ -11,7 +11,7 @@ export function HomeFit({ children }: { children?: React.ReactNode }) {
     <section className="bl-wrap tc-fit" aria-labelledby="tc-fit-title">
       <div className="tc-fit-copy">
         <h2 id="tc-fit-title">{FIT_TITLE}</h2>
-        <p className="tc-fit-slogan"><span lang="en" dir="ltr">TACHLES <b>FIT</b></span>{FIT_SLOGAN}</p>
+        <p className="tc-fit-slogan"><span lang="en" dir="ltr">MASHAVE <b>FIT</b></span>{FIT_SLOGAN}</p>
         <p>בוחרים את הדגם המדויק של השואב הרובוטי, ורואים פילטרים, מברשות, מטליות ושקיות שמתאימים לו, עם מקור ההתאמה לכל מוצר.</p>
       </div>
       <div className="tc-fit-act">

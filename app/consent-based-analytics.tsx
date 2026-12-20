@@ -134,7 +134,7 @@ export function ConsentBasedAnalytics() {
     <>
     {showBanner && <section className="dp-consent dp-consent-panel" aria-labelledby="dp-privacy-title">
       <div className="dp-consent-heading">
-        <span className="dp-consent-brand">תכל׳ס</span>
+        <span className="dp-consent-brand">מה שווה</span>
         <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>
       </div>
       <h2 id="dp-privacy-title">הגדרות פרטיות ועוגיות</h2>

@@ -9,7 +9,7 @@ import "../start/start.css";
 import "./home.css";
 
 export const metadata: Metadata = {
-  title: "הבית שלי | תכל׳ס HOME",
+  title: "הבית שלי | מה שווה",
   description: "המוצרים שיש לכם בבית, האחריות והתחזוקה שלהם. נשמר בדפדפן שלכם בלבד.",
   alternates: { canonical: "/home" },
   robots: { index: false, follow: true },
@@ -29,7 +29,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
     <PublicShell>
       <main id="main" className="st-wrap hm">
         <header className="st-hero">
-          <p className="st-kicker">תכל׳ס HOME · הבית שלי</p>
+          <p className="st-kicker">הבית שלי</p>
           <h1>כל מה שיש לכם בבית, במקום אחד</h1>
           <p className="st-lead">אחריות, תחזוקה וחלקים מתכלים. הרשימה נשמרת בדפדפן הזה בלבד ולא נשלחת אלינו.</p>
         </header>

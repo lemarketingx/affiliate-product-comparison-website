@@ -20,7 +20,7 @@ const placements = new Set(["home", "israel", "deals", "search", "brand"]);
 export async function generateMetadata({ params }: { params: Promise<{ uin: string }> }) {
   const { uin } = await params;
   const offer = await byUin(uin);
-  return { title: offer ? hebrewGershayim(offer.name) + " | בדיקה לפני קנייה | תכל׳ס" : "המוצר אינו זמין | תכל׳ס",
+  return { title: offer ? hebrewGershayim(offer.name) + " | בדיקה לפני קנייה | מה שווה" : "המוצר אינו זמין | מה שווה",
     robots: { index: false, follow: true }, alternates: { canonical: "/products/ksp/" + uin } };
 }
 

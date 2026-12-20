@@ -24,7 +24,7 @@ import "./check.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "בדקו לי מוצר | תכל׳ס CHECK",
+  title: "בדקו לי מוצר | מה שווה",
   description: "האם המחיר משתלם? היסטוריית מחיר שמדדנו, עלויות נוספות וחלופות. בלי להזין מחיר מחנות אחרת.",
   alternates: { canonical: "/check" },
   robots: { index: false, follow: true },
@@ -74,7 +74,7 @@ export default async function Check({ searchParams }: { searchParams: Promise<SP
     <PublicShell>
       <main id="main" className="st-wrap ck">
         <header className="st-hero">
-          <p className="st-kicker">תכל׳ס CHECK · בדקו לי מוצר</p>
+          <p className="st-kicker">בדקו לי מוצר</p>
           <h1>האם זה מחיר טוב?</h1>
           <p className="st-lead">חפשו מוצר או הדביקו קישור. נשווה למחירים שמדדנו בעצמנו, בלי שתצטרכו להזין מחיר מחנות אחרת.</p>
           <form className="st-form" action="/check" role="search">

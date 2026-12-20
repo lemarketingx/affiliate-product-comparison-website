@@ -3,7 +3,7 @@ import { PublicShell } from "../public-shell";
 import "../start/start.css";
 import "./design.css";
 
-export const metadata: Metadata = { title: "מערכת העיצוב | תכל׳ס", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "מערכת העיצוב | מה שווה", robots: { index: false, follow: false } };
 
 const colors = [
   ["--t-green-950", "דיו עמוק", "כותרות, כפתור ראשי"], ["--t-green-800", "אינדיגו", "קישורים, מצב ריחוף"], ["--t-indigo", "פוקוס", "טבעת פוקוס"],
@@ -15,7 +15,7 @@ export default function Design() {
   return (
     <PublicShell>
       <main id="main" className="st-wrap dsx">
-        <header className="st-hero"><p className="st-kicker">מערכת עיצוב · גרסה 1</p><h1>איך תכל׳ס נראה ומתנהג</h1>
+        <header className="st-hero"><p className="st-kicker">מערכת עיצוב · גרסה 1</p><h1>איך ״מה שווה״ נראה ומתנהג</h1>
           <p className="st-lead">עיקרון אחד: המספר והמצב האמיתי קודם, העיצוב אחריו. מה שלא ידוע מוצג כלא ידוע, ומה שלא מוכן לא מוצג כפעיל.</p></header>
 
         <section aria-labelledby="d-col"><h2 id="d-col">צבעים</h2>

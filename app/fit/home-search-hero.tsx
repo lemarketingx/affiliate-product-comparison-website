@@ -10,7 +10,7 @@ export function HomeSearchHero() {
   return <section className="fit-home-hero" aria-labelledby="bl-hero-title">
     <div className="fit-home-hero-content">
       <Brand />
-      <h1 id="bl-hero-title">מחפשים מוצר? בודקים תכל׳ס.</h1>
+      <h1 id="bl-hero-title">מחפשים מוצר? בודקים מה שווה.</h1>
       <HomeModelSearch models={fitSearchOptions} />
       <Link href={DASHCAM_GUIDE_PATH} className="fit-home-guide-banner" prefetch={false} aria-label="בחרו מצלמת דרך 70mai">
         <span className="fit-dashcam-art" aria-hidden="true">

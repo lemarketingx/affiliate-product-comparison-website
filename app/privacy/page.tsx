@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "פרטיות | תכל׳ס",
+  title: "פרטיות | מה שווה",
   alternates: { canonical: "/privacy" },
 };
 import { PublicShell } from "../public-shell";

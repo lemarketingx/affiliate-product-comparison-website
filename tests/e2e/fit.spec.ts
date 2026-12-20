@@ -80,7 +80,7 @@ test("admin can reject and restore a match; anonymous callers are refused", asyn
   expect((await request.post(BASE + "/api/admin/fit", { data: { action: "sync" } })).status()).toBe(401);
   await asAdmin(context);
   await page.goto(BASE + "/admin/fit");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("TACHLES FIT: התאמת אביזרים");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("MASHAVE FIT: התאמת אביזרים");
   await expect(page.getByText(/מותגים: 3/)).toBeVisible();
   const api = (data: object) => page.request.post(BASE + "/api/admin/fit", { data, headers: { origin: BASE } });
   expect((await api({ action: "decide", productId: "1005000000902", model: "dreame/l99", decision: "reject" })).status()).toBe(400);
