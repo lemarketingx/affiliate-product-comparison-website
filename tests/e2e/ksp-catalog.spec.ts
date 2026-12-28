@@ -1,6 +1,9 @@
 import { test, expect, type BrowserContext } from "@playwright/test";
 import { encode } from "next-auth/jwt";
 
+// These tests act as a shopper: automated user agents are not counted (lib/click-filter.ts).
+test.use({ userAgent: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36" });
+
 // Port 3105: fixture Supabase (pglite running every real migration). A KSP catalog larger than the
 // former 200-product limit is imported through the admin API, published with the eligibility batch and
 // browsed: search, filters, sort, paging beyond page 4, exact price, affiliate redirect and no leak of

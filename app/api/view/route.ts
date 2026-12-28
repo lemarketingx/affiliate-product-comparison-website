@@ -1,12 +1,11 @@
 import { after } from "next/server";
 import { recordView } from "../../../lib/providers/server";
+import { BOT_UA } from "../../../lib/click-filter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PAGE = /^\/go(\/ksp\/(home|israel|deals|search|brand))?$/;
-// Crawlers that run JavaScript name themselves (Googlebot, bingbot ...); scripts and uptime monitors are listed too.
-const BOT = /bot|crawl|spider|slurp|preview|lighthouse|pingdom|monitor|curl|wget|python|node-fetch|axios/i;
 
 /* Anonymous view counter for click-through rate. Counts only: no IP, cookie, user agent or visitor id is stored.
    Same-origin only; bots and malformed input are ignored silently (always 204). */
@@ -18,7 +17,7 @@ export async function POST(request: Request) {
   let sameHost = false;
   try { sameHost = !!origin && new URL(origin).host === request.headers.get("host"); } catch {}
   if (site ? site !== "same-origin" : !sameHost) return done;
-  if (BOT.test(request.headers.get("user-agent") ?? "")) return done;
+  if (BOT_UA.test(request.headers.get("user-agent") ?? "")) return done;
   let body: unknown;
   try {
     const text = await request.text();

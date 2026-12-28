@@ -3,6 +3,7 @@ import { after, NextResponse } from "next/server";
 import { getPublicPromotions } from "../../../../lib/aliexpress/banners";
 import { campaignPurchaseLink, campaignSourceLink, campaignWindow } from "../../../../lib/aliexpress/promo-parse";
 import { recordStoredClick } from "../../../../lib/catalog-store/server";
+import { isAutomatedClick } from "../../../../lib/click-filter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
     const product = campaign.products.find((product) => product.id === id);
     const destination = product && (direct ? campaignSourceLink(product) : campaignPurchaseLink(product));
     if (!destination) continue;
-    after(() => recordStoredClick(id, "catalog", direct ? "/go/promotions-source" : "/go/promotions"));
+    if (!isAutomatedClick(request)) after(() => recordStoredClick(id, "catalog", direct ? "/go/promotions-source" : "/go/promotions"));
     const response = NextResponse.redirect(destination, 307);
     for (const [key, value] of Object.entries(headers)) response.headers.set(key, value);
     return response;

@@ -5,6 +5,7 @@ import { recordClick, safeSource } from "../../../lib/dealpilot/tracking";
 import { NextResponse, after } from "next/server";
 import { fitListingForRedirect } from "../../../lib/fit/server";
 import { fitClickPage } from "../../../lib/fit/reference";
+import { isAutomatedClick } from "../../../lib/click-filter";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -45,7 +46,9 @@ export async function GET(request:Request, context:{params:Promise<{id:string}>}
   // Tracking failures must never turn into fictitious click data or change the destination.
   // The click is written after the response: the redirect never waits on the database.
   const clicked={id:product.id,title:product.title,category:product.category,affiliateUrl:product.affiliateUrl!};
-  try { after(()=>recordClick(clicked,source,page)); } catch { void recordClick(clicked,source,page); }
+  if (!isAutomatedClick(request)) {
+    try { after(()=>recordClick(clicked,source,page)); } catch { void recordClick(clicked,source,page); }
+  }
   const response=NextResponse.redirect(url,307);
   response.headers.set("Cache-Control","no-store, max-age=0");
   response.headers.set("Referrer-Policy","no-referrer");
