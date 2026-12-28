@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { PublicShell } from "../public-shell";
+import { ViewBeacon } from "../view-beacon";
 import { getFitData } from "../../lib/fit/server";
 import { coverage, SEO_MIN_PRODUCTS } from "../../lib/fit/listing";
 import { ACCESSORY_KINDS, DEVICE_TYPES, FIT_BRANDS, FIT_MODELS, isKind, modelByKey, modelKey, modelsOf } from "../../lib/fit/reference";
@@ -47,6 +48,7 @@ export default async function FitPage({ searchParams }: { searchParams: Promise<
         faqJsonLd(GENERAL_FAQ),
       ]) }} />
       <FitBeacon event="view" />
+      <ViewBeacon page="/go/fit" />
       {query && <section className="fit-links" aria-label="תוצאות חיפוש דגם">
         <h2>{suggestions.length ? "בחרו את הדגם המדויק" : "לא נמצא דגם בשם הזה"}</h2>
         {suggestions.length ? <ul>{suggestions.map(({ model }) => <li key={model.key}><Link href={"/fit/" + model.key}><bdi>{model.label}</bdi></Link></li>)}</ul>
