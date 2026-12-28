@@ -688,3 +688,13 @@ Backlog / open (owner or access needed):
 - PROJECT↔KSP lines (25 components, name rules tested on real names), gap list by rule coverage (doc 39), FIT listing-identity distinction.
 - KSP FIT migration NOT applied: no backup available (Supabase Free). See doc 38.
 - Gate on this commit: typecheck, lint 0, unit 397/397, prod+demo build, Playwright 195/195, PG16 migration + role checks.
+
+## 2026-12-28 · Click counting skips automated requests
+- Found in the `dealpilot` data: of 27 non-test clicks, 9 (ids 19-27) fell within 10 s on 2026-12-06 and 2 (ids 29-30) within 0.5 s. That looks automated; the source is unknown.
+- `lib/click-filter.ts`: bots, link previewers, headless browsers, prefetch and HEAD requests are still redirected but not counted (`/go/[id]`, `/go/ksp/[uin]`, `/go/promotion/[id]`). A bot with an ordinary browser user agent is still counted.
+- Old rows unchanged. Not counted today (needs a migration): views of `/fit` and `/products/ksp/*`.
+
+## 2026-12-28 · Views of TACHLES FIT pages (for the two-week traffic test)
+- `/fit` and model pages count one anonymous view per browser session (`/go/fit`, `/go/fit/<brand>/<model>`); the admin report joins them with that model's clicks.
+- Migration `20261228100000_fit_views.sql` (widens the page check and replaces `dp_record_view`, `dp_performance_report`). NOT applied to production. Until it is, FIT views are dropped silently.
+- Verified: unit 413/413 (412 + the FIT report test, rerun alone after its fix), typecheck, build, Playwright 197/197.

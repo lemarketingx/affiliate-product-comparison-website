@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PublicShell } from "../public-shell";
+import { ViewBeacon } from "../view-beacon";
 import { getFitData } from "../../lib/fit/server";
 import { coverage, resultsFor, SEO_MIN_PRODUCTS, seoIndex, type FitSort, type Store } from "../../lib/fit/listing";
 import { ACCESSORY_KINDS, DEVICE_TYPES, FIT_BRANDS, FIT_MODELS, findModel, isKind, KIND_BY_SLUG, modelKey, modelLabel, modelsOf, type KindSlug } from "../../lib/fit/reference";
@@ -77,6 +78,7 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
   const h1 = `${k ? k.plural : "אביזרים"} ל־${name}`;
   return (
     <PublicShell><main id="main" className="fit-page" dir="rtl">
+      <ViewBeacon page={"/go/fit/" + brand + "/" + slug} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString([
         breadcrumbJsonLd(origin, crumbs),
         collectionJsonLd(origin, base, h1, modelIntro(m, c, kind), kindPages),

@@ -4,6 +4,7 @@ import { getPublicOfferById, recordOfferClick } from "../../../../lib/providers/
 import { safeOfferUrl } from "../../../../lib/providers/offers";
 import { safeSource } from "../../../../lib/dealpilot/tracking";
 import { fitClickPage } from "../../../../lib/fit/reference";
+import { isAutomatedClick } from "../../../../lib/click-filter";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,9 @@ export async function GET(request: Request, context: { params: Promise<{ uin: st
   // FIT clicks are counted per exact model and accessory kind, like AliExpress FIT clicks (provider = ksp).
   const page = placement === "fit" ? fitClickPage(params.get("model"), params.get("kind"))
     : placement && ["home", "israel", "deals", "search", "brand", "project"].includes(placement) ? "/go/ksp/" + placement : "/go/ksp";
-  try { after(() => recordOfferClick(uin, source, page)); } catch { void recordOfferClick(uin, source, page); }
+  if (!isAutomatedClick(request)) {
+    try { after(() => recordOfferClick(uin, source, page)); } catch { void recordOfferClick(uin, source, page); }
+  }
   const response = NextResponse.redirect(url, 307);
   response.headers.set("Cache-Control", "no-store, max-age=0");
   response.headers.set("Referrer-Policy", "no-referrer");

@@ -78,3 +78,16 @@ test("performance report: daily clicks per provider, CTR, provider-reported reve
   assert.equal(Number(r.revenue[0].commission_pending), 4);
   assert.equal(r.revenue[0].clicks, 2);
 });
+
+test("FIT views are counted per model and joined with that model's clicks, whatever the accessory kind", async () => {
+  const { rpc } = await freshDb();
+  await seedPublished(rpc, [row(3001)]);
+  for (let i = 0; i < 5; i++) await rpc("dp_record_view", { page: "/go/fit/dreame/l10s-ultra" });
+  await rpc("dp_record_view", { page: "/go/fit" });
+  await assert.rejects(rpc("dp_record_view", { page: "/go/fit/dreame" }));
+  await assert.rejects(rpc("dp_record_view", { page: "/go/fit/dreame/l10s-ultra/filter" }));
+  for (const kind of ["filter", "main_brush"])
+    await rpc("dp_record_offer_click", { provider: "ksp", external_id: "3001", source: "catalog", page: "/go/fit/dreame/l10s-ultra/" + kind });
+  const r = await rpc("dp_performance_report", { days: 30 });
+  assert.deepEqual(r.ctr_by_page, [{ page: "/go/fit/dreame/l10s-ultra", views: 5, clicks: 2 }, { page: "/go/fit", views: 1, clicks: 0 }]);
+});
