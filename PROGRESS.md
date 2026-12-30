@@ -698,3 +698,9 @@ Backlog / open (owner or access needed):
 - `/fit` and model pages count one anonymous view per browser session (`/go/fit`, `/go/fit/<brand>/<model>`); the admin report joins them with that model's clicks.
 - Migration `20261228100000_fit_views.sql` (widens the page check and replaces `dp_record_view`, `dp_performance_report`). NOT applied to production. Until it is, FIT views are dropped silently.
 - Verified: unit 413/413 (412 + the FIT report test, rerun alone after its fix), typecheck, build, Playwright 197/197.
+
+## 2026-12-30 · FIT model page on phones: parts and buy button first
+- Model switcher closed by default (open when there is nothing to show); phone cards use an 88px thumbnail; price and buy come right after the match label; filter chips scroll in one row each.
+- Measured at 390x844 on the live X40 Ultra page with the new CSS applied: first buy button bottom 1769px -> 809px, page 28,236px -> 19,186px. The cookie banner still covers the bottom on a first visit.
+- Verified: typecheck, unit 413/413, builds, Playwright 198/198. Not deployed.
+- Traffic test: no real visit counted by 2026-12-30 12:23 UTC. Test views to subtract: /go/fit/roborock/s5 (12-28), /go/fit/dreame/x40-ultra (12-30).

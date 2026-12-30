@@ -103,9 +103,10 @@
 .fit-price { display: grid; gap: 2px; min-width: 0; }
 .fit-price strong { font-size: 22px; font-weight: 900; color: var(--t-green); font-variant-numeric: tabular-nums; }
 .fit-price small, .fit-price .is-none { font-size: 12px; color: var(--t-muted); line-height: 1.4; }
-.fit-buy { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: var(--t-r); background: var(--t-lime); color: var(--t-green-950); font-weight: 800; font-size: 15px;
-  transition: background-color .2s var(--t-ease); }
-.fit-buy:hover { background: var(--t-lime-500); }
+.fit-buy { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 14px; border-radius: var(--t-r); background: var(--t-lime); color: var(--t-green-950); font-weight: 800; font-size: 15px;
+  transition: background-color .2s var(--t-ease), transform .16s var(--t-ease); }
+@media (hover: hover) and (pointer: fine) { .fit-buy:hover { background: var(--t-lime-500); } }
+.fit-buy:active { transform: scale(.97); }
 
 .fit-empty { grid-column: 1 / -1; border: 1px solid var(--t-line-strong); background: var(--t-card); border-radius: var(--t-r-lg); padding: clamp(20px, 3vw, 32px); display: grid; gap: 8px; text-align: center; }
 .fit-empty h2 { font-size: 22px; color: var(--t-green); }
@@ -147,15 +148,42 @@
   .fit-steps { grid-template-columns: 1fr; }
   .fit-tally { flex-wrap: wrap; }
   .fit-tally div { flex: 1; min-width: 0; }
-  .fit-results { grid-template-columns: 1fr; }
-  .fit-card-foot { flex-wrap: wrap; }
-  .fit-buy { width: 100%; justify-content: center; }
+  .fit-results { grid-template-columns: 1fr; gap: 12px; }
+  .fit-buy { padding-inline: 18px; }
+  /* Phone card: a thumbnail beside the title, so a buy button is reachable without a long scroll. */
+  .fit-card { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px 12px; padding: 12px; align-content: start; }
+  .fit-card-media { grid-area: 1 / 1; width: 88px; height: 88px; aspect-ratio: 1; border-radius: var(--t-r); }
+  .fit-card-media .bl-img-fallback { padding: 4px; }
+  .fit-card-media .bl-img-fallback :is(b, small) { display: none; }
+  .fit-card-body { display: contents; }
+  .fit-card-body > * { grid-column: 1 / -1; }
+  .fit-card-body > h3 { grid-area: 1 / 2; align-self: center; }
+  /* Phone order: match level, then price and buy, then the detail. The match label stays above the button. */
+  .fit-card-body > .fit-badge { order: -2; }
+  .fit-card-body > .fit-card-foot { order: -1; margin-top: 0; padding-top: 10px; }
+  /* Filters take one swipeable row each instead of wrapping over half the screen. */
+  .fit-controls { margin: 14px 0 12px; gap: 8px; }
+  .fit-sorts { gap: 8px; }
+  .fit-controls, .fit-sorts, .fit-controls .fit-chips { min-width: 0; max-width: 100%; }
+  .fit-sorts { flex-direction: column; width: 100%; }
+  .fit-controls .fit-chips { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding: 3px; scrollbar-width: none; }
+  .fit-controls .fit-chips a { flex: none; min-height: 44px; }
+  .fit-model-head { padding: 16px 18px; border-radius: var(--t-r-lg); }
+  .fit-model-head h1 { font-size: 26px; }
+  .fit-model-head p { font-size: 14px; line-height: 1.5; margin-top: 6px; }
   .fit-missing div { flex-direction: column; }
 }
-@media (prefers-reduced-motion: reduce) { .fit-card, .fit-go, .fit-buy { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fit-card, .fit-go, .fit-buy { transition: none; } .fit-buy:active { transform: none; } }
+
+.fit-switch { margin-block: 12px 4px; }
+.fit-switch summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--t-line-strong); border-radius: 999px; background: var(--t-card); color: var(--t-green); font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; }
+.fit-switch summary::-webkit-details-marker { display: none; }
+.fit-switch summary::after { content: ""; width: 7px; height: 7px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); margin-top: -4px; }
+.fit-switch[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+.fit-switch .fit-finder h2 { display: none; } /* the summary already says it; the form keeps its name from this heading */
 
 /* Model page: change model or kind in place (no going back). */
-.fit-finder.is-compact { box-shadow: none; border: 1px solid var(--t-line); margin-block: 14px 4px; padding: 16px clamp(14px, 2vw, 20px); }
+.fit-finder.is-compact { box-shadow: none; border: 1px solid var(--t-line); margin-block: 8px 4px; padding: 16px clamp(14px, 2vw, 20px); }
 .fit-finder.is-compact h2 { font-size: 17px; margin-bottom: 10px; }
 .fit-finder.is-compact .fit-steps { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) auto; align-items: end; }
 .fit-finder.is-compact .fit-steps li:nth-child(3) { grid-column: auto; }

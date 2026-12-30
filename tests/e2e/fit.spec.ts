@@ -64,12 +64,24 @@ test("/go sends FIT parts to the stored affiliate link only", async ({ request }
 test("a model page changes model and kind in place; models without products are not offered", async ({ page }) => {
   await page.goto(BASE + "/fit/dreame/l10s-ultra");
   await expect(page.locator("#fit-model option", { hasText: "Roborock S7 " })).toHaveCount(0);
+  await page.locator(".fit-switch summary").click();
   await page.locator("#fit-kind").selectOption("filter");
   await expect(page).toHaveURL(/\/fit\/dreame\/l10s-ultra\?kind=filter$/);
   await expect(page.locator(".fit-card")).toHaveCount(2);
   await page.locator("#fit-brand").selectOption("roborock");
   await page.locator("#fit-model").selectOption("roborock/s8-pro-ultra");
   await expect(page).toHaveURL(/\/fit\/roborock\/s8-pro-ultra/);
+});
+
+test("on a phone the first buy button is on the first two screens' worth of scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE + "/fit/dreame/l10s-ultra");
+  await expect(page.locator(".fit-buy").first()).toBeVisible();
+  const box = await page.locator(".fit-buy").first().boundingBox();
+  expect(box!.y + box!.height).toBeLessThan(844 * 1.25);
+  // The match level stays above the button it qualifies.
+  const badge = await page.locator(".fit-card .fit-badge").first().boundingBox();
+  expect(badge!.y).toBeLessThan(box!.y);
 });
 
 test("model page fits 320px without horizontal scroll", async ({ page }) => {

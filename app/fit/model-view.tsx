@@ -94,12 +94,17 @@ export async function ModelView({ brand, slug, kindPage, sp }: { brand: string; 
           <p>{modelIntro(m, c, kind)}</p>
         </div>
       </header>
-      <FitFinder compact
-        devices={DEVICE_TYPES.map((d) => ({ slug: d.slug, label: d.label }))}
-        brands={FIT_BRANDS.map((b) => ({ slug: b.slug, name: b.name }))}
-        models={FIT_MODELS.map((x) => ({ key: modelKey(x), brand: x.brand, name: x.name, n: cov.get(modelKey(x))?.total ?? 0 }))}
-        kinds={ACCESSORY_KINDS.map((x) => ({ slug: x.slug, label: x.label }))}
-        initial={{ brand: m.brand, model: key, kind: kind ?? "" }} />
+      {/* The visitor is already on their model: the switcher stays closed so the parts come first.
+          With nothing to show, switching is the next step, so it opens. */}
+      <details className="fit-switch" open={!results.length}>
+        <summary>החליפו דגם או סוג אביזר</summary>
+        <FitFinder compact
+          devices={DEVICE_TYPES.map((d) => ({ slug: d.slug, label: d.label }))}
+          brands={FIT_BRANDS.map((b) => ({ slug: b.slug, name: b.name }))}
+          models={FIT_MODELS.map((x) => ({ key: modelKey(x), brand: x.brand, name: x.name, n: cov.get(modelKey(x))?.total ?? 0 }))}
+          kinds={ACCESSORY_KINDS.map((x) => ({ slug: x.slug, label: x.label }))}
+          initial={{ brand: m.brand, model: key, kind: kind ?? "" }} />
+      </details>
       <FitBeacon event={results.length ? "search" : "no_results"} model={key} kind={kind ?? undefined} />
       {!data.available && <p className="fit-empty" role="status">נתוני ההתאמה אינם זמינים כרגע. נסו שוב בעוד כמה דקות.</p>}
       {c.total > 0 && <FitControls base={base} kind={kindPage ? null : kind} store={view.store} sort={view.sort}
